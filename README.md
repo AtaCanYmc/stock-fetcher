@@ -215,7 +215,10 @@ disk_cache = DiskCache(cache_dir="./.custom_cache", default_ttl=7200)
 flickr = ClientFactory.get("flickr", cache=disk_cache)
 ```
 
-The caching layer automatically inspects upstream `Cache-Control: max-age=N` headers and sets expiration dynamically.
+- `Cache-Control: max-age=N` sets the lifetime. A valid `Age` header reduces it by the number of seconds the response has already aged.
+- `no-store`, `no-cache`, an invalid or repeated `max-age`, and a lifetime of zero all skip cache writes. The search still returns the fetched images. With no supported lifetime directive, the client uses the backend's `default_ttl`.
+
+Search results are cached by provider, cleaned query (including case), limit, and effective page or Wikimedia offset. Authenticated searches use a credential-specific key without storing the raw credential in the key. After upgrading, search treats entries written under the previous key format as misses. Those files remain on disk until removed, for example by calling `DiskCache.clear()` to empty the cache directory.
 
 ---
 

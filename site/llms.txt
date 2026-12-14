@@ -5,7 +5,7 @@
 ## Core Capabilities
 - Non-blocking asynchronous HTTP querying across multiple providers using httpx.
 - Zero-configuration Flickr scraper targeting Creative Commons licensed media.
-- Multi-tier in-memory and disk caching honoring HTTP Cache-Control headers.
+- In-memory and disk caching use the remaining HTTP max-age or a configured default. Responses marked no-store, no-cache, or already expired skip cache writes.
 - Strongly typed Pydantic v2 response schemas (StockImage).
 - Built-in FastMCP stdio server for AI agents in Claude Desktop, Cursor, and Antigravity.
 

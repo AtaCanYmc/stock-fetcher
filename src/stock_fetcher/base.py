@@ -1,3 +1,5 @@
+import hashlib
+import json
 import re
 from abc import ABC, abstractmethod
 from typing import Any, List, Optional, Tuple
@@ -5,7 +7,7 @@ from urllib.parse import quote, quote_plus
 
 import httpx
 
-from .cache import BaseCache, build_cache_key, parse_cache_control_ttl
+from .cache import BaseCache, parse_cache_control_ttl
 from .models import StockImage
 from .pagination import (
     PaginatedResult,
@@ -23,6 +25,8 @@ from .rate_limit import (
 
 class BaseFetcher(ABC):
     """Abstract base class for all image fetcher clients."""
+
+    _cache_uses_api_key = True
 
     def __init__(
         self,
@@ -132,13 +136,35 @@ class BaseFetcher(ABC):
         )
         return err_msg
 
+    def _cache_key(
+        self,
+        term: str,
+        limit: int,
+        page: int,
+        offset: Optional[int],
+        api_key: Optional[str],
+    ) -> str:
+        position = ("page", page) if offset is None else ("offset", offset)
+        credential = ""
+        if self._cache_uses_api_key:
+            credential = self.api_key if api_key is None else api_key
+        identity = json.dumps([self.name, term, limit, position, credential])
+        # Legacy entries lack the request identity and may have ignored freshness.
+        return "search:v2:" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
+
     def _get_cached_results(
-        self, term: str, limit: int, page: int = 1
+        self,
+        term: str,
+        limit: int,
+        page: int = 1,
+        *,
+        offset: Optional[int] = None,
+        api_key: Optional[str] = None,
     ) -> Optional[List[StockImage]]:
         """Retrieve cached results if cache is configured and entry is unexpired."""
         if not self.cache:
             return None
-        key = build_cache_key(self.name, term, limit, page=page)
+        key = self._cache_key(term, limit, page, offset, api_key)
         cached_data = self.cache.get(key)
         if cached_data is not None:
             return [StockImage(**item) for item in cached_data]
@@ -151,12 +177,17 @@ class BaseFetcher(ABC):
         results: List[StockImage],
         headers: Any = None,
         page: int = 1,
+        *,
+        offset: Optional[int] = None,
+        api_key: Optional[str] = None,
     ) -> None:
         """Store results into cache honoring upstream Cache-Control headers."""
         if not self.cache:
             return
-        key = build_cache_key(self.name, term, limit, page=page)
         ttl = parse_cache_control_ttl(headers)
+        if ttl == 0:
+            return
+        key = self._cache_key(term, limit, page, offset, api_key)
         data = [img.to_dict() for img in results]
         self.cache.set(key, data, ttl=ttl)
 

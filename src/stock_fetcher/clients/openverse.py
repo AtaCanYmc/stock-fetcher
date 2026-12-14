@@ -19,12 +19,13 @@ class OpenverseClient(BaseFetcher):
     def name(self) -> str:
         return "openverse"
 
-    def _get_headers(self) -> Dict[str, str]:
+    def _get_headers(self, api_key: Optional[str] = None) -> Dict[str, str]:
         headers = {
             "User-Agent": "stock-fetcher/0.3.0 (https://github.com/AtaCanYmc/stock-fetcher)"
         }
-        if self.api_key:
-            headers["Authorization"] = f"Bearer {self.api_key}"
+        credential = self.api_key if api_key is None else api_key
+        if credential:
+            headers["Authorization"] = f"Bearer {credential}"
         return headers
 
     def _mask_error(self, exc: Exception) -> str:
@@ -68,12 +69,15 @@ class OpenverseClient(BaseFetcher):
         page: int = 1,
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
+        api_key = self.api_key
         clean_term, _ = self.sanitize_search_params(term, limit, max_limit=100)
         safe_limit, norm_page, _ = self.normalize_pagination(
             limit=limit, page=page, cursor=cursor, max_limit=100
         )
 
-        cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
+        cached = self._get_cached_results(
+            clean_term, safe_limit, page=norm_page, api_key=api_key
+        )
         if cached is not None:
             return cached
 
@@ -84,7 +88,9 @@ class OpenverseClient(BaseFetcher):
         }
 
         try:
-            with httpx.Client(timeout=30.0, headers=self._get_headers()) as client:
+            with httpx.Client(
+                timeout=30.0, headers=self._get_headers(api_key)
+            ) as client:
                 response = self._request_with_retry(
                     client, "GET", self.base_url, params=params
                 )
@@ -95,7 +101,12 @@ class OpenverseClient(BaseFetcher):
                 response.raise_for_status()
                 images = self._parse_payload(response.json())
                 self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, page=norm_page
+                    clean_term,
+                    safe_limit,
+                    images,
+                    response.headers,
+                    page=norm_page,
+                    api_key=api_key,
                 )
                 return images
         except httpx.HTTPError as e:
@@ -110,12 +121,15 @@ class OpenverseClient(BaseFetcher):
         page: int = 1,
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
+        api_key = self.api_key
         clean_term, _ = self.sanitize_search_params(term, limit, max_limit=100)
         safe_limit, norm_page, _ = self.normalize_pagination(
             limit=limit, page=page, cursor=cursor, max_limit=100
         )
 
-        cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
+        cached = self._get_cached_results(
+            clean_term, safe_limit, page=norm_page, api_key=api_key
+        )
         if cached is not None:
             return cached
 
@@ -127,7 +141,7 @@ class OpenverseClient(BaseFetcher):
 
         try:
             async with httpx.AsyncClient(
-                timeout=30.0, headers=self._get_headers()
+                timeout=30.0, headers=self._get_headers(api_key)
             ) as client:
                 response = await self._arequest_with_retry(
                     client, "GET", self.base_url, params=params
@@ -139,7 +153,12 @@ class OpenverseClient(BaseFetcher):
                 response.raise_for_status()
                 images = self._parse_payload(response.json())
                 self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, page=norm_page
+                    clean_term,
+                    safe_limit,
+                    images,
+                    response.headers,
+                    page=norm_page,
+                    api_key=api_key,
                 )
                 return images
         except httpx.HTTPError as e:

@@ -25,6 +25,8 @@ def _normalize_flickr_url(raw_url: str) -> str:
 class FlickrClient(BaseFetcher):
     """Client for scraping copyright-free images from Flickr."""
 
+    _cache_uses_api_key = False
+
     def __init__(self, api_key: str = "", cache: Optional[BaseCache] = None):
         super().__init__(api_key=api_key, cache=cache)
         self.base_url = "https://www.flickr.com/search/"

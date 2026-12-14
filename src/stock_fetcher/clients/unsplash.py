@@ -57,7 +57,8 @@ class UnsplashClient(BaseFetcher):
         page: int = 1,
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
-        if not self.api_key:
+        api_key = self.api_key
+        if not api_key:
             raise AuthenticationError("Unsplash requires an API key (client_id).")
 
         clean_term, _ = self.sanitize_search_params(term, limit, max_limit=30)
@@ -65,7 +66,9 @@ class UnsplashClient(BaseFetcher):
             limit=limit, page=page, cursor=cursor, max_limit=30
         )
 
-        cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
+        cached = self._get_cached_results(
+            clean_term, safe_limit, page=norm_page, api_key=api_key
+        )
         if cached is not None:
             return cached
 
@@ -74,7 +77,7 @@ class UnsplashClient(BaseFetcher):
             "query": clean_term,
             "per_page": safe_limit,
             "page": norm_page,
-            "client_id": self.api_key,
+            "client_id": api_key,
             "order_by": "relevant",
         }
 
@@ -88,7 +91,12 @@ class UnsplashClient(BaseFetcher):
                 response.raise_for_status()
                 images = self._parse_payload(response.json())
                 self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, page=norm_page
+                    clean_term,
+                    safe_limit,
+                    images,
+                    response.headers,
+                    page=norm_page,
+                    api_key=api_key,
                 )
                 return images
         except httpx.HTTPError as e:
@@ -103,7 +111,8 @@ class UnsplashClient(BaseFetcher):
         page: int = 1,
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
-        if not self.api_key:
+        api_key = self.api_key
+        if not api_key:
             raise AuthenticationError("Unsplash requires an API key (client_id).")
 
         clean_term, _ = self.sanitize_search_params(term, limit, max_limit=30)
@@ -111,7 +120,9 @@ class UnsplashClient(BaseFetcher):
             limit=limit, page=page, cursor=cursor, max_limit=30
         )
 
-        cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
+        cached = self._get_cached_results(
+            clean_term, safe_limit, page=norm_page, api_key=api_key
+        )
         if cached is not None:
             return cached
 
@@ -120,7 +131,7 @@ class UnsplashClient(BaseFetcher):
             "query": clean_term,
             "per_page": safe_limit,
             "page": norm_page,
-            "client_id": self.api_key,
+            "client_id": api_key,
             "order_by": "relevant",
         }
 
@@ -136,7 +147,12 @@ class UnsplashClient(BaseFetcher):
                 response.raise_for_status()
                 images = self._parse_payload(response.json())
                 self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, page=norm_page
+                    clean_term,
+                    safe_limit,
+                    images,
+                    response.headers,
+                    page=norm_page,
+                    api_key=api_key,
                 )
                 return images
         except httpx.HTTPError as e:

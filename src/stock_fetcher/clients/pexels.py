@@ -55,7 +55,8 @@ class PexelsClient(BaseFetcher):
         page: int = 1,
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
-        if not self.api_key:
+        api_key = self.api_key
+        if not api_key:
             raise AuthenticationError("Pexels requires an API key.")
 
         clean_term, _ = self.sanitize_search_params(term, limit, max_limit=80)
@@ -63,12 +64,14 @@ class PexelsClient(BaseFetcher):
             limit=limit, page=page, cursor=cursor, max_limit=80
         )
 
-        cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
+        cached = self._get_cached_results(
+            clean_term, safe_limit, page=norm_page, api_key=api_key
+        )
         if cached is not None:
             return cached
 
         url = f"{self.base_url}/search"
-        headers = {"Authorization": self.api_key}
+        headers = {"Authorization": api_key}
         params = {"query": clean_term, "per_page": safe_limit, "page": norm_page}
 
         try:
@@ -83,7 +86,12 @@ class PexelsClient(BaseFetcher):
                 response.raise_for_status()
                 images = self._parse_payload(response.json())
                 self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, page=norm_page
+                    clean_term,
+                    safe_limit,
+                    images,
+                    response.headers,
+                    page=norm_page,
+                    api_key=api_key,
                 )
                 return images
         except httpx.HTTPError as e:
@@ -98,7 +106,8 @@ class PexelsClient(BaseFetcher):
         page: int = 1,
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
-        if not self.api_key:
+        api_key = self.api_key
+        if not api_key:
             raise AuthenticationError("Pexels requires an API key.")
 
         clean_term, _ = self.sanitize_search_params(term, limit, max_limit=80)
@@ -106,12 +115,14 @@ class PexelsClient(BaseFetcher):
             limit=limit, page=page, cursor=cursor, max_limit=80
         )
 
-        cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
+        cached = self._get_cached_results(
+            clean_term, safe_limit, page=norm_page, api_key=api_key
+        )
         if cached is not None:
             return cached
 
         url = f"{self.base_url}/search"
-        headers = {"Authorization": self.api_key}
+        headers = {"Authorization": api_key}
         params = {"query": clean_term, "per_page": safe_limit, "page": norm_page}
 
         try:
@@ -126,7 +137,12 @@ class PexelsClient(BaseFetcher):
                 response.raise_for_status()
                 images = self._parse_payload(response.json())
                 self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, page=norm_page
+                    clean_term,
+                    safe_limit,
+                    images,
+                    response.headers,
+                    page=norm_page,
+                    api_key=api_key,
                 )
                 return images
         except httpx.HTTPError as e:

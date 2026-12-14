@@ -165,7 +165,7 @@ class ExtendedProvidersTest(unittest.TestCase):
             url_original="https://upload.wikimedia.org/test.jpg",
             title="Cached Test",
         )
-        client._save_cached_results("mountain", 5, [mock_image], headers={})
+        client._save_cached_results("mountain", 5, [mock_image], headers={}, offset=0)
 
         cached_images = client.search("mountain", limit=5)
         self.assertEqual(len(cached_images), 1)

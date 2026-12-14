@@ -1,12 +1,12 @@
 import hashlib
 import json
 import os
-import re
 import threading
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
+from urllib.request import parse_http_list
 
 
 @dataclass
@@ -157,33 +157,53 @@ class DiskCache(BaseCache):
 
 
 def build_cache_key(provider: str, term: str, limit: int, page: int = 1) -> str:
-    """Generate a deterministic cache key for a search request."""
+    """Generate a deterministic key in the legacy provider-term-limit format."""
     base = f"{provider.lower().strip()}:{term.lower().strip()}:{limit}"
     if page and page > 1:
         return f"{base}:p{page}"
     return base
 
 
-def parse_cache_control_ttl(headers: Any) -> Optional[int]:
-    """Parse max-age directive from HTTP response Cache-Control headers."""
+def _parse_delta_seconds(value: str) -> Optional[int]:
+    if not value.isascii() or not value.isdecimal():
+        return None
+    # Bound the conversion and keep expiration timestamps representable.
+    digits = value.lstrip("0")
+    return 2**31 if len(digits) > 10 else min(int(digits or "0"), 2**31)
+
+
+def parse_cache_control_ttl(headers: Optional[Mapping[str, str]]) -> Optional[int]:
+    """Return remaining cache seconds, 0 to skip storage, or None for the default."""
     if not headers:
         return None
-    # Handle dict or httpx/requests Headers object
-    cache_control = headers.get("cache-control") or headers.get("Cache-Control")
-    if not cache_control:
+
+    cache_control = ",".join(
+        str(value) for name, value in headers.items() if name.lower() == "cache-control"
+    )
+    max_age = None
+    for directive in parse_http_list(cache_control):
+        name, _, value = directive.partition("=")
+        name = name.strip().lower()
+        # This cache cannot revalidate no-cache responses.
+        if name in {"no-store", "no-cache"}:
+            return 0
+        if name == "max-age":
+            if max_age is not None:
+                return 0
+            value = value.strip()
+            if value.startswith('"') and value.endswith('"'):
+                value = value[1:-1]
+            max_age = _parse_delta_seconds(value)
+            if max_age is None:
+                return 0
+
+    if max_age is None:
         return None
-
-    cc_str = str(cache_control).lower()
-    if "no-store" in cc_str:
-        return 0
-
-    match = re.search(r"max-age=(\d+)", cc_str)
-    if match:
-        try:
-            return int(match.group(1))
-        except ValueError:
-            return None
-    return None
+    age = next(
+        (str(value) for name, value in headers.items() if name.lower() == "age"), ""
+    )
+    first_age = age.split(",", 1)[0].strip()
+    return max(0, max_age - (_parse_delta_seconds(first_age) or 0))
 
 
 def get_cache_instance(config: Optional[CacheConfig]) -> Optional[BaseCache]:

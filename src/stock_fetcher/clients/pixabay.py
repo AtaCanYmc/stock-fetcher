@@ -58,7 +58,8 @@ class PixabayClient(BaseFetcher):
         page: int = 1,
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
-        if not self.api_key:
+        api_key = self.api_key
+        if not api_key:
             raise AuthenticationError("Pixabay requires an API key.")
 
         clean_term, _ = self.sanitize_search_params(term, limit, max_limit=100)
@@ -66,12 +67,14 @@ class PixabayClient(BaseFetcher):
             limit=limit, page=page, cursor=cursor, max_limit=100
         )
 
-        cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
+        cached = self._get_cached_results(
+            clean_term, safe_limit, page=norm_page, api_key=api_key
+        )
         if cached is not None:
             return cached
 
         params = {
-            "key": self.api_key,
+            "key": api_key,
             "q": clean_term,
             "per_page": safe_limit,
             "page": norm_page,
@@ -90,7 +93,12 @@ class PixabayClient(BaseFetcher):
                 response.raise_for_status()
                 images = self._parse_payload(response.json())
                 self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, page=norm_page
+                    clean_term,
+                    safe_limit,
+                    images,
+                    response.headers,
+                    page=norm_page,
+                    api_key=api_key,
                 )
                 return images
         except httpx.HTTPError as e:
@@ -105,7 +113,8 @@ class PixabayClient(BaseFetcher):
         page: int = 1,
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
-        if not self.api_key:
+        api_key = self.api_key
+        if not api_key:
             raise AuthenticationError("Pixabay requires an API key.")
 
         clean_term, _ = self.sanitize_search_params(term, limit, max_limit=100)
@@ -113,12 +122,14 @@ class PixabayClient(BaseFetcher):
             limit=limit, page=page, cursor=cursor, max_limit=100
         )
 
-        cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
+        cached = self._get_cached_results(
+            clean_term, safe_limit, page=norm_page, api_key=api_key
+        )
         if cached is not None:
             return cached
 
         params = {
-            "key": self.api_key,
+            "key": api_key,
             "q": clean_term,
             "per_page": safe_limit,
             "page": norm_page,
@@ -137,7 +148,12 @@ class PixabayClient(BaseFetcher):
                 response.raise_for_status()
                 images = self._parse_payload(response.json())
                 self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, page=norm_page
+                    clean_term,
+                    safe_limit,
+                    images,
+                    response.headers,
+                    page=norm_page,
+                    api_key=api_key,
                 )
                 return images
         except httpx.HTTPError as e:

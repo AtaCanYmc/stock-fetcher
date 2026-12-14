@@ -234,7 +234,7 @@
             </div>
             <h3 class="bento-title">Multi-Tier Caching Layer</h3>
             <p class="bento-text">
-              Configurable <code>MemoryCache</code> and persistent <code>DiskCache</code> respecting upstream HTTP <code>Cache-Control: max-age=N</code> headers and custom TTL settings.
+              <code>MemoryCache</code> and <code>DiskCache</code> use the remaining upstream <code>max-age</code> or a configured default. Responses marked <code>no-store</code>, <code>no-cache</code>, or already expired skip cache writes.
             </p>
           </div>
           <div class="bento-meta">

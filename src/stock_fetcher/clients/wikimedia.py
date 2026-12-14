@@ -20,6 +20,8 @@ def _strip_html(text: Optional[str]) -> str:
 class WikimediaClient(BaseFetcher):
     """Client for fetching public domain and Creative Commons media from Wikimedia Commons."""
 
+    _cache_uses_api_key = False
+
     def __init__(self, api_key: str = "", cache: Optional[BaseCache] = None):
         super().__init__(api_key=api_key, cache=cache)
         self.base_url = "https://commons.wikimedia.org/w/api.php"
@@ -86,11 +88,11 @@ class WikimediaClient(BaseFetcher):
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
         clean_term, _ = self.sanitize_search_params(term, limit, max_limit=100)
-        safe_limit, norm_page, norm_offset = self.normalize_pagination(
+        safe_limit, _, norm_offset = self.normalize_pagination(
             limit=limit, page=page, cursor=cursor, max_limit=100
         )
 
-        cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
+        cached = self._get_cached_results(clean_term, safe_limit, offset=norm_offset)
         if cached is not None:
             return cached
 
@@ -116,7 +118,7 @@ class WikimediaClient(BaseFetcher):
                 response.raise_for_status()
                 images = self._parse_payload(response.json())
                 self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, page=norm_page
+                    clean_term, safe_limit, images, response.headers, offset=norm_offset
                 )
                 return images
         except httpx.HTTPError as e:
@@ -130,11 +132,11 @@ class WikimediaClient(BaseFetcher):
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
         clean_term, _ = self.sanitize_search_params(term, limit, max_limit=100)
-        safe_limit, norm_page, norm_offset = self.normalize_pagination(
+        safe_limit, _, norm_offset = self.normalize_pagination(
             limit=limit, page=page, cursor=cursor, max_limit=100
         )
 
-        cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
+        cached = self._get_cached_results(clean_term, safe_limit, offset=norm_offset)
         if cached is not None:
             return cached
 
@@ -160,7 +162,7 @@ class WikimediaClient(BaseFetcher):
                 response.raise_for_status()
                 images = self._parse_payload(response.json())
                 self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, page=norm_page
+                    clean_term, safe_limit, images, response.headers, offset=norm_offset
                 )
                 return images
         except httpx.HTTPError as e:
