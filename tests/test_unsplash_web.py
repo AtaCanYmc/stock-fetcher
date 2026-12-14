@@ -104,6 +104,46 @@ class UnsplashWebParserTest(unittest.TestCase):
             ):
                 UnsplashWebClient.parse_images(html)
 
+    def test_host_parsing_avoids_url_substring_false_positives(self):
+        from stock_fetcher.clients._web import is_cloudflare_challenge
+
+        self.assertTrue(
+            is_cloudflare_challenge(
+                httpx.Response(403, headers={"cf-mitigated": "challenge"})
+            )
+        )
+        self.assertTrue(
+            is_cloudflare_challenge(
+                httpx.Response(403, text="<title>Just a moment...</title>")
+            )
+        )
+        self.assertTrue(
+            is_cloudflare_challenge(
+                httpx.Response(
+                    403,
+                    text='<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>',
+                )
+            )
+        )
+        self.assertFalse(
+            is_cloudflare_challenge(
+                httpx.Response(
+                    403,
+                    text='<script src="https://evil.example/?next=challenges.cloudflare.com"></script>',
+                )
+            )
+        )
+
+        benign_html = """<main>
+          <figure>
+            <a href="/photos/free-pic-AbCdEfGhIjK" title="Free pic">
+              <img src="https://images.unsplash.com/photo-999?ref=plus.unsplash.com" alt="Free pic">
+            </a>
+          </figure>
+        </main>"""
+        photos = UnsplashWebClient.parse_images(benign_html)
+        self.assertEqual([p.id for p in photos], ["AbCdEfGhIjK"])
+
 
 class UnsplashWebTransportTest(unittest.IsolatedAsyncioTestCase):
     def setUp(self):

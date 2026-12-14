@@ -5,7 +5,7 @@ from typing import Callable, Iterable, List, Optional, Tuple
 from urllib.parse import urljoin, urlsplit
 
 import httpx
-from bs4 import Tag
+from bs4 import BeautifulSoup, Tag
 from protego import Protego
 
 from ..exceptions import APIConnectionError, WebSearchBlockedError
@@ -48,9 +48,15 @@ def is_cloudflare_challenge(response: httpx.Response) -> bool:
     if response.headers.get("cf-mitigated", "").lower() == "challenge":
         return True
     if response.status_code == 403:
-        body = response.text
-        if "challenges.cloudflare.com" in body or "<title>Just a moment..." in body:
+        soup = BeautifulSoup(response.text, "html.parser")
+        if soup.title and "just a moment" in soup.title.get_text().lower():
             return True
+        for tag in soup.find_all(["script", "iframe"], src=True):
+            try:
+                if urlsplit(tag.get("src", "")).hostname == "challenges.cloudflare.com":
+                    return True
+            except ValueError:
+                continue
     return False
 
 

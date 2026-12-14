@@ -1,6 +1,6 @@
 import re
 from typing import Dict, List, Optional, Tuple
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 
 import httpx
 from bs4 import BeautifulSoup, Tag
@@ -29,9 +29,25 @@ _NO_RESULTS = re.compile(r"\bno (?:matching )?(?:results|photos)\b", re.I)
 
 def _is_plus_figure(container: Tag) -> bool:
     for tag in container.find_all(["img", "source"]):
-        for attr in ("src", "srcset", "data-src", "data-srcset"):
-            value = tag.get(attr) or ""
-            if "plus.unsplash.com" in value or "/premium_photo-" in value:
+        candidates: List[str] = []
+        for attr in ("srcset", "data-srcset"):
+            raw = tag.get(attr) or ""
+            for entry in raw.split(","):
+                parts = entry.split()
+                if parts:
+                    candidates.append(parts[0])
+        for attr in ("src", "data-src"):
+            val = tag.get(attr)
+            if val:
+                candidates.append(val)
+        for candidate in candidates:
+            try:
+                parsed = urlsplit(urljoin(_ORIGIN, candidate))
+            except ValueError:
+                continue
+            if parsed.hostname == "plus.unsplash.com" or parsed.path.startswith(
+                "/premium_photo-"
+            ):
                 return True
     return False
 
@@ -85,8 +101,15 @@ def _extract_author(container: Tag) -> Optional[str]:
 
 def _extract_title(container: Tag, page_anchor: Optional[Tag]) -> Optional[str]:
     for img in container.find_all("img"):
-        src = img.get("src") or img.get("data-src") or img.get("srcset") or ""
-        if "images.unsplash.com/photo-" in src:
+        if (
+            best_srcset_urls(
+                [img],
+                _ORIGIN,
+                "images.unsplash.com",
+                path_filter=lambda path: path.startswith("/photo-"),
+            )[0]
+            is not None
+        ):
             alt = (img.get("alt") or "").strip()
             if alt:
                 return alt
