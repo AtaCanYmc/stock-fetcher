@@ -349,7 +349,7 @@ Configure provider API credentials using standard environment variables:
 - **Pixabay (`PixabayWebClient`)**: Checks `robots.txt` and fetches `https://pixabay.com/images/search/<term>/` live when permitted, returning `StockImage` results or raising `WebSearchBlockedError` if an anti-bot challenge is served. Saved Pixabay search HTML can also be parsed offline with `PixabayWebClient.parse_images(html)`.
 - **Pexels (`PexelsWebClient`)**: Checks `robots.txt` and fetches the permitted path routes `https://www.pexels.com/search/<term>/` (photos) and `https://www.pexels.com/search/videos/<term>/` (videos) live, enforcing crawler rules such as `page=21..25` and raising `WebSearchBlockedError` if a route is disallowed or challenged. [Pexels crawler rules](https://www.pexels.com/robots.txt)
 
-If a local checkout still prints `Pexels requires an API key`, check which executable the shell picked with `command -v stock-fetcher`. After `make install-dev`, run `source .venv/bin/activate` or invoke `.venv/bin/stock-fetcher search unsplash "aurora borealis"` from the checkout.
+If a local checkout still prints `Pexels requires an API key`, check which executable the shell picked with `command -v stock-fetcher`. After `make install-dev`, run `source .venv/bin/activate` or invoke `.venv/bin/stock-fetcher search pexels "aurora borealis"` from the checkout.
 
 The Python SDK can also parse saved search HTML offline. Photos use `StockImage`, and `url_original` holds the best available rendition exposed by the listing. Pexels video results use `PexelsVideo`, with a Pexels page URL and an optional video URL and poster.
 

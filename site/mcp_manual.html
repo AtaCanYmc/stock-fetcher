@@ -1,274 +1,200 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark">
-  <meta name="description" content="Model Context Protocol (MCP) server manual for stock-fetcher: connect AI agents in Claude Desktop and Antigravity to stock and openly licensed photography tools.">
-  <title>MCP Manual &amp; Agent Integration — stock-fetcher</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4efe5">
+  <meta name="description" content="Configure the stdio server and use structured image search.">
+  <title>MCP manual | stock-fetcher</title>
   <link rel="canonical" href="https://atacanymc.github.io/stock-fetcher/mcp_manual.html">
-  <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="assets/logo.png">
-  <meta name="robots" content="index, follow">
-
-  <!-- OpenGraph Metadata -->
-  <meta property="og:site_name" content="stock-fetcher">
-  <meta property="og:title" content="MCP Manual &amp; Agent Integration — stock-fetcher">
-  <meta property="og:description" content="Model Context Protocol (MCP) server manual for stock-fetcher: connect AI agents in Claude Desktop and Antigravity to stock and openly licensed photography tools.">
-  <meta property="og:type" content="article">
-  <meta property="og:url" content="https://atacanymc.github.io/stock-fetcher/mcp_manual.html">
-  <meta property="og:image" content="https://atacanymc.github.io/stock-fetcher/assets/logo.png">
-
-  <!-- Twitter Card Metadata -->
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="MCP Manual &amp; Agent Integration — stock-fetcher">
-  <meta name="twitter:description" content="Model Context Protocol (MCP) server manual for stock-fetcher: connect AI agents in Claude Desktop and Antigravity to stock and openly licensed photography tools.">
-  <meta name="twitter:image" content="https://atacanymc.github.io/stock-fetcher/assets/logo.png">
-
-  <!-- Schema.org JSON-LD Structured Data -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "TechArticle",
-        "headline": "Model Context Protocol (MCP) Server Manual for stock-fetcher",
-        "description": "Model Context Protocol (MCP) server manual for stock-fetcher: connect AI agents in Claude Desktop and Antigravity to stock and openly licensed photography tools.",
-        "url": "https://atacanymc.github.io/stock-fetcher/mcp_manual.html",
-        "author": {
-          "@type": "Person",
-          "name": "AtaCanYmc"
-        }
-      },
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://atacanymc.github.io/stock-fetcher/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Documentation",
-            "item": "https://atacanymc.github.io/stock-fetcher/#overview"
-          },
-          {
-            "@type": "ListItem",
-            "position": 3,
-            "name": "MCP Manual",
-            "item": "https://atacanymc.github.io/stock-fetcher/mcp_manual.html"
-          }
-        ]
-      }
-    ]
-  }
-  </script>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <!-- Sticky Frosted Navigation -->
+  <a class="skip-link" href="#content">Skip to content</a>
   <header class="header-nav">
     <div class="nav-container">
-      <a href="index.html" class="nav-brand">
-        <img src="assets/logo.png" alt="stock-fetcher logo" width="32" height="32">
-        <span>stock-fetcher</span>
-      </a>
-      <nav aria-label="Main Navigation">
-        <ul class="nav-links">
-          <li><a href="index.html#overview">Overview</a></li>
-          <li><a href="index.html#terminal">Terminal</a></li>
-          <li><a href="index.html#capabilities">Capabilities</a></li>
-          <li><a href="index.html#gallery">Gallery</a></li>
-          <li><a href="api_keys_guide.html">API Keys</a></li>
-          <li><a href="cli_manual.html">CLI Manual</a></li>
-          <li><a href="mcp_manual.html">MCP Manual</a></li>
-        </ul>
+      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="index.html#capabilities">Providers</a>
+        <a href="index.html#gallery">Field example</a>
+        <a href="index.html#docs">Documentation</a>
       </nav>
       <div class="nav-actions">
-        <a href="https://github.com/AtaCanYmc/stock-fetcher" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-          GitHub
-        </a>
-        <a href="index.html#install" class="btn btn-primary">Install</a>
+        <a class="nav-github" href="https://github.com/AtaCanYmc/stock-fetcher">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="button compact-button" href="index.html#install">Install <span aria-hidden="true">↗</span></a>
+        <details class="mobile-nav">
+          <summary>Menu</summary>
+          <nav aria-label="Mobile navigation">
+            <a href="index.html#capabilities">Providers</a>
+            <a href="index.html#gallery">Field example</a>
+            <a href="index.html#docs">Documentation</a>
+            <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
+          </nav>
+        </details>
       </div>
     </div>
   </header>
-
-  <main class="doc-page">
+  <main class="doc-page" id="content">
     <nav class="doc-breadcrumbs" aria-label="Breadcrumbs">
-      <a href="index.html">Home</a>
-      <span>/</span>
-      <a href="#">Documentation</a>
-      <span>/</span>
-      <span style="color:var(--color-text-primary);">MCP Manual</span>
+      <a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#docs">Documentation</a><span aria-hidden="true">/</span><span aria-current="page">MCP manual</span>
     </nav>
-
     <header class="doc-header">
-      <span class="doc-badge">AI Protocol Integration</span>
-      <h1 class="doc-title">Model Context Protocol (MCP) Manual</h1>
-      <p class="doc-lead">
-        Equip Claude Desktop, Cursor, and Google Antigravity AI agents with live, structured stock and openly licensed image search tools over standard I/O (stdio).
-      </p>
+      <h1 class="doc-title">MCP manual</h1>
+      <p class="doc-lead">Configure the stdio server and use structured image search.</p>
     </header>
-
-    <article class="doc-content">
-      <h2>Installation</h2>
-      <p>Install the package with the <code>mcp</code> optional extra:</p>
-      <pre><code>pip install "stock-fetcher[mcp]"</code></pre>
-
-      <h2>Protocol Specification</h2>
-      <p>
-        The server runs as an independent child process communicating via stdio JSON-RPC messages. Host agents dispatch structured tool calls and receive JSON image arrays containing <code>id</code>, <code>source</code>, <code>url_original</code>, <code>url_thumb</code>, and <code>url_page</code>.
-      </p>
-
-      <h2>Tool Definitions</h2>
-      <h3><code>search_images</code></h3>
-      <p>Searches for stock and openly licensed images using the specified provider and returns structured JSON with license and attribution metadata.</p>
-
-      <div class="table-wrap">
-        <table class="doc-table">
-          <thead>
-            <tr>
-              <th>Parameter</th>
-              <th>Type</th>
-              <th>Required</th>
-              <th>Default</th>
-              <th>Description</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>term</code></td>
-              <td>String</td>
-              <td>Yes</td>
-              <td><em>None</em></td>
-              <td>Image search query.</td>
-            </tr>
-            <tr>
-              <td><code>provider</code></td>
-              <td>String</td>
-              <td>Yes</td>
-              <td>None</td>
-              <td>Built-in provider name or a plugin installed in the MCP server's Python environment.</td>
-            </tr>
-            <tr>
-              <td><code>limit</code></td>
-              <td>Integer</td>
-              <td>No</td>
-              <td><code>5</code></td>
-              <td>Maximum number of results to return (clamped 1&ndash;30).</td>
-            </tr>
-            <tr>
-              <td><code>page</code></td>
-              <td>Integer</td>
-              <td>No</td>
-              <td><code>1</code></td>
-              <td>1-indexed page number for deterministic pagination.</td>
-            </tr>
-            <tr>
-              <td><code>cursor</code></td>
-              <td>String</td>
-              <td>No</td>
-              <td><code>""</code></td>
-              <td>Overrides <code>page</code> when provided. Accepts opaque tokens and legacy page strings such as <code>2</code> or <code>p2</code>. An invalid cursor falls back to the first page.</td>
-            </tr>
-            <tr>
-              <td><code>api_key</code></td>
-              <td>String</td>
-              <td>No</td>
-              <td><code>""</code></td>
-              <td>Explicit provider token (overrides environment variables).</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <p>Pexels photo search uses the API when a key is configured. The keyless web fallback reports an access error if Pexels' crawler rules disallow the search URL. <a href="api_keys_guide.html">API Keys Guide</a></p>
-
-      <h2>Claude Desktop Integration</h2>
-      <p>Locate your Claude Desktop configuration file:</p>
-      <ul>
-        <li><strong>macOS</strong>: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code></li>
-        <li><strong>Windows</strong>: <code>%APPDATA%\Claude\claude_desktop_config.json</code></li>
-        <li><strong>Linux</strong>: <code>~/.config/Claude/claude_desktop_config.json</code></li>
-      </ul>
-
-      <p>Add the server definition under <code>mcpServers</code>:</p>
-      <pre><code>{
-  "mcpServers": {
-    "stock_fetcher": {
-      "command": "python",
-      "args": ["-m", "stock_fetcher.mcp.server"],
-      "env": {
-        "PEXELS_API_KEY": "YOUR_PEXELS_KEY",
-        "PIXABAY_API_KEY": "YOUR_PIXABAY_KEY",
-        "UNSPLASH_API_KEY": "YOUR_UNSPLASH_KEY"
+    <div class="doc-layout">
+      <aside class="reference-nav">
+        <nav aria-label="Guides">
+          <h2>Guides</h2>
+          <a href="cli_manual.html">CLI manual</a>
+          <a href="api_keys_guide.html">Provider access</a>
+          <a href="mcp_manual.html" aria-current="page">MCP manual</a>
+          <a href="provider_plugins.html">Provider plugins</a>
+        </nav>
+        <nav class="reference-sections" aria-label="On this page">
+          <h2>On this page</h2>
+          <a href="#installation">Installation</a>
+          <a href="#protocol-specification">Protocol Specification</a>
+          <a href="#tool-definitions">Tool Definitions</a>
+          <a href="#claude-desktop-integration">Claude Desktop Integration</a>
+          <a href="#google-antigravity-integration">Google Antigravity Integration</a>
+          <a href="#manual-server-execution">Manual Server Execution</a>
+        </nav>
+      </aside>
+      <article class="doc-content">
+<p>The Model Context Protocol (MCP) server enables AI agents to query <code>stock-fetcher</code> tools over standard input/output (stdio) streams.</p>
+<hr />
+<h2 id="installation">Installation</h2>
+<p>Install the package with the <code>mcp</code> optional extra:</p>
+<pre tabindex="0"><code class="language-bash">pip install &quot;stock-fetcher[mcp]&quot;
+</code></pre>
+<hr />
+<h2 id="protocol-specification">Protocol Specification</h2>
+<p>The server runs as an independent child process communicating via stdio JSON-RPC messages. The <code>search_images</code> tool returns a JSON object with the provider, query, result count, and image results. Each image includes source URLs and optional license and attribution fields.</p>
+<hr />
+<h2 id="tool-definitions">Tool Definitions</h2>
+<p>The server registers one primary tool:</p>
+<h3 id="search_images"><code>search_images</code></h3>
+<p>Searches for stock and openly licensed images using the specified provider and returns a structured JSON payload containing <code>provider</code>, <code>term</code>, <code>count</code>, and <code>results</code> (each with <code>id</code>, <code>source</code>, <code>url_page</code>, <code>url_original</code>, <code>url_thumb</code>, <code>title</code>, <code>author</code>, <code>license</code>, <code>license_url</code>, <code>attribution</code>, and provider-specific <code>extra</code> metadata).</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Reference table"><table class="doc-table">
+<thead>
+<tr>
+<th style="text-align:left">Parameter</th>
+<th style="text-align:left">Type</th>
+<th style="text-align:left">Required</th>
+<th style="text-align:left">Default</th>
+<th style="text-align:left">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>term</code></td>
+<td style="text-align:left">String</td>
+<td style="text-align:left">Yes</td>
+<td style="text-align:left">None</td>
+<td style="text-align:left">Image search query.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>provider</code></td>
+<td style="text-align:left">String</td>
+<td style="text-align:left">Yes</td>
+<td style="text-align:left">None</td>
+<td style="text-align:left">Built-in or installed provider name.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>limit</code></td>
+<td style="text-align:left">Integer</td>
+<td style="text-align:left">No</td>
+<td style="text-align:left"><code>5</code></td>
+<td style="text-align:left">Maximum number of results to return (clamped 1–30).</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>page</code></td>
+<td style="text-align:left">Integer</td>
+<td style="text-align:left">No</td>
+<td style="text-align:left"><code>1</code></td>
+<td style="text-align:left">1-indexed page number for deterministic pagination.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>cursor</code></td>
+<td style="text-align:left">String</td>
+<td style="text-align:left">No</td>
+<td style="text-align:left"><code>&quot;&quot;</code></td>
+<td style="text-align:left">Overrides <code>page</code> when provided. Accepts opaque tokens and legacy page strings such as <code>2</code> or <code>p2</code>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>api_key</code></td>
+<td style="text-align:left">String</td>
+<td style="text-align:left">No</td>
+<td style="text-align:left"><code>&quot;&quot;</code></td>
+<td style="text-align:left">Explicit provider token (overrides environment variables).</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.</p>
+<p>Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its <code>robots.txt</code>-compliant web fallback and returns live results when permitted, or reports an access error if blocked by <code>robots.txt</code> or an anti-bot challenge. <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/README.md#keyless-web-search-fallback-unsplash-pixabay-pexels">Keyless web search fallback</a></p>
+<p>Install provider plugins in the same Python environment that launches the MCP server, then pass the registered name as <code>provider</code>. <a href="provider_plugins.html">Provider plugin guide</a></p>
+<hr />
+<h2 id="claude-desktop-integration">Claude Desktop Integration</h2>
+<p>Locate your Claude Desktop configuration file:</p>
+<ul>
+<li><strong>macOS</strong>: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code></li>
+<li><strong>Windows</strong>: <code>%APPDATA%\Claude\claude_desktop_config.json</code></li>
+<li><strong>Linux</strong>: <code>~/.config/Claude/claude_desktop_config.json</code></li>
+</ul>
+<p>Add the server definition under <code>mcpServers</code>:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;stock_fetcher&quot;: {
+      &quot;command&quot;: &quot;python&quot;,
+      &quot;args&quot;: [&quot;-m&quot;, &quot;stock_fetcher.mcp.server&quot;],
+      &quot;env&quot;: {
+        &quot;PEXELS_API_KEY&quot;: &quot;YOUR_PEXELS_KEY&quot;,
+        &quot;PIXABAY_API_KEY&quot;: &quot;YOUR_PIXABAY_KEY&quot;,
+        &quot;UNSPLASH_API_KEY&quot;: &quot;YOUR_UNSPLASH_KEY&quot;
       }
     }
   }
-}</code></pre>
-
-      <h2>Google Antigravity Integration</h2>
-      <p>Add the server configuration block to your Antigravity MCP settings:</p>
-      <pre><code>{
-  "mcpServers": {
-    "stock_fetcher": {
-      "command": "python",
-      "args": ["-m", "stock_fetcher.mcp.server"],
-      "env": {
-        "PEXELS_API_KEY": "YOUR_PEXELS_KEY",
-        "PIXABAY_API_KEY": "YOUR_PIXABAY_KEY",
-        "UNSPLASH_API_KEY": "YOUR_UNSPLASH_KEY"
+}
+</code></pre>
+<p>Restart Claude Desktop to activate tool registration.</p>
+<hr />
+<h2 id="google-antigravity-integration">Google Antigravity Integration</h2>
+<p>Add the server block to your Antigravity MCP settings:</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;stock_fetcher&quot;: {
+      &quot;command&quot;: &quot;python&quot;,
+      &quot;args&quot;: [&quot;-m&quot;, &quot;stock_fetcher.mcp.server&quot;],
+      &quot;env&quot;: {
+        &quot;PEXELS_API_KEY&quot;: &quot;YOUR_PEXELS_KEY&quot;,
+        &quot;PIXABAY_API_KEY&quot;: &quot;YOUR_PIXABAY_KEY&quot;,
+        &quot;UNSPLASH_API_KEY&quot;: &quot;YOUR_UNSPLASH_KEY&quot;
       }
     }
   }
-}</code></pre>
-
-      <h2>Manual Server Execution</h2>
-      <p>Verify stdio JSON-RPC initialization directly from your terminal:</p>
-      <pre><code>python -m stock_fetcher.mcp.server</code></pre>
-    </article>
-  </main>
-
-  <!-- Footer -->
-  <footer class="footer-section">
-    <div class="footer-container">
-      <div class="footer-brand">
-        <h4>stock-fetcher</h4>
-        <p>Unified, asynchronous, and cached stock photography search engine for terminals, applications, and AI agent environments.</p>
-      </div>
-      <div class="footer-col">
-        <h5>Documentation</h5>
-        <ul>
-          <li><a href="api_keys_guide.html">API Keys Guide</a></li>
-          <li><a href="cli_manual.html">CLI Manual</a></li>
-          <li><a href="mcp_manual.html">MCP Manual</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h5>Distribution</h5>
-        <ul>
-          <li><a href="https://github.com/AtaCanYmc/homebrew-tap" target="_blank" rel="noopener noreferrer">Homebrew Tap</a></li>
-          <li><a href="https://pypi.org/project/stock-fetcher/" target="_blank" rel="noopener noreferrer">PyPI Package</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h5>Governance</h5>
-        <ul>
-          <li><a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache 2.0</a></li>
-          <li><a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy</a></li>
-        </ul>
-      </div>
+}
+</code></pre>
+<hr />
+<h2 id="manual-server-execution">Manual Server Execution</h2>
+<p>You can run the MCP server standalone to verify stdio initialization:</p>
+<pre tabindex="0"><code class="language-bash">python -m stock_fetcher.mcp.server
+</code></pre>
+<p>The process will start and wait for standard JSON-RPC initialization payloads on <code>stdin</code>.</p>
+      </article>
     </div>
-    <div class="footer-bottom">
-      <span>Copyright &copy; 2026 AtaCanYmc. Licensed under Apache-2.0.</span>
-      <span><a href="index.html">&larr; Back to Home</a></span>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+      <nav aria-label="Footer navigation">
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code ↗</a>
+        <a href="https://pypi.org/project/stock-fetcher/">PyPI ↗</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/LICENSE">Apache 2.0 ↗</a>
+      </nav>
     </div>
   </footer>
-
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
 </body>
 </html>

@@ -40,6 +40,10 @@ make check
 
 The Makefile uses your active virtual environment or creates `.venv` in the checkout. Make targets such as `make check` use that environment automatically. Run `source .venv/bin/activate` to use its tools directly from your shell.
 
+### Documentation site
+
+GitHub Pages serves the checked-in `site/` directory. Edit reference content in `docs/`, then run `.venv/bin/python scripts/render_site_docs.py` after `make install-dev` and commit the refreshed HTML. Edit `site/index.html` directly for the homepage. To preview both, run `python -m http.server 8000 --directory site` and open [localhost:8000](http://localhost:8000/).
+
 ---
 
 ## Branching Strategy

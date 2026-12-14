@@ -1,24 +1,26 @@
 # stock-fetcher
 
-> Unified stock and openly licensed photography search and download CLI, Python SDK, and Model Context Protocol (MCP) server for Pexels, Pixabay, Unsplash, Flickr, Wikimedia Commons, and Openverse.
+> Open-source stock and openly licensed image search for the terminal, Python, and MCP.
 
-## Core Capabilities
-- Non-blocking asynchronous HTTP querying across multiple providers using httpx.
-- Zero-configuration Flickr scraper targeting Creative Commons licensed media.
-- In-memory and disk caching use the remaining HTTP max-age or a configured default. Responses marked no-store, no-cache, or already expired skip cache writes.
-- Strongly typed Pydantic v2 response schemas (StockImage).
-- Built-in FastMCP stdio server for AI agents in Claude Desktop, Cursor, and Antigravity.
+## Search and attribution
+
+- Built-in providers: Wikimedia Commons, Openverse, Flickr, Pexels, Pixabay, and Unsplash.
+- Wikimedia and Flickr work without keys. Openverse credentials are optional. Pexels, Pixabay, and Unsplash use keys for official API access and can attempt web fallback when permitted by their sites.
+- The SDK returns StockImage objects with source URLs and optional license, license_url, and attribution fields. Check the original listing for applicable reuse terms.
+- The CLI supports table, JSON, CSV, and URL output. Include license fields in text tables and CSV with --include-license. JSON includes them by default.
+- Installed provider plugins can participate in SDK, CLI, and MCP searches.
 
 ## Installation
-- Homebrew: `brew tap AtaCanYmc/tap && brew install stock-fetcher`
-- Python: `pip install stock-fetcher[all]`
 
-## Documentation & Manuals
-- [Home & Live Showcase](https://atacanymc.github.io/stock-fetcher/): Interactive terminal simulator and asset gallery.
-- [API Keys Guide](https://atacanymc.github.io/stock-fetcher/api_keys_guide.html): Step-by-step instructions for obtaining free provider keys.
-- [CLI Manual](https://atacanymc.github.io/stock-fetcher/cli_manual.html): Complete command arguments, options, and shell recipes.
-- [MCP Manual](https://atacanymc.github.io/stock-fetcher/mcp_manual.html): Configuration guide for AI agent integrations.
+- CLI: python -m pip install 'stock-fetcher[cli]'
+- CLI and MCP: python -m pip install 'stock-fetcher[all]'
+- Homebrew: brew install AtaCanYmc/tap/stock-fetcher
 
-## Repository
-- Source Code: https://github.com/AtaCanYmc/stock-fetcher
-- License: Apache 2.0
+## Documentation
+
+- [Project site](https://atacanymc.github.io/stock-fetcher/): Install commands, provider comparison, and an attributed Wikimedia result.
+- [CLI manual](https://atacanymc.github.io/stock-fetcher/cli_manual.html): Search, output, and download workflows.
+- [Provider access](https://atacanymc.github.io/stock-fetcher/api_keys_guide.html): Credentials and web fallback.
+- [MCP manual](https://atacanymc.github.io/stock-fetcher/mcp_manual.html): Stdio setup and structured search results.
+- [Provider plugins](https://atacanymc.github.io/stock-fetcher/provider_plugins.html): Build and package an image provider.
+- [Source code](https://github.com/AtaCanYmc/stock-fetcher): Apache 2.0 repository.

@@ -29,7 +29,7 @@ pip install "stock-fetcher[mcp]"
 
 ## Protocol Specification
 
-The server runs as an independent child process communicating via stdio JSON-RPC messages. Host agents dispatch structured tool calls and receive JSON image arrays containing `id`, `source`, `url_original`, `url_thumb`, and `url_page`.
+The server runs as an independent child process communicating via stdio JSON-RPC messages. The `search_images` tool returns a JSON object with the provider, query, result count, and image results. Each image includes source URLs and optional license and attribution fields.
 
 ---
 
