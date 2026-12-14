@@ -71,7 +71,7 @@ The diagram below illustrates the ingestion pipeline, interface entry points, fa
 | Provider | Access Mode | Auth Requirement | Environment Variable | Output Metadata |
 | :--- | :--- | :--- | :--- | :--- |
 | **Pixabay** | REST API | Required | `PIXABAY_API_KEY` | ID, source, thumbnail, preview, original URL, user |
-| **Pexels** | REST API | Required | `PEXELS_API_KEY` | ID, source, thumbnail, preview, original URL, photographer |
+| **Pexels** | REST API or HTML | API only | `PEXELS_API_KEY` | ID, source, result page, image renditions, photographer metadata from the API |
 | **Unsplash** | REST API | Required | `UNSPLASH_API_KEY` | ID, source, thumbnail, preview, original URL, description |
 | **Flickr** | HTML Scraper | None | None | ID, source, thumbnail, original URL, title |
 | **Wikimedia** | MediaWiki API | None | None | ID, source, thumbnail, original URL, title, author, license |
@@ -320,6 +320,22 @@ Configure provider API credentials using standard environment variables:
 | `UNSPLASH_API_KEY` | Unsplash | Application Access Key issued from unsplash.com/developers |
 | `OPENVERSE_API_KEY` | Openverse | Optional OAuth Bearer token for extended rate limits (api.openverse.org) |
 | `STOCK_FETCHER_API_KEY` | Global Fallback | Shared fallback credential checked when provider-specific variables are unset |
+
+### Pexels web search
+
+`PexelsClient` uses an explicit API key or `PEXELS_API_KEY` for photo search. Without a key, it uses `PexelsWebClient` and checks the search URL against `robots.txt`. Pexels currently disallows the `q=` photo and video search URLs, so these requests report an access error. [Pexels crawler rules](https://www.pexels.com/robots.txt)
+
+The Python SDK can also parse saved search HTML. Photos use `StockImage`, and `url_original` holds the best available rendition exposed by the listing. Video results use `PexelsVideo`, with a Pexels page URL and an optional video URL and poster.
+
+```python
+from pathlib import Path
+from stock_fetcher import PexelsWebClient
+
+photos = PexelsWebClient.parse_images(Path("photos.html").read_text(encoding="utf-8"))
+videos = PexelsWebClient.parse_videos(Path("videos.html").read_text(encoding="utf-8"))
+```
+
+Use `search` or `asearch` for photos and `search_videos` or `asearch_videos` for videos when the web search is accessible. The CLI and MCP search interfaces return images.
 
 > [!TIP]
 > For step-by-step instructions on obtaining free keys, portal registration links, rate limits, and shell export configuration (`~/.zshrc` / `~/.bashrc`), refer to the [API Keys Guide](docs/api_keys_guide.md).

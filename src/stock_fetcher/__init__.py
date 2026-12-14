@@ -3,6 +3,7 @@ from .cache import BaseCache, CacheConfig, DiskCache, MemoryCache
 from .clients.flickr import FlickrClient
 from .clients.openverse import OpenverseClient
 from .clients.pexels import PexelsClient
+from .clients.pexels_web import PexelsVideo, PexelsWebClient
 from .clients.pixabay import PixabayClient
 from .clients.unsplash import UnsplashClient
 from .clients.wikimedia import WikimediaClient
@@ -36,6 +37,8 @@ __all__ = [
     "FlickrClient",
     "OpenverseClient",
     "PexelsClient",
+    "PexelsWebClient",
+    "PexelsVideo",
     "PixabayClient",
     "UnsplashClient",
     "WikimediaClient",

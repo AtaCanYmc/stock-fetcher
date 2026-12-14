@@ -131,7 +131,7 @@
             <tr>
               <td><strong>Pexels</strong></td>
               <td><code>PEXELS_API_KEY</code></td>
-              <td>Yes</td>
+              <td>For the API</td>
               <td>200 req/hr (20,000/mo)</td>
               <td><a href="https://www.pexels.com/api/" target="_blank" rel="noopener noreferrer">pexels.com/api</a></td>
             </tr>
@@ -182,8 +182,8 @@
         <a href="https://help.pexels.com/hc/en-us/articles/900004904026-How-do-I-get-an-API-key">Pexels API key notice</a>
       </p>
       <p>
-        For image search without an API key, use Wikimedia Commons or Openverse. Pexels excludes search URLs with a <code>q</code> query parameter in its crawler rules and prohibits unauthorized automated collection in its terms.
-        <a href="https://www.pexels.com/robots.txt">Pexels crawler rules</a>, <a href="https://www.pexels.com/terms-of-service/">Pexels Terms of Service</a>
+        Without a key, the Pexels client checks whether web search is permitted. Pexels currently excludes search URLs with a <code>q</code> query parameter, so the fallback reports an access error. For live image search without an API key, use Wikimedia Commons or Openverse.
+        <a href="https://www.pexels.com/robots.txt">Pexels crawler rules</a>
       </p>
       <pre><code>stock-fetcher search wikimedia "nature" --limit 5
 stock-fetcher search openverse "nature" --limit 5</code></pre>

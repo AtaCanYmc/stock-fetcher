@@ -641,6 +641,15 @@ def list_providers() -> None:
                 status = "[green]Configured (Bearer Token)[/green]"
             else:
                 status = "[green]Ready (Public Tier)[/green]"
+        elif p == "pexels":
+            auth_req = "API only"
+            env_display = env_var
+            val = _resolve_api_key(p).strip()
+            status = (
+                "[green]Configured[/green]"
+                if val
+                else "[yellow]Web fallback if allowed[/yellow]"
+            )
         else:
             auth_req = "Yes"
             env_display = env_var
@@ -652,6 +661,8 @@ def list_providers() -> None:
 
         if p == "flickr":
             mode = "HTML Scraper"
+        elif p == "pexels":
+            mode = "API / HTML"
         elif p == "wikimedia":
             mode = "MediaWiki API"
         else:
@@ -685,6 +696,8 @@ def check_keys() -> None:
             if val:
                 masked = val[:3] + "..." + val[-2:] if len(val) >= 12 else "***"
                 table.add_row(p, env_var, f"[green]Configured ({masked})[/green]")
+            elif p == "pexels":
+                table.add_row(p, env_var, "[yellow]Web fallback if allowed[/yellow]")
             else:
                 table.add_row(p, env_var, "[red]Not Set[/red]")
 

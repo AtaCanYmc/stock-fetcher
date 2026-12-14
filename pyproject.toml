@@ -12,7 +12,8 @@ dependencies = [
     "requests",
     "httpx>=0.24.0",
     "pydantic>=2.0.0",
-    "beautifulsoup4"
+    "beautifulsoup4",
+    "protego>=0.3"
 ]
 
 [project.scripts]

@@ -88,6 +88,8 @@ stock-fetcher search [OPTIONS] PROVIDER TERM
 
 Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.
 
+Pexels photo search uses the API when a key is configured. The keyless web fallback checks Pexels' crawler rules and reports an access error if the search URL is disallowed. [Pexels web search](../README.md#pexels-web-search)
+
 ---
 
 ## `find` Command
@@ -145,7 +147,7 @@ When `--api-key` is omitted, the CLI reads provider credentials from environment
 | Provider | Environment Variable | Required |
 | :--- | :--- | :--- |
 | `pixabay` | `PIXABAY_API_KEY` | Yes |
-| `pexels` | `PEXELS_API_KEY` | Yes |
+| `pexels` | `PEXELS_API_KEY` | For the API |
 | `unsplash` | `UNSPLASH_API_KEY` | Yes |
 | `flickr` | None | No |
 | `wikimedia` | None | No |

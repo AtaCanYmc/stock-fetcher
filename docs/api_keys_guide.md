@@ -30,7 +30,7 @@ This guide details how to obtain free API credentials for supported stock image 
 
 | Provider | Environment Variable | Key Required? | Free Tier Quota | Registration Link |
 | :--- | :--- | :--- | :--- | :--- |
-| **Pexels** | `PEXELS_API_KEY` | Yes | 200 requests/hour (20,000/month) | [pexels.com/api](https://www.pexels.com/api/) |
+| **Pexels** | `PEXELS_API_KEY` | For the API | 200 requests/hour (20,000/month) | [pexels.com/api](https://www.pexels.com/api/) |
 | **Pixabay** | `PIXABAY_API_KEY` | Yes | 100 requests/minute | [pixabay.com/api/docs](https://pixabay.com/api/docs/) |
 | **Unsplash** | `UNSPLASH_API_KEY` | Yes | 50 requests/hour (Demo tier) | [unsplash.com/developers](https://unsplash.com/developers) |
 | **Flickr** | None | No | Uncapped public scraping | Zero-configuration |
@@ -45,7 +45,7 @@ This guide details how to obtain free API credentials for supported stock image 
 
 Pexels has paused issuing new API keys as of December 14, 2026. If you already have a valid key, set `PEXELS_API_KEY` to use it. Check the provider's notice for updates. [Pexels API key notice](https://help.pexels.com/hc/en-us/articles/900004904026-How-do-I-get-an-API-key)
 
-For image search without an API key, use Wikimedia Commons or Openverse. Pexels excludes search URLs with a `q` query parameter in its crawler rules and prohibits unauthorized automated collection in its terms. [Pexels crawler rules](https://www.pexels.com/robots.txt), [Pexels Terms of Service](https://www.pexels.com/terms-of-service/)
+When no key is configured, the Pexels client checks whether its web search URL is permitted. Pexels currently excludes search URLs with a `q` query parameter, so the fallback reports an access error. To parse saved Pexels HTML, use the Python SDK. For live image search without a key, use Wikimedia Commons or Openverse. [Pexels crawler rules](https://www.pexels.com/robots.txt), [Pexels web search](../README.md#pexels-web-search)
 
 ```bash
 stock-fetcher search wikimedia "nature" --limit 5
@@ -223,7 +223,7 @@ If you want a single fallback variable across environments or internal proxies, 
 export STOCK_FETCHER_API_KEY="your_universal_or_test_key"
 ```
 
-When a provider-specific variable (e.g. `PEXELS_API_KEY`) is unset, the CLI falls back to `STOCK_FETCHER_API_KEY` before terminating with an authentication error.
+When a provider-specific variable such as `PEXELS_API_KEY` is unset, the CLI tries `STOCK_FETCHER_API_KEY` for single-provider searches.
 
 ---
 
@@ -271,7 +271,7 @@ Expected output:
 ┃ Provider  ┃ Mode         ┃ Auth Required ┃ Env Variable     ┃ Status                   ┃
 ┡━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━┩
 │ pixabay   │ REST API     │ Yes           │ PIXABAY_API_KEY  │ Ready                    │
-│ pexels    │ REST API     │ Yes           │ PEXELS_API_KEY   │ Ready                    │
+│ pexels    │ API / HTML   │ API only      │ PEXELS_API_KEY   │ Configured               │
 │ unsplash  │ REST API     │ Yes           │ UNSPLASH_API_KEY │ Ready                    │
 │ flickr    │ HTML Scraper │ No            │ None             │ Ready (No Key Required)  │
 └───────────┴──────────────┴───────────────┴━━━━━━━━━━━━━━━━━━┴━━━━━━━━━━━━━━━━━━━━━━━━━━┘
@@ -304,9 +304,9 @@ stock-fetcher search unsplash "nature" --limit 1
 - **Cause**: The API key is misspelled, truncated, expired, or has leading/trailing whitespace.
 - **Fix**: Check `stock-fetcher keys` to verify the masked string length. Re-copy the exact key from the provider dashboard and re-export. For Unsplash, confirm you copied the **Access Key**, not the Secret Key.
 
-### Issue 2: `Missing API Key for Provider 'pexels'`
+### Issue 2: `Pexels robots.txt disallows this web search URL`
 
-- **Cause**: The CLI did not find `PEXELS_API_KEY` in the environment.
+- **Cause**: The Pexels client selected web search because it had no API key, and the crawler rules excluded the search URL.
 - **Fix**: Export your existing `PEXELS_API_KEY` and run `stock-fetcher keys` to check whether the CLI detected it. If you do not have a key, use `stock-fetcher search wikimedia TERM` or `stock-fetcher search openverse TERM` for image search.
 
 ### Issue 3: `APIConnectionError: Rate limit exceeded` (HTTP 429)

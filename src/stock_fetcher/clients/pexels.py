@@ -1,3 +1,4 @@
+import os
 from typing import Any, Dict, List, Optional
 
 import httpx
@@ -6,15 +7,19 @@ from ..base import BaseFetcher
 from ..cache import BaseCache
 from ..exceptions import APIConnectionError, AuthenticationError
 from ..models import StockImage
+from .pexels_web import PexelsWebClient
 
 
 class PexelsClient(BaseFetcher):
-    """Client for fetching copyright-free images from Pexels."""
+    """Search Pexels photos through the API or an accessible web listing."""
 
     _pagination_max_limit = 80
 
     def __init__(self, api_key: str = "", cache: Optional[BaseCache] = None):
-        super().__init__(api_key=api_key, cache=cache)
+        super().__init__(
+            api_key=(api_key or "").strip() or os.getenv("PEXELS_API_KEY", ""),
+            cache=cache,
+        )
         self.base_url = "https://api.pexels.com/v1"
 
     @property
@@ -59,7 +64,8 @@ class PexelsClient(BaseFetcher):
     ) -> List[StockImage]:
         api_key = self.api_key
         if not api_key:
-            raise AuthenticationError("Pexels requires an API key.")
+            web = PexelsWebClient(cache=self.cache, rate_limiter=self.rate_limiter)
+            return web.search(term, limit=limit, page=page, cursor=cursor)
 
         clean_term, _ = self.sanitize_search_params(
             term, limit, max_limit=self._pagination_max_limit
@@ -112,7 +118,8 @@ class PexelsClient(BaseFetcher):
     ) -> List[StockImage]:
         api_key = self.api_key
         if not api_key:
-            raise AuthenticationError("Pexels requires an API key.")
+            web = PexelsWebClient(cache=self.cache, rate_limiter=self.rate_limiter)
+            return await web.asearch(term, limit=limit, page=page, cursor=cursor)
 
         clean_term, _ = self.sanitize_search_params(
             term, limit, max_limit=self._pagination_max_limit
