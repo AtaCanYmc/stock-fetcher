@@ -1,0 +1,47 @@
+meta {
+  name: Search Images (Public)
+  type: http
+  seq: 1
+}
+
+get {
+  url: https://api.openverse.org/v1/images/?q={{query}}&page_size={{limit}}&page={{page}}
+  body: none
+  auth: none
+}
+
+params:query {
+  q: {{query}}
+  page_size: {{limit}}
+  page: {{page}}
+}
+
+headers {
+  User-Agent: stock-fetcher/0.3.0 (https://github.com/AtaCanYmc/stock-fetcher)
+}
+
+assert {
+  res.status: eq 200
+  res.body.results: isArray
+}
+
+tests {
+  test("returns Openverse results with license metadata", function () {
+    const body = res.getBody();
+    expect(body.results).to.be.an("array");
+    expect(body.results.length).to.be.above(0);
+    const first = body.results[0];
+    expect(first).to.have.property("id");
+    expect(first).to.have.property("url");
+    expect(first).to.have.property("license");
+    expect(first).to.have.property("license_url");
+    expect(first).to.have.property("attribution");
+  });
+}
+
+docs {
+  Public-tier Openverse REST API search (`OpenverseClient` without `OPENVERSE_API_KEY`).
+
+  - No API key required for public tier.
+  - Note: Openverse returns varied Creative Commons licenses (including `by-nc-nd`), surfaced in `license`, `license_url`, and `attribution`.
+}

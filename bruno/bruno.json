@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "stock-fetcher",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

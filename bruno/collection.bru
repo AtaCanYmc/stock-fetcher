@@ -1,0 +1,17 @@
+headers {
+  User-Agent: StockFetcher
+}
+
+docs {
+  # stock-fetcher Bruno Collection
+
+  Covers all six built-in `stock-fetcher` providers:
+  - **Pexels** (`PexelsClient` / `PexelsWebClient`): REST API + `robots.txt`-compliant keyless web routes
+  - **Pixabay** (`PixabayClient` / `PixabayWebClient`): REST API + `robots.txt`-compliant keyless web routes
+  - **Unsplash** (`UnsplashClient` / `UnsplashWebClient`): REST API + `robots.txt`-compliant keyless web routes (`?license=free`)
+  - **Flickr** (`FlickrClient`): Creative Commons HTML search
+  - **Wikimedia Commons** (`WikimediaClient`): MediaWiki API (`extmetadata` license & attribution)
+  - **Openverse** (`OpenverseClient`): Public and Bearer-authenticated REST API
+
+  Select the `Default` environment to use shared query variables (`query`, `limit`, `page`, `offset`) and configure optional secret API keys (`pexels_api_key`, `pixabay_api_key`, `unsplash_api_key`, `openverse_api_key`).
+}

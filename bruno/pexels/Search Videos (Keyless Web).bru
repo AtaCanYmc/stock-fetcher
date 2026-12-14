@@ -1,0 +1,28 @@
+meta {
+  name: Search Videos (Keyless Web)
+  type: http
+  seq: 4
+}
+
+get {
+  url: https://www.pexels.com/search/videos/{{query_encoded}}/
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.headers['content-type']: contains text/html
+}
+
+tests {
+  test("returns Pexels video search HTML", function () {
+    const html = res.getBody();
+    expect(html).to.be.a("string");
+    expect(html).to.include("/video/");
+  });
+}
+
+docs {
+  Keyless `robots.txt`-permitted Pexels video listing (`PexelsWebClient.search_videos`).
+}

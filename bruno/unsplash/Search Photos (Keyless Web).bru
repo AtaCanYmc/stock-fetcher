@@ -1,0 +1,33 @@
+meta {
+  name: Search Photos (Keyless Web)
+  type: http
+  seq: 3
+}
+
+get {
+  url: https://unsplash.com/s/photos/{{query_slug}}?license=free
+  body: none
+  auth: none
+}
+
+params:query {
+  license: free
+}
+
+assert {
+  res.status: eq 200
+  res.headers['content-type']: contains text/html
+}
+
+tests {
+  test("returns free Unsplash SSR photo HTML", function () {
+    const html = res.getBody();
+    expect(html).to.be.a("string");
+    expect(html).to.include("images.unsplash.com/photo-");
+  });
+}
+
+docs {
+  Keyless `robots.txt`-permitted Unsplash free photo listing (`UnsplashWebClient.search`).
+  Uses `?license=free` to exclude paid Unsplash+ items; returns up to 20 free photos in SSR HTML.
+}

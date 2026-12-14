@@ -1,0 +1,46 @@
+meta {
+  name: Search Photos (API)
+  type: http
+  seq: 1
+}
+
+get {
+  url: https://api.pexels.com/v1/search?query={{query}}&per_page={{limit}}&page={{page}}
+  body: none
+  auth: none
+}
+
+params:query {
+  query: {{query}}
+  per_page: {{limit}}
+  page: {{page}}
+}
+
+headers {
+  Authorization: {{pexels_api_key}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.photos: isArray
+}
+
+tests {
+  test("returns Pexels photo array", function () {
+    const body = res.getBody();
+    expect(body.photos).to.be.an("array");
+    if (body.photos.length > 0) {
+      expect(body.photos[0]).to.have.property("id");
+      expect(body.photos[0]).to.have.property("url");
+      expect(body.photos[0]).to.have.property("src");
+    }
+  });
+}
+
+docs {
+  Official Pexels REST API photo search (`PexelsClient`).
+
+  - Requires `pexels_api_key` in the `Default` environment.
+  - Max `per_page`: 80.
+  - Free tier quota: 200 requests/hour, 20,000 requests/month (`X-Ratelimit-Limit`, `X-Ratelimit-Remaining`, `X-Ratelimit-Reset`).
+}

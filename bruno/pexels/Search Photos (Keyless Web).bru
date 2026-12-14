@@ -1,0 +1,29 @@
+meta {
+  name: Search Photos (Keyless Web)
+  type: http
+  seq: 3
+}
+
+get {
+  url: https://www.pexels.com/search/{{query_encoded}}/
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.headers['content-type']: contains text/html
+}
+
+tests {
+  test("returns Pexels photo search HTML", function () {
+    const html = res.getBody();
+    expect(html).to.be.a("string");
+    expect(html).to.include("/photo/");
+  });
+}
+
+docs {
+  Keyless `robots.txt`-permitted Pexels photo listing (`PexelsWebClient.search`).
+  Append `?page=2` for subsequent pages (pages 21..25 are disallowed by `robots.txt`).
+}

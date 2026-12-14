@@ -1,0 +1,44 @@
+meta {
+  name: Search Photos (API)
+  type: http
+  seq: 1
+}
+
+get {
+  url: https://pixabay.com/api/?key={{pixabay_api_key}}&q={{query}}&per_page={{limit}}&page={{page}}&image_type=photo
+  body: none
+  auth: none
+}
+
+params:query {
+  key: {{pixabay_api_key}}
+  q: {{query}}
+  per_page: {{limit}}
+  page: {{page}}
+  image_type: photo
+}
+
+assert {
+  res.status: eq 200
+  res.body.hits: isArray
+}
+
+tests {
+  test("returns Pixabay hits array", function () {
+    const body = res.getBody();
+    expect(body.hits).to.be.an("array");
+    if (body.hits.length > 0) {
+      expect(body.hits[0]).to.have.property("id");
+      expect(body.hits[0]).to.have.property("pageURL");
+      expect(body.hits[0]).to.have.property("largeImageURL");
+    }
+  });
+}
+
+docs {
+  Official Pixabay REST API photo search (`PixabayClient`).
+
+  - Requires `pixabay_api_key` in the `Default` environment.
+  - Max `per_page`: 100.
+  - Free tier quota: 100 requests/minute (`X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`).
+}

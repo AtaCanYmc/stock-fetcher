@@ -1,0 +1,44 @@
+meta {
+  name: Search Photos (API)
+  type: http
+  seq: 1
+}
+
+get {
+  url: https://api.unsplash.com/search/photos?query={{query}}&per_page={{limit}}&page={{page}}&client_id={{unsplash_api_key}}&order_by=relevant
+  body: none
+  auth: none
+}
+
+params:query {
+  query: {{query}}
+  per_page: {{limit}}
+  page: {{page}}
+  client_id: {{unsplash_api_key}}
+  order_by: relevant
+}
+
+assert {
+  res.status: eq 200
+  res.body.results: isArray
+}
+
+tests {
+  test("returns Unsplash results array", function () {
+    const body = res.getBody();
+    expect(body.results).to.be.an("array");
+    if (body.results.length > 0) {
+      expect(body.results[0]).to.have.property("id");
+      expect(body.results[0]).to.have.property("urls");
+      expect(body.results[0]).to.have.property("links");
+    }
+  });
+}
+
+docs {
+  Official Unsplash REST API photo search (`UnsplashClient`).
+
+  - Requires `unsplash_api_key` (Access Key / `client_id`) in the `Default` environment.
+  - Max `per_page`: 30.
+  - Demo tier quota: 50 requests/hour (`X-Ratelimit-Limit`, `X-Ratelimit-Remaining`).
+}

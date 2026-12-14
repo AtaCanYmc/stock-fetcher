@@ -1,0 +1,29 @@
+meta {
+  name: Search Photos (Keyless Web)
+  type: http
+  seq: 3
+}
+
+get {
+  url: https://pixabay.com/images/search/{{query_encoded}}/
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.headers['content-type']: contains text/html
+}
+
+tests {
+  test("returns Pixabay photo search HTML", function () {
+    const html = res.getBody();
+    expect(html).to.be.a("string");
+    expect(html).to.include("/photos/");
+  });
+}
+
+docs {
+  Keyless `robots.txt`-permitted Pixabay photo listing (`PixabayWebClient.search`).
+  Append `?pagi=2` for subsequent pages (avoids disallowed filter query parameters).
+}

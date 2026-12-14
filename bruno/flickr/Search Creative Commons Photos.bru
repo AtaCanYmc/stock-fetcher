@@ -1,0 +1,41 @@
+meta {
+  name: Search Creative Commons Photos
+  type: http
+  seq: 1
+}
+
+get {
+  url: https://www.flickr.com/search/?text={{query}}&license=4,5,6,9,10&page={{page}}
+  body: none
+  auth: none
+}
+
+params:query {
+  text: {{query}}
+  license: 4,5,6,9,10
+  page: {{page}}
+}
+
+headers {
+  User-Agent: Mozilla/5.0 (compatible; StockFetcher/0.3.0)
+}
+
+assert {
+  res.status: eq 200
+  res.headers['content-type']: contains text/html
+}
+
+tests {
+  test("returns Flickr Creative Commons search HTML", function () {
+    const html = res.getBody();
+    expect(html).to.be.a("string");
+    expect(html).to.include("staticflickr.com");
+  });
+}
+
+docs {
+  Zero-configuration Flickr HTML search (`FlickrClient`).
+
+  - Filters to Creative Commons licenses (`license=4,5,6,9,10`).
+  - Individual photo license variants should be verified on each photo's `url_page`.
+}

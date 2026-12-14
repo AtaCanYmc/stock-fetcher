@@ -1,0 +1,28 @@
+meta {
+  name: Robots Check (Web)
+  type: http
+  seq: 2
+}
+
+get {
+  url: https://www.pexels.com/robots.txt
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.headers['content-type']: contains text/plain
+}
+
+tests {
+  test("returns plain-text robots.txt", function () {
+    expect(res.getBody()).to.be.a("string");
+    expect(res.getBody()).to.include("User-Agent");
+  });
+}
+
+docs {
+  Fetched by `PexelsWebClient` before any keyless web search.
+  Pexels disallows `*q=*` and `*page=21..25`, while allowing `/search/<term>/` and `/search/videos/<term>/`.
+}

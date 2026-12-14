@@ -1,0 +1,44 @@
+meta {
+  name: Search Images (Authenticated)
+  type: http
+  seq: 2
+}
+
+get {
+  url: https://api.openverse.org/v1/images/?q={{query}}&page_size={{limit}}&page={{page}}
+  body: none
+  auth: none
+}
+
+params:query {
+  q: {{query}}
+  page_size: {{limit}}
+  page: {{page}}
+}
+
+headers {
+  User-Agent: stock-fetcher/0.3.0 (https://github.com/AtaCanYmc/stock-fetcher)
+  Authorization: Bearer {{openverse_api_key}}
+}
+
+assert {
+  res.status: eq 200
+  res.body.results: isArray
+}
+
+tests {
+  test("returns Openverse authenticated results", function () {
+    const body = res.getBody();
+    expect(body.results).to.be.an("array");
+    if (body.results.length > 0) {
+      expect(body.results[0]).to.have.property("license");
+      expect(body.results[0]).to.have.property("attribution");
+    }
+  });
+}
+
+docs {
+  Authenticated Openverse REST API search (`OpenverseClient` with `OPENVERSE_API_KEY`).
+
+  - Set `openverse_api_key` in the `Default` environment for higher rate limits.
+}
