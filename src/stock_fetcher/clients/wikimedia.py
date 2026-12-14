@@ -59,6 +59,10 @@ class WikimediaClient(HTTPProviderClient):
 
             author = _strip_html(extmeta.get("Artist", {}).get("value"))
             license_name = extmeta.get("LicenseShortName", {}).get("value", "")
+            license_url = extmeta.get("LicenseUrl", {}).get("value") or None
+            attribution = (
+                _strip_html(extmeta.get("Attribution", {}).get("value")) or None
+            )
 
             results.append(
                 StockImage(
@@ -72,6 +76,9 @@ class WikimediaClient(HTTPProviderClient):
                     author=author or None,
                     width=info.get("width"),
                     height=info.get("height"),
+                    license=license_name or None,
+                    license_url=license_url,
+                    attribution=attribution,
                     extra={
                         "license": license_name,
                         "size_bytes": info.get("size"),

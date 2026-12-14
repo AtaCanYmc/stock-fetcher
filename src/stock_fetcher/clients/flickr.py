@@ -22,7 +22,7 @@ def _normalize_flickr_url(raw_url: str) -> str:
 
 
 class FlickrClient(HTTPProviderClient):
-    """Client for scraping copyright-free images from Flickr."""
+    """Client for scraping Creative Commons licensed images from Flickr."""
 
     name = "flickr"
     display_name = "Flickr"

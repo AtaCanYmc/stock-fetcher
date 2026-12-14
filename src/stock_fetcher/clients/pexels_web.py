@@ -135,6 +135,8 @@ class PexelsWebClient(ProviderClient):
                     url_original=image_url,
                     url_thumb=image_url,
                     title=_title(card),
+                    license="Pexels License",
+                    license_url="https://www.pexels.com/license/",
                 )
             if len(results) >= limit:
                 break

@@ -34,6 +34,7 @@ class UnsplashClient(HTTPProviderClient):
             links_dict = item.get("links", {})
             urls_dict = item.get("urls", {})
             user_dict = item.get("user", {})
+            author = user_dict.get("username") or user_dict.get("name", "")
             results.append(
                 StockImage(
                     id=str(item.get("id", "")),
@@ -42,9 +43,12 @@ class UnsplashClient(HTTPProviderClient):
                     url_original=urls_dict.get("raw") or urls_dict.get("full", ""),
                     url_thumb=urls_dict.get("thumb") or urls_dict.get("small"),
                     title=item.get("description") or item.get("alt_description") or "",
-                    author=user_dict.get("username") or user_dict.get("name", ""),
+                    author=author,
                     width=item.get("width"),
                     height=item.get("height"),
+                    license="Unsplash License",
+                    license_url="https://unsplash.com/license",
+                    attribution=f"Photo by {author} on Unsplash" if author else None,
                     extra={
                         "likes": item.get("likes"),
                         "created_at": item.get("created_at"),

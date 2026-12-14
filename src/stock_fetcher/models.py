@@ -33,6 +33,17 @@ class StockImage(BaseModel):
     height: Optional[int] = Field(
         default=None, description="Original image height in pixels"
     )
+    license: Optional[str] = Field(
+        default=None,
+        description="Normalized license name or identifier (e.g. 'CC BY 4.0', 'by-nc-nd 2.0', 'Pexels License')",
+    )
+    license_url: Optional[str] = Field(
+        default=None, description="URL to the license deed or terms"
+    )
+    attribution: Optional[str] = Field(
+        default=None,
+        description="Recommended attribution or credit text, when available",
+    )
     extra: Dict[str, Any] = Field(
         default_factory=dict, description="Raw provider metadata payload"
     )

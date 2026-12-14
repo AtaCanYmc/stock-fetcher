@@ -1,6 +1,6 @@
 # stock-fetcher
 
-> Unified copyright-free stock photography search and download CLI, Python SDK, and Model Context Protocol (MCP) server for Pexels, Pixabay, Unsplash, and Flickr.
+> Unified stock and openly licensed photography search and download CLI, Python SDK, and Model Context Protocol (MCP) server for Pexels, Pixabay, Unsplash, Flickr, Wikimedia Commons, and Openverse.
 
 ## Core Capabilities
 - Non-blocking asynchronous HTTP querying across multiple providers using httpx.

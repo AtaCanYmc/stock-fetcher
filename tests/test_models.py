@@ -38,6 +38,29 @@ class StockImageModelTest(unittest.TestCase):
         data = img.to_dict()
         self.assertEqual(data["id"], "12345")
         self.assertEqual(data["width"], 1920)
+        self.assertIsNone(data["license"])
+        self.assertIsNone(data["license_url"])
+        self.assertIsNone(data["attribution"])
+
+    def test_license_and_attribution_fields_preserve_extra(self):
+        img = StockImage(
+            id="ov-1",
+            source="openverse",
+            url_page="https://example.org/photo/1",
+            url_original="https://example.org/photo/1.jpg",
+            license="by-nc-nd 2.0",
+            license_url="https://creativecommons.org/licenses/by-nc-nd/2.0/",
+            attribution='"lake" by barnyz is licensed under CC BY-NC-ND 2.0.',
+            extra={"license": "by-nc-nd", "provider": "flickr"},
+        )
+        self.assertEqual(img.license, "by-nc-nd 2.0")
+        self.assertEqual(
+            img["license_url"], "https://creativecommons.org/licenses/by-nc-nd/2.0/"
+        )
+        self.assertIn("CC BY-NC-ND 2.0", img.get("attribution"))
+        data = img.to_dict()
+        self.assertEqual(data["license"], "by-nc-nd 2.0")
+        self.assertEqual(data["extra"]["provider"], "flickr")
 
 
 if __name__ == "__main__":

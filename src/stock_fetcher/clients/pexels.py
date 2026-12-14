@@ -31,6 +31,7 @@ class PexelsClient(HTTPProviderClient):
         results: List[StockImage] = []
         for item in data.get("photos", []):
             src_dict = item.get("src", {})
+            photographer = item.get("photographer", "")
             results.append(
                 StockImage(
                     id=str(item.get("id", "")),
@@ -39,9 +40,14 @@ class PexelsClient(HTTPProviderClient):
                     url_original=src_dict.get("original", ""),
                     url_thumb=src_dict.get("tiny") or src_dict.get("small"),
                     title=item.get("alt") or "",
-                    author=item.get("photographer", ""),
+                    author=photographer,
                     width=item.get("width"),
                     height=item.get("height"),
+                    license="Pexels License",
+                    license_url="https://www.pexels.com/license/",
+                    attribution=(
+                        f"Photo by {photographer} on Pexels" if photographer else None
+                    ),
                     extra={
                         "photographer_url": item.get("photographer_url"),
                         "avg_color": item.get("avg_color"),

@@ -148,9 +148,10 @@ class ProviderPluginTest(unittest.TestCase):
                     request.call_args.kwargs["headers"]["Authorization"],
                     "fixture-token",
                 )
-                self.assertIn(
-                    "[17]", search_images(provider=GalleryClient.name, term="sky")
+                mcp_payload = json.loads(
+                    search_images(provider=GalleryClient.name, term="sky")
                 )
+                self.assertEqual(mcp_payload["results"][0]["id"], "17")
                 self.assertEqual(
                     request.call_args.kwargs["headers"]["Authorization"],
                     "fixture-token",

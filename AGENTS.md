@@ -2,7 +2,7 @@
 
 ## Project
 
-- `stock-fetcher` (v0.4.0): Python library + Typer CLI (`stock-fetcher`) + FastMCP stdio server for copyright-free image search across six providers (Pexels, Pixabay, Unsplash, Flickr, Wikimedia Commons, Openverse).
+- `stock-fetcher` (v0.4.0): Python library + Typer CLI (`stock-fetcher`) + FastMCP stdio server for stock and openly licensed image search across six providers (Pexels, Pixabay, Unsplash, Flickr, Wikimedia Commons, Openverse).
 - Source in `src/stock_fetcher/` (src layout, package `stock_fetcher`): `base.py`, `factory.py`, `clients/`, `cli/main.py`, `mcp/server.py`, `cache.py`, `pagination.py`, `rate_limit.py`, `models.py`, `exceptions.py`. Entry points: `stock_fetcher` -> `stock_fetcher.cli.main:app`, `python -m stock_fetcher.mcp.server`.
 - `CONTRIBUTING.md` has commit/branch/PR rules; `README.md` + `docs/*.md` are user docs; `site/` is a checked-in static GitHub Pages site (copies of docs as HTML); `Formula/` is an in-repo Homebrew stub pinned to v0.2.0 (real tap is external).
 
@@ -34,7 +34,7 @@
 
 ## Architecture notes (non-obvious)
 
-- `StockImage` (Pydantic v2): fields `id, source, url_page, url_original, url_thumb, title, author, width, height, extra`. Attribute + `__getitem__` + `.get()`; `__getitem__("url")` maps to `url_page`; `to_dict()`. Everything returns `List[StockImage]`.
+- `StockImage` (Pydantic v2): fields `id, source, url_page, url_original, url_thumb, title, author, width, height, license, license_url, attribution, extra`. Attribute + `__getitem__` + `.get()`; `__getitem__("url")` maps to `url_page`; `to_dict()`. Everything returns `List[StockImage]`.
 - `BaseFetcher` defines the sync and async search interface. `ProviderClient` supplies the shared validation, pagination, credential snapshot, and cache lifecycle through `fetch_page`/`afetch_page`. `HTTPProviderClient` adds the HTTP retry template and requires `build_request`/`parse_response`. Core classes declare name, authentication, and access mode in one place. Third-party classes use the `stock_fetcher.providers` entry-point group or `ClientFactory.register`, and the SDK, CLI, and MCP read the same metadata. See [provider plugins](docs/provider_plugins.md).
 - `ClientFactory.get(provider, api_key="", cache=None)` passes the key to the selected client. `PexelsClient` resolves `PEXELS_API_KEY` when no explicit key is supplied. `ClientFactory.asearch_all(...)` and the CLI/MCP also resolve provider environment variables. Providers are case-insensitive; unknown -> `ProviderNotFoundError`.
 - Provider auth: **Pexels, Pixabay, and Unsplash use `ProviderAuth.API_ONLY` (`API / HTML`)**: when an explicit key or provider env var (`PEXELS_API_KEY`, `PIXABAY_API_KEY`, `UNSPLASH_API_KEY`) is configured, they use their REST APIs exclusively (Pixabay `key=`, Unsplash `client_id=`, Pexels `Authorization` header). Without a key, they delegate to `PexelsWebClient` (`/search/<term>/` & `/search/videos/<term>/`), `PixabayWebClient` (`/images/search/<term>/`), and `UnsplashWebClient` (`/s/photos/<slug>?license=free`) respectively; all check `robots.txt` via `Protego` and detect Cloudflare anti-bot challenges as `WebSearchBlockedError`. `PexelsWebClient`'s separate SDK methods return `PexelsVideo` for video searches. **Flickr + Wikimedia need no key**; **Openverse optional `OPENVERSE_API_KEY`** Bearer. CLI single-provider precedence is explicit `--api-key`, provider environment variable, then `STOCK_FETCHER_API_KEY`.
@@ -54,13 +54,13 @@
 
 ## CLI (`src/stock_fetcher/cli/main.py`, requires `[cli]`)
 
-- `stock-fetcher search PROVIDER TERM [--limit N --page N --cursor C --api-key K -f table|json|csv|urls --download -o DIR --no-cache]`; PROVIDER `all` = concurrent `asearch_all`. `find TERM` = `search all`. `download URL [-o DIR -n NAME]`. `providers`, `keys`, `version`. `search --limit` 1-100, `--page` >=1; `find --limit` unbounded at CLI (library clamps 1..max_limit). JSON=`to_dict`, CSV header `id,source,url_page,url_original,title`, `urls`=`url_original` or `url_page`. Errors -> stderr + exit 1 (`StockFetcherError`, `AuthenticationError`, `ProviderNotFoundError`, `ValueError`).
+- `stock-fetcher search PROVIDER TERM [--limit N --page N --cursor C --api-key K -f table|json|csv|urls --download -o DIR --no-cache --include-license]`; PROVIDER `all` = concurrent `asearch_all`. `find TERM` = `search all`. `download URL [-o DIR -n NAME]`. `providers`, `keys`, `version`. `search --limit` 1-100, `--page` >=1; `find --limit` unbounded at CLI (library clamps 1..max_limit). JSON=`to_dict`, CSV header `id,source,url_page,url_original,title` (plus `license,license_url,attribution` with `--include-license`), `urls`=`url_original` or `url_page`. Errors -> stderr + exit 1 (`StockFetcherError`, `AuthenticationError`, `ProviderNotFoundError`, `ValueError`).
 - CLI key resolution `_resolve_api_key`: explicit `--api-key` > `<PROVIDER>_API_KEY` > `STOCK_FETCHER_API_KEY`. CLI extra missing -> exit 1 with `pip install 'stock-fetcher[cli]'`.
 - `tests/test_e2e_cli.py` needs `typer`+`rich` (+`mcp` optional). `_resolve_api_key`/`_download_single_image`/`_validate_safe_public_host` are patch targets.
 
 ## MCP (`src/stock_fetcher/mcp/server.py`, requires `[mcp]`)
 
-- `python -m stock_fetcher.mcp.server`; FastMCP `"stock_fetcher"`. Single tool `search_images(provider, term, limit=5, page=1, cursor="", api_key="") -> str`. `limit` 1-30. `api_key` or `<PROVIDER>_API_KEY`. `ProviderNotFoundError`/`StockFetcherError` -> error string; `mcp` missing -> no-op `tool()`, `mcp=None`, `__main__` exits 1. `python -m stock_fetcher.mcp.server` docs in `docs/mcp_manual.md`.
+- `python -m stock_fetcher.mcp.server`; FastMCP `"stock_fetcher"`. Single tool `search_images(provider, term, limit=5, page=1, cursor="", api_key="") -> str` returning structured JSON (`provider`, `term`, `count`, `results` with `license`, `license_url`, `attribution`, and `extra`). `limit` 1-30. `api_key` or `<PROVIDER>_API_KEY`. `ProviderNotFoundError`/`StockFetcherError` -> error string; `mcp` missing -> no-op `tool()`, `mcp=None`, `__main__` exits 1. `python -m stock_fetcher.mcp.server` docs in `docs/mcp_manual.md`.
 
 ## Docs & releases
 

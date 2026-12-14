@@ -85,6 +85,7 @@ stock-fetcher search [OPTIONS] PROVIDER TERM
 | `--format` | `-f` | `table` | Output format: `table`, `json`, `csv`, or `urls`. |
 | `--download` | `-d` | `false` | Automatically download fetched images to disk. |
 | `--output-dir` | `-o` | `./downloads` | Destination folder when downloading. |
+| `--include-license` | | `false` | Include `license`, `license_url`, and `attribution` columns in `table` and `csv` output (`json` always includes them). |
 
 Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.
 

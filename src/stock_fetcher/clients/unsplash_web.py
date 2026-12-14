@@ -172,6 +172,9 @@ class UnsplashWebClient(ProviderClient):
                     url_thumb=url_thumb or url_original,
                     title=title,
                     author=author,
+                    license="Unsplash License",
+                    license_url="https://unsplash.com/license",
+                    attribution=f"Photo by {author} on Unsplash" if author else None,
                 )
                 has_exact_id[page_url] = download_id is not None
             else:
@@ -182,6 +185,7 @@ class UnsplashWebClient(ProviderClient):
                 )
                 if download_id is not None:
                     has_exact_id[page_url] = True
+                merged_author = existing.author or author
                 results[page_url] = StockImage(
                     id=updated_id,
                     source="unsplash",
@@ -189,7 +193,14 @@ class UnsplashWebClient(ProviderClient):
                     url_original=existing.url_original or url_original,
                     url_thumb=existing.url_thumb or url_thumb or url_original,
                     title=existing.title or title,
-                    author=existing.author or author,
+                    author=merged_author,
+                    license="Unsplash License",
+                    license_url="https://unsplash.com/license",
+                    attribution=(
+                        f"Photo by {merged_author} on Unsplash"
+                        if merged_author
+                        else None
+                    ),
                 )
 
         _verify_results(soup, len(results))

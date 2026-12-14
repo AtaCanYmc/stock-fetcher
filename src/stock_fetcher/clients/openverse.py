@@ -37,6 +37,13 @@ class OpenverseClient(HTTPProviderClient):
 
         results: List[StockImage] = []
         for item in data.get("results", []):
+            raw_license = item.get("license")
+            license_version = item.get("license_version")
+            normalized_license = (
+                f"{raw_license} {license_version}".strip() if raw_license else None
+            )
+            license_url = item.get("license_url") or None
+            attribution = item.get("attribution") or None
             results.append(
                 StockImage(
                     id=str(item.get("id", "")),
@@ -49,11 +56,15 @@ class OpenverseClient(HTTPProviderClient):
                     author=item.get("creator") or None,
                     width=item.get("width"),
                     height=item.get("height"),
+                    license=normalized_license,
+                    license_url=license_url,
+                    attribution=attribution,
                     extra={
-                        "license": item.get("license"),
-                        "license_version": item.get("license_version"),
+                        "license": raw_license,
+                        "license_version": license_version,
+                        "license_url": license_url,
                         "provider": item.get("provider"),
-                        "attribution": item.get("attribution"),
+                        "attribution": attribution,
                     },
                 )
             )

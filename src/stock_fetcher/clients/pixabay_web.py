@@ -101,6 +101,8 @@ class PixabayWebClient(ProviderClient):
                     url_original=url_original,
                     url_thumb=url_thumb or url_original,
                     title=_title(card),
+                    license="Pixabay Content License",
+                    license_url="https://pixabay.com/service/license-summary/",
                 )
             if len(results) >= limit:
                 break

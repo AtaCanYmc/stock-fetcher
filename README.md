@@ -4,7 +4,7 @@
 
 # stock-fetcher
 
-Unified Python client, CLI utility, and Model Context Protocol (MCP) server for retrieving copyright-free images from Pexels, Pixabay, Unsplash, Flickr, Wikimedia Commons, and Openverse.
+Unified Python client, CLI utility, and Model Context Protocol (MCP) server for retrieving stock and openly licensed images from Pexels, Pixabay, Unsplash, Flickr, Wikimedia Commons, and Openverse. License terms and attribution requirements vary by provider and image, and are surfaced via `StockImage.license`, `StockImage.license_url`, and `StockImage.attribution`.
 
 <p align="center">
   <a href="https://github.com/AtaCanYmc/stock-fetcher/actions/workflows/ci.yml">

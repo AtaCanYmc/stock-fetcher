@@ -39,7 +39,7 @@ The server registers one primary tool:
 
 ### `search_images`
 
-Searches for copyright-free images using the specified provider.
+Searches for stock and openly licensed images using the specified provider and returns a structured JSON payload containing `provider`, `term`, `count`, and `results` (each with `id`, `source`, `url_page`, `url_original`, `url_thumb`, `title`, `author`, `license`, `license_url`, `attribution`, and provider-specific `extra` metadata).
 
 | Parameter | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |

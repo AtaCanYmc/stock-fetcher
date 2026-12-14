@@ -32,6 +32,7 @@ class PixabayClient(HTTPProviderClient):
 
         results: List[StockImage] = []
         for item in data.get("hits", []):
+            user = item.get("user", "")
             results.append(
                 StockImage(
                     id=str(item.get("id", "")),
@@ -40,9 +41,12 @@ class PixabayClient(HTTPProviderClient):
                     url_original=item.get("largeImageURL", ""),
                     url_thumb=item.get("previewURL", ""),
                     title=item.get("tags", ""),
-                    author=item.get("user", ""),
+                    author=user,
                     width=item.get("imageWidth"),
                     height=item.get("imageHeight"),
+                    license="Pixabay Content License",
+                    license_url="https://pixabay.com/service/license-summary/",
+                    attribution=f"Image by {user} on Pixabay" if user else None,
                     extra={
                         "views": item.get("views"),
                         "downloads": item.get("downloads"),

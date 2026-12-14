@@ -233,25 +233,101 @@ class EndToEndCLITest(unittest.TestCase):
                 self._combined_output(result_scheme),
             )
 
-    def test_e2e_mcp_tool_execution(self):
+    def test_e2e_cli_include_license_opt_in_output(self):
         sample_img = StockImage(
-            id="mcp-99",
-            source="wikimedia",
-            url_page="https://commons.wikimedia.org/wiki/File:Mcp.jpg",
-            url_original="https://upload.wikimedia.org/mcp.jpg",
-            title="MCP Tool Peak",
+            id="ov-42",
+            source="openverse",
+            url_page="https://www.flickr.com/photos/example/42",
+            url_original="https://live.staticflickr.com/42_b.jpg",
+            title="Lake Sunset",
+            license="by-nc-nd 2.0",
+            license_url="https://creativecommons.org/licenses/by-nc-nd/2.0/",
+            attribution='"Lake Sunset" by barnyz is licensed under CC BY-NC-ND 2.0.',
+            extra={"license": "by-nc-nd", "provider": "flickr"},
         )
 
         with patch(
-            "stock_fetcher.clients.wikimedia.WikimediaClient.search",
+            "stock_fetcher.clients.openverse.OpenverseClient.search",
             return_value=[sample_img],
         ):
-            res_str = search_images(
-                provider="wikimedia", term="summit", limit=1, page=1
+            default_csv = self.runner.invoke(
+                app, ["search", "openverse", "lake", "-f", "csv"]
             )
-            self.assertIn("Found 1 images", res_str)
-            self.assertIn("mcp-99", res_str)
-            self.assertIn("https://upload.wikimedia.org/mcp.jpg", res_str)
+            self.assertEqual(default_csv.exit_code, 0)
+            self.assertEqual(
+                default_csv.stdout.splitlines()[0],
+                "id,source,url_page,url_original,title",
+            )
+
+            opt_in_csv = self.runner.invoke(
+                app,
+                ["search", "openverse", "lake", "-f", "csv", "--include-license"],
+            )
+            self.assertEqual(opt_in_csv.exit_code, 0)
+            lines = opt_in_csv.stdout.splitlines()
+            self.assertEqual(
+                lines[0],
+                "id,source,url_page,url_original,title,license,license_url,attribution",
+            )
+            self.assertIn("by-nc-nd 2.0", lines[1])
+            self.assertIn("creativecommons.org/licenses/by-nc-nd/2.0/", lines[1])
+
+            opt_in_table = self.runner.invoke(
+                app,
+                ["search", "openverse", "lake", "--include-license"],
+                terminal_width=200,
+            )
+            self.assertEqual(opt_in_table.exit_code, 0)
+            self.assertIn("License", opt_in_table.stdout)
+            self.assertIn("by-nc-nd", opt_in_table.stdout)
+            self.assertIn("barnyz", opt_in_table.stdout)
+
+    def test_e2e_mcp_tool_execution(self):
+        sample_img = StockImage(
+            id="mcp-99",
+            source="openverse",
+            url_page="https://www.flickr.com/photos/example/99",
+            url_original="https://live.staticflickr.com/99_b.jpg",
+            title="MCP Tool Lake",
+            license="by-nc-nd 2.0",
+            license_url="https://creativecommons.org/licenses/by-nc-nd/2.0/",
+            attribution='"MCP Tool Lake" by barnyz is licensed under CC BY-NC-ND 2.0.',
+            extra={"license": "by-nc-nd", "provider": "flickr"},
+        )
+
+        self.assertNotIn("copyright-free", (search_images.__doc__ or "").lower())
+
+        with patch(
+            "stock_fetcher.clients.openverse.OpenverseClient.search",
+            return_value=[sample_img],
+        ):
+            res_str = search_images(provider="openverse", term="lake", limit=1, page=1)
+            payload = json.loads(res_str)
+            self.assertEqual(payload["provider"], "openverse")
+            self.assertEqual(payload["term"], "lake")
+            self.assertEqual(payload["count"], 1)
+            self.assertEqual(payload["results"][0]["id"], "mcp-99")
+            self.assertEqual(
+                payload["results"][0]["url_original"],
+                "https://live.staticflickr.com/99_b.jpg",
+            )
+            self.assertEqual(payload["results"][0]["license"], "by-nc-nd 2.0")
+            self.assertEqual(
+                payload["results"][0]["license_url"],
+                "https://creativecommons.org/licenses/by-nc-nd/2.0/",
+            )
+            self.assertIn("CC BY-NC-ND 2.0", payload["results"][0]["attribution"])
+            self.assertEqual(payload["results"][0]["extra"]["provider"], "flickr")
+
+        with patch(
+            "stock_fetcher.clients.openverse.OpenverseClient.search",
+            return_value=[],
+        ):
+            empty_payload = json.loads(
+                search_images(provider="openverse", term="nonexistent", limit=1)
+            )
+            self.assertEqual(empty_payload["count"], 0)
+            self.assertEqual(empty_payload["results"], [])
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 
@@ -29,7 +30,10 @@ def search_images(
     cursor: str = "",
     api_key: str = "",
 ) -> str:
-    """Search for copyright-free images using a specified provider.
+    """Search for stock and openly licensed images using a specified provider.
+
+    Returns structured JSON including image URLs, license, license_url, attribution,
+    and provider-specific extra metadata.
 
     Args:
         provider: A built-in or installed image provider name.
@@ -60,18 +64,16 @@ def search_images(
             cursor=cursor if cursor else None,
         )
 
-        if not images:
-            return f"No images found for '{clean_term}' on {clean_provider}."
-
-        result = (
-            f"Found {len(images)} images for '{clean_term}' on {clean_provider}:\n\n"
-        )
-        for img in images:
-            img_id = img.get("id", "N/A")
-            img_url = img.get("url_original") or img.get("url") or "N/A"
-            result += f"- [{img_id}] {img_url}\n"
-
-        return result
+        payload = {
+            "provider": clean_provider,
+            "term": clean_term,
+            "count": len(images),
+            "results": [
+                img.to_dict() if hasattr(img, "to_dict") else dict(img)
+                for img in images
+            ],
+        }
+        return json.dumps(payload, indent=2)
 
     except ProviderNotFoundError as e:
         return f"Provider error: {e}"

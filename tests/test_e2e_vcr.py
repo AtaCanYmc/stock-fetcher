@@ -64,6 +64,11 @@ class VCRNetworkFixturesEndToEndTest(unittest.TestCase):
                 self.assertEqual(img.source, "pixabay")
                 self.assertEqual(urlparse(img.url_original).hostname, "pixabay.com")
                 self.assertIn("aurora", img.title.lower())
+                self.assertEqual(img.license, "Pixabay Content License")
+                self.assertEqual(
+                    img.license_url, "https://pixabay.com/service/license-summary/"
+                )
+                self.assertIn("on Pixabay", img.attribution)
 
             r_info = client.rate_limit_info
             self.assertIsNotNone(r_info)
@@ -86,6 +91,9 @@ class VCRNetworkFixturesEndToEndTest(unittest.TestCase):
                     img.author
                     in ("forestwalker", "canopyview", "Forest Walker", "Canopy View")
                 )
+                self.assertEqual(img.license, "Unsplash License")
+                self.assertEqual(img.license_url, "https://unsplash.com/license")
+                self.assertIn("on Unsplash", img.attribution)
 
             r_info = client.rate_limit_info
             self.assertIsNotNone(r_info)
@@ -121,6 +129,12 @@ class VCRNetworkFixturesEndToEndTest(unittest.TestCase):
                 self.assertEqual(
                     urlparse(img.url_page).hostname, "commons.wikimedia.org"
                 )
+                self.assertEqual(img.license, "CC BY 4.0")
+                self.assertEqual(
+                    img.license_url, "https://creativecommons.org/licenses/by/4.0"
+                )
+                self.assertIn("Vyacheslav Argenberg", img.attribution)
+                self.assertEqual(img.extra.get("license"), "CC BY 4.0")
 
     def test_e2e_openverse_cassette(self):
         with recorder.use_cassette("openverse_search.yaml"):
@@ -132,6 +146,13 @@ class VCRNetworkFixturesEndToEndTest(unittest.TestCase):
                 self.assertIsInstance(img, StockImage)
                 self.assertEqual(img.source, "openverse")
                 self.assertEqual(img.author, "barnyz")
+                self.assertEqual(img.license, "by-nc-nd 2.0")
+                self.assertEqual(
+                    img.license_url,
+                    "https://creativecommons.org/licenses/by-nc-nd/2.0/",
+                )
+                self.assertIn("CC BY-NC-ND 2.0", img.attribution)
+                self.assertEqual(img.extra.get("license"), "by-nc-nd")
                 self.assertIn("CC BY-NC-ND 2.0", img.extra.get("attribution", ""))
 
     def test_e2e_paginated_result_with_cassette(self):

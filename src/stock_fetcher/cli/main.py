@@ -50,7 +50,7 @@ MAX_DOWNLOAD_SIZE_BYTES = 50 * 1024 * 1024  # 50 MB per image ceiling
 
 app = typer.Typer(
     name="stock-fetcher",
-    help="CLI utility for searching and downloading copyright-free stock photos.",
+    help="CLI utility for searching and downloading stock and openly licensed photos.",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -314,6 +314,7 @@ def _render_output(
     format_type: str,
     term: str,
     provider_label: str,
+    include_license: bool = False,
 ) -> None:
     """Render search results in the requested format."""
     format_lower = format_type.lower()
@@ -337,17 +338,27 @@ def _render_output(
 
     if format_lower == "csv":
         writer = csv.writer(sys.stdout)
-        writer.writerow(["id", "source", "url_page", "url_original", "title"])
+        header = ["id", "source", "url_page", "url_original", "title"]
+        if include_license:
+            header.extend(["license", "license_url", "attribution"])
+        writer.writerow(header)
         for item in results:
-            writer.writerow(
-                [
-                    item.get("id", ""),
-                    item.get("source", ""),
-                    item.get("url_page", ""),
-                    item.get("url_original", ""),
-                    item.get("title", ""),
-                ]
-            )
+            row = [
+                item.get("id", ""),
+                item.get("source", ""),
+                item.get("url_page", ""),
+                item.get("url_original", ""),
+                item.get("title", ""),
+            ]
+            if include_license:
+                row.extend(
+                    [
+                        item.get("license") or "",
+                        item.get("license_url") or "",
+                        item.get("attribution") or "",
+                    ]
+                )
+            writer.writerow(row)
         return
 
     # Default: Rich Table
@@ -361,15 +372,27 @@ def _render_output(
     table.add_column("ID", style="green", width=14)
     table.add_column("Webpage", style="blue", overflow="fold")
     table.add_column("Direct Image URL", style="white", overflow="fold")
+    if include_license:
+        table.add_column("License", style="yellow", overflow="fold")
+        table.add_column("Attribution", style="dim", overflow="fold")
 
     for idx, item in enumerate(results, start=1):
-        table.add_row(
+        row = [
             str(idx),
             str(item.get("source", "")).upper(),
             str(item.get("id", "")),
             str(item.get("url_page", "")),
             str(item.get("url_original", "")),
-        )
+        ]
+        if include_license:
+            lic = item.get("license") or ""
+            lic_url = item.get("license_url") or ""
+            if lic and lic_url:
+                lic_display = f"{lic} ({lic_url})"
+            else:
+                lic_display = lic or lic_url or "-"
+            row.extend([lic_display, item.get("attribution") or "-"])
+        table.add_row(*row)
 
     console.print(table)
     console.print(f"[dim]Total records: {len(results)}[/dim]\n")
@@ -479,8 +502,13 @@ def search(
         "--cache/--no-cache",
         help="Enable response caching.",
     ),
+    include_license: bool = typer.Option(
+        False,
+        "--include-license",
+        help="Include license, license URL, and attribution fields in table and CSV output.",
+    ),
 ) -> None:
-    """Search for copyright-free stock photos across providers."""
+    """Search for stock and openly licensed photos across providers."""
     provider_clean = provider.strip().lower()
     results: List[Any] = []
     cache_backend = MemoryCache(default_ttl=3600) if cache else None
@@ -521,7 +549,9 @@ def search(
                 "No matching images from the providers that completed the search."
             )
             if format.lower() in {"json", "csv", "urls"}:
-                _render_output(results, format, term, label)
+                _render_output(
+                    results, format, term, label, include_license=include_license
+                )
             return
     else:
         try:
@@ -561,7 +591,7 @@ def search(
         console.print(f"[yellow]No images found for '{term}' on {label}.[/yellow]")
         return
 
-    _render_output(results, format, term, label)
+    _render_output(results, format, term, label, include_license=include_license)
 
     if download:
         _batch_download(results, output_dir)
@@ -614,6 +644,11 @@ def find(
         "--cache/--no-cache",
         help="Enable response caching.",
     ),
+    include_license: bool = typer.Option(
+        False,
+        "--include-license",
+        help="Include license, license URL, and attribution fields in table and CSV output.",
+    ),
 ) -> None:
     """Convenient shortcut to concurrently search all providers."""
     search(
@@ -627,6 +662,7 @@ def find(
         download=download,
         output_dir=output_dir,
         cache=cache,
+        include_license=include_license,
     )
 
 
