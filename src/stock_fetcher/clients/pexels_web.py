@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass, replace
 from typing import Iterator, List, Optional, Tuple
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, urljoin, urlsplit
 
 import httpx
 from bs4 import BeautifulSoup, Tag
@@ -11,6 +11,7 @@ from ..exceptions import APIConnectionError, WebSearchBlockedError
 from ..models import StockImage
 from ..pagination import _clamp_limit
 from ..provider import ProviderClient, SearchPage, SearchRequest
+from ._web import check_html_response
 
 _ORIGIN = "https://www.pexels.com"
 _USER_AGENT = "StockFetcher"
@@ -170,11 +171,10 @@ class PexelsWebClient(ProviderClient):
         return list(results.values())
 
     def _search_url(self, term: str, page: int, *, videos: bool = False) -> httpx.URL:
-        path = "/search/videos/" if videos else "/search/"
-        params = {"q": term}
-        if page > 1:
-            params["page"] = str(page)
-        return httpx.URL(_ORIGIN + path, params=params)
+        prefix = "/search/videos/" if videos else "/search/"
+        encoded = quote(term.strip(), safe="")
+        params = {"page": str(page)} if page > 1 else None
+        return httpx.URL(f"{_ORIGIN}{prefix}{encoded}/", params=params)
 
     @staticmethod
     def _robots(response: httpx.Response) -> Protego:
@@ -203,13 +203,7 @@ class PexelsWebClient(ProviderClient):
 
     @staticmethod
     def _check_html(response: httpx.Response) -> httpx.Response:
-        response.raise_for_status()
-        content_type = (
-            response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-        )
-        if content_type not in {"text/html", "application/xhtml+xml"}:
-            raise APIConnectionError("Pexels web search did not return HTML.")
-        return response
+        return check_html_response(response, "Pexels")
 
     def _fetch(self, url: httpx.URL) -> httpx.Response:
         try:

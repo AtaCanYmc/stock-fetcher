@@ -45,7 +45,7 @@ This guide details how to obtain free API credentials for supported stock image 
 
 Pexels has paused issuing new API keys as of December 14, 2026. If you already have a valid key, set `PEXELS_API_KEY` to use it. Check the provider's notice for updates. [Pexels API key notice](https://help.pexels.com/hc/en-us/articles/900004904026-How-do-I-get-an-API-key)
 
-When no key is configured, the Pexels client checks whether its web search URL is permitted. Pexels currently excludes search URLs with a `q` query parameter, so the fallback reports an access error. To parse saved Pexels HTML, use the Python SDK. For live image search without a key, use Unsplash, Wikimedia Commons, or Openverse. [Pexels crawler rules](https://www.pexels.com/robots.txt), [Keyless web search fallback](../README.md#keyless-web-search-fallback-unsplash-pixabay-pexels)
+When no key is configured, `PexelsClient` delegates to `PexelsWebClient`, which checks `robots.txt` and fetches the permitted path routes (`/search/<term>/` for photos and `/search/videos/<term>/` for videos). Routes disallowed by `robots.txt` (such as `page=21..25`) or gated by an anti-bot challenge raise `WebSearchBlockedError`. To parse saved Pexels HTML offline, use the Python SDK. [Pexels crawler rules](https://www.pexels.com/robots.txt), [Keyless web search fallback](../README.md#keyless-web-search-fallback-unsplash-pixabay-pexels)
 
 ```bash
 stock-fetcher search wikimedia "nature" --limit 5

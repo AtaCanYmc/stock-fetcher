@@ -10,6 +10,7 @@ from stock_fetcher import (
     PexelsClient,
     PexelsWebClient,
     ProviderSearchStatus,
+    WebSearchBlockedError,
 )
 from stock_fetcher.rate_limit import AdaptiveRateLimiter
 
@@ -41,7 +42,7 @@ VIDEOS = """<main>
 </main>"""
 
 ALLOW_ROBOTS = "User-agent: *\nAllow: /search/\n"
-DENY_ROBOTS = "User-agent: *\nDisallow: *q=*\n"
+DENY_ROBOTS = "User-agent: *\nDisallow: /search/\n"
 
 
 def html_response(html, **headers):
@@ -126,8 +127,10 @@ class PexelsWebTransportTest(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual([image.id for image in images], ["12"])
         request = self.requests[1]
-        self.assertEqual(request.url.path, "/search/")
-        self.assertEqual(dict(request.url.params), {"q": "café & flowers", "page": "2"})
+        self.assertEqual(
+            request.url.raw_path, b"/search/caf%C3%A9%20%26%20flowers/?page=2"
+        )
+        self.assertEqual(dict(request.url.params), {"page": "2"})
         self.assertNotIn("Authorization", request.headers)
 
     async def test_video_queries_use_video_search_in_both_paths(self):
@@ -147,13 +150,15 @@ class PexelsWebTransportTest(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual([video.id for video in videos], ["17"])
         for request in self.requests[1::2]:
-            self.assertEqual(request.url.path, "/search/videos/")
-            self.assertEqual(dict(request.url.params), {"q": "example video"})
+            self.assertEqual(request.url.raw_path, b"/search/videos/example%20video/")
+            self.assertEqual(dict(request.url.params), {})
 
     async def test_async_bulk_search_follows_an_allowed_same_origin_redirect(self):
         def respond(request):
-            if request.url.path == "/search/":
-                return httpx.Response(302, headers={"Location": "/search/forest/"})
+            if request.url.path == "/search/forest/":
+                return httpx.Response(
+                    302, headers={"Location": "/search/forest-trees/"}
+                )
             return html_response(PHOTOS)
 
         http = httpx.AsyncClient(transport=self.transport(respond))
@@ -169,7 +174,7 @@ class PexelsWebTransportTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([image.id for image in results["pexels"]], ["12"])
         self.assertEqual(
             [request.url.path for request in self.requests],
-            ["/robots.txt", "/search/", "/search/forest/"],
+            ["/robots.txt", "/search/forest/", "/search/forest-trees/"],
         )
 
     async def test_robots_wildcard_prevents_both_photo_and_video_search_requests(self):
@@ -264,8 +269,39 @@ class PexelsWebTransportTest(unittest.IsolatedAsyncioTestCase):
                     await self.client.asearch("example image")
                 self.assertEqual(
                     [request.url.path for request in self.requests],
-                    ["/robots.txt", "/search/"],
+                    ["/robots.txt", "/search/example image/"],
                 )
+
+    def test_robots_page_21_and_cloudflare_challenge_raise_web_search_blocked(self):
+        page_robots = "User-agent: *\nDisallow: *page=21\n"
+        transport = self.transport(
+            lambda _: self.fail("page 21 should be blocked by robots.txt"),
+            robots=page_robots,
+        )
+        with (
+            patch(
+                "stock_fetcher.clients.pexels_web.httpx.Client",
+                return_value=httpx.Client(transport=transport),
+            ),
+            self.assertRaisesRegex(WebSearchBlockedError, "robots.txt disallows"),
+        ):
+            self.client.search("aurora", page=21)
+
+        challenge = httpx.Response(
+            403,
+            text="<title>Just a moment...</title>",
+            headers={"Content-Type": "text/html", "cf-mitigated": "challenge"},
+        )
+        with (
+            patch(
+                "stock_fetcher.clients.pexels_web.httpx.Client",
+                return_value=httpx.Client(
+                    transport=self.transport(lambda _: challenge)
+                ),
+            ),
+            self.assertRaisesRegex(WebSearchBlockedError, "anti-bot challenge"),
+        ):
+            self.client.search("aurora")
 
     def test_web_http_failures_and_no_store_responses_are_never_cached(self):
         responses = iter(
