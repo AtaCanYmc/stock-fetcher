@@ -8,7 +8,7 @@
 
 ## Setup
 
-- Python 3.10+ in practice: CI matrix 3.10-3.12, ruff `target-version = "py310"`, docs say 3.10+; `pyproject.toml` declares `requires-python = ">=3.9"` but code/CI assume 3.10. No typechecker configured.
+- Python 3.10+ is required by package metadata. CI tests 3.10–3.12, including clean wheel checks for the base SDK, CLI, and MCP. Ruff uses `target-version = "py310"`. No typechecker configured.
 - `python3 -m venv .venv`, `pip install -e ".[dev,all]"`, `pre-commit install`. Base package needs `requests`, `httpx`, `pydantic>=2`, `beautifulsoup4`, and `protego` for Pexels crawler rules. Extras: `[cli]` typer+rich, `[mcp]` mcp, `[all]`, `[dev]` pre-commit+ruff+vcrpy. CLI `stock-fetcher` needs `[cli]`; MCP server needs `[mcp]`.
 - `make install-dev` installs `.[dev,all]` and the pre-commit hook in the active virtual environment or the checkout's `.venv`. Make uses the same environment for development tools without shell activation.
 
@@ -50,7 +50,7 @@
 
 - Never commit API keys; `.env` ignored; don't log raw credentials. `BaseFetcher._mask_error` masks the raw and percent-encoded credential and common authentication parameters. The shared HTTP template masks errors using the request-scoped credential. `mcp.server` also masks credentials from tool errors.
 - `sanitize_search_params`: reject empty, strip NUL, cap 500 chars, clamp `1..max_limit` (invalid->15). MCP `search_images` clamps `1..30`. `decode_cursor` caps length 1024.
-- CLI `download` SSRF: only http/https; `_validate_safe_public_host` blocks private/loopback/link-local/reserved/multicast/unspecified + DNS re-check; re-validates scheme+host each redirect hop (max 5); `_download_single_image` path-traversal defense (`realpath` under dir), filename sanitize (`basename`, strip `/ \\`, NUL; needs dot; disallowed extension appended `.jpg`; `ALLOWED_IMAGE_EXTENSIONS`), `MAX_DOWNLOAD_SIZE_BYTES=50MB`, `Content-Length` + streamed check, `chmod 0o600`, delete partial on error, 30s timeout.
+- CLI `download` accepts only HTTP/HTTPS. `_validate_safe_public_host` blocks private, loopback, link-local, reserved, multicast, and unspecified destinations and revalidates the host before each request. Redirects share a budget of five requests and responses are always closed. `_download_single_image` checks the resolved destination against the output directory, sanitizes the basename and extension, caps declared and streamed size at 50 MiB, and uses a private temporary file in the output directory. The target name is replaced atomically only after success. Failed downloads clean up the temporary file and preserve any existing target. Request timeout is 30 seconds.
 
 ## CLI (`src/stock_fetcher/cli/main.py`, requires `[cli]`)
 

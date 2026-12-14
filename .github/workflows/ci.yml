@@ -41,17 +41,33 @@ jobs:
           pip install build
           python -m build
 
-      - name: Test MCP stdio from the installed wheel
+      - name: Test SDK, CLI, and MCP from the installed wheel
+        shell: bash
         run: |
-          wheels=(dist/*.whl)
+          checkout_dir="$PWD"
+          wheels=("$checkout_dir"/dist/*.whl)
           smoke_dir=$(mktemp -d)
           trap 'rm -rf "$smoke_dir"' EXIT
-          for extra in mcp all; do
-            echo "Testing wheel with the [$extra] extra"
-            python -m venv "$smoke_dir/$extra"
-            smoke_python="$smoke_dir/$extra/bin/python"
-            "$smoke_python" -m pip install "${wheels[0]}[$extra]"
-            "$smoke_python" -I tests/mcp_stdio_smoke.py
+          cd "$smoke_dir"
+          for profile in base cli mcp all; do
+            echo "Testing wheel installation: $profile"
+            python -m venv "$smoke_dir/$profile"
+            smoke_bin="$smoke_dir/$profile/bin"
+            requirement="${wheels[0]}"
+            if [[ "$profile" != base ]]; then
+              requirement+="[$profile]"
+            fi
+            "$smoke_bin/python" -m pip install "$requirement"
+
+            case "$profile" in
+              base) "$smoke_bin/python" -I "$checkout_dir/tests/sdk_wheel_smoke.py" ;;
+              cli|all)
+                "$smoke_bin/stock-fetcher" version | grep -F "stock-fetcher version"
+                ;;
+            esac
+            if [[ "$profile" == mcp || "$profile" == all ]]; then
+              "$smoke_bin/python" -I "$checkout_dir/tests/mcp_stdio_smoke.py"
+            fi
           done
 
       - name: Run Unit Tests

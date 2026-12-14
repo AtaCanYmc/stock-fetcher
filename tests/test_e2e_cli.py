@@ -193,7 +193,7 @@ class EndToEndCLITest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp_dir:
             # 1. Successful download mock
             mock_resp = MagicMock()
-            mock_resp.headers = {"content-length": "100"}
+            mock_resp.headers = {"content-length": str(len(b"fake_image_bytes"))}
             mock_resp.iter_content = lambda chunk_size: [b"fake_image_bytes"]
             mock_resp.raise_for_status = MagicMock()
             mock_resp.is_redirect = False

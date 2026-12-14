@@ -5,7 +5,9 @@ import json
 import os
 import socket
 import sys
-from typing import Any, List, Optional
+from contextlib import closing, contextmanager, suppress
+from tempfile import NamedTemporaryFile
+from typing import Any, Iterator, List, Optional
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -141,6 +143,61 @@ def _validate_safe_public_host(hostname: str) -> None:
         raise ValueError(f"Failed to resolve host '{clean_host}': {exc}")
 
 
+@contextmanager
+def _open_image_download(url: str) -> Iterator[requests.Response]:
+    """Open the final response, closing each redirect before the next request."""
+    for _ in range(5):
+        parsed = urlparse(url)
+        if parsed.scheme.lower() not in ("http", "https"):
+            raise ValueError(
+                f"Disallowed protocol scheme in redirect: '{parsed.scheme}'. Only HTTP and HTTPS are permitted."
+            )
+        _validate_safe_public_host(parsed.hostname or "")
+
+        with closing(
+            requests.get(url, stream=True, timeout=30, allow_redirects=False)
+        ) as response:
+            if response.is_redirect or response.status_code in (
+                301,
+                302,
+                303,
+                307,
+                308,
+            ):
+                location = response.headers.get("Location", "").strip()
+                if not location:
+                    raise ValueError("Download redirect is missing a Location header.")
+                url = urljoin(url, location)
+                continue
+            response.raise_for_status()
+            if response.status_code == 206:
+                raise ValueError(
+                    "Download received an unsolicited partial HTTP response."
+                )
+            yield response
+            return
+
+    raise ValueError("Download failed: exceeded maximum redirect hops.")
+
+
+def _download_content_length(response: requests.Response) -> Optional[int]:
+    value = response.headers.get("content-length")
+    if value is None:
+        return None
+    value = value.strip()
+    if not value.isascii() or not value.isdecimal():
+        raise ValueError("Download received an invalid Content-Length header.")
+    digits = value.lstrip("0")
+    if len(digits) > len(str(MAX_DOWNLOAD_SIZE_BYTES)):
+        raise ValueError("Image size exceeds the maximum permitted download size.")
+    length = int(digits or "0")
+    if length > MAX_DOWNLOAD_SIZE_BYTES:
+        raise ValueError(
+            f"Image size exceeds maximum permitted limit ({length} > {MAX_DOWNLOAD_SIZE_BYTES} bytes)."
+        )
+    return length
+
+
 def _download_single_image(
     url: str,
     output_dir: str,
@@ -148,7 +205,7 @@ def _download_single_image(
     progress: Optional[Progress] = None,
     task_id: Optional[Any] = None,
 ) -> str:
-    """Download an image from a URL to disk with streaming, size bounds, and path traversal defense."""
+    """Stream an image into a temporary file and atomically replace its destination."""
     parsed = urlparse(url)
     if parsed.scheme.lower() not in ("http", "https"):
         raise ValueError(
@@ -177,78 +234,64 @@ def _download_single_image(
             safe_name = f"{safe_name}.jpg"
 
     dest_path = os.path.join(canonical_dir, safe_name)
-    canonical_dest = os.path.realpath(os.path.abspath(dest_path))
-
-    if not (
-        canonical_dest == canonical_dir
-        or canonical_dest.startswith(canonical_dir + os.sep)
+    if (
+        os.path.commonpath((canonical_dir, os.path.realpath(dest_path)))
+        != canonical_dir
     ):
         raise ValueError(
             f"Path traversal violation detected for destination: {filename}"
         )
 
-    # Safe redirect navigation verifying host at every hop to prevent SSRF
-    current_url = url
-    response = None
-    for _ in range(5):
-        hop_parsed = urlparse(current_url)
-        if hop_parsed.scheme.lower() not in ("http", "https"):
-            raise ValueError(
-                f"Disallowed protocol scheme in redirect: '{hop_parsed.scheme}'. Only HTTP and HTTPS are permitted."
-            )
-        hop_host = hop_parsed.hostname or hop_parsed.netloc.split(":")[0]
-        _validate_safe_public_host(hop_host)
-
-        resp = requests.get(current_url, stream=True, timeout=30, allow_redirects=False)
-        if resp.is_redirect or resp.status_code in (301, 302, 303, 307, 308):
-            loc = resp.headers.get("Location")
-            if not loc:
-                response = resp
-                break
-            current_url = urljoin(current_url, loc)
-        else:
-            response = resp
-            break
-
-    if response is None:
-        raise ValueError("Download failed: exceeded maximum redirect hops.")
-    response.raise_for_status()
-
-    content_length = int(response.headers.get("content-length", 0))
-    if content_length > MAX_DOWNLOAD_SIZE_BYTES:
-        raise ValueError(
-            f"Image size exceeds maximum permitted limit ({content_length} > {MAX_DOWNLOAD_SIZE_BYTES} bytes)."
-        )
-
-    if progress and task_id is not None and content_length > 0:
-        progress.update(task_id, total=content_length)
-
-    downloaded = 0
+    temporary_path = None
     try:
-        with open(canonical_dest, "wb") as f:
-            try:
-                os.chmod(canonical_dest, 0o600)
-            except OSError:
-                pass
-            for chunk in response.iter_content(chunk_size=16384):
-                if chunk:
+        with _open_image_download(url) as response:
+            content_length = _download_content_length(response)
+            encoding = response.headers.get("content-encoding", "").strip().lower()
+            # iter_content counts decoded bytes, while Content-Length is a wire length.
+            check_length = (
+                content_length is not None
+                and encoding in ("", "identity")
+                and not response.headers.get("transfer-encoding")
+            )
+            if progress is not None and task_id is not None and check_length:
+                progress.update(task_id, total=content_length)
+
+            downloaded = 0
+            with NamedTemporaryFile(
+                mode="wb",
+                dir=canonical_dir,
+                prefix=".stock-fetcher-",
+                suffix=".part",
+                delete=False,
+            ) as output:
+                temporary_path = output.name
+                for chunk in response.iter_content(chunk_size=16384):
+                    if not chunk:
+                        continue
                     downloaded += len(chunk)
                     if downloaded > MAX_DOWNLOAD_SIZE_BYTES:
                         raise ValueError(
-                            f"Downloaded content exceeded {MAX_DOWNLOAD_SIZE_BYTES // (1024 * 1024)} MB limit."
+                            f"Downloaded content exceeded the {MAX_DOWNLOAD_SIZE_BYTES:,}-byte limit."
                         )
-                    f.write(chunk)
-                    if progress and task_id is not None:
+                    output.write(chunk)
+                    if progress is not None and task_id is not None:
                         progress.update(task_id, advance=len(chunk))
-    except Exception:
-        if os.path.exists(canonical_dest):
-            try:
-                os.remove(canonical_dest)
-            except OSError:
-                pass
-        raise
 
-    return canonical_dest
+            if check_length and downloaded != content_length:
+                raise ValueError(
+                    f"Download length mismatch: expected {content_length} bytes, received {downloaded}."
+                )
+            if not downloaded:
+                raise ValueError("Download received an empty response body.")
+
+        # Replace the filename itself, never a symlink's target.
+        os.replace(temporary_path, dest_path)
+        temporary_path = None
+        return dest_path
+    finally:
+        if temporary_path is not None:
+            with suppress(FileNotFoundError):
+                os.unlink(temporary_path)
 
 
 def _execute_search(

@@ -120,6 +120,10 @@ Downloads a single file from a direct image URL with a real-time progress bar.
 stock-fetcher download "https://images.pexels.com/photos/123/original.jpg" -o ./wallpapers -n custom.jpg
 ```
 
+Both `download` and `search --download` stream into a temporary file in the destination directory. A completed download atomically replaces the destination filename. If the stream fails or you interrupt the command with Ctrl+C, the previous file is preserved and the temporary file is removed. An existing symlink that resolves inside the output directory is replaced as a directory entry, and its target is preserved. Destinations that resolve outside the output directory are rejected.
+
+Downloads are limited to 50 MiB, including the decoded bytes written to disk. Empty results, unsolicited partial HTTP responses, and body lengths that disagree with `Content-Length` for an unencoded response fail before publication. The CLI revalidates the destination host at each HTTP redirect and allows up to five requests per download.
+
 ---
 
 ## `providers` Command

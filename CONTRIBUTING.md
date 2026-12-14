@@ -27,6 +27,8 @@ Requirements:
 - Python 3.10 or higher.
 - `git`.
 
+CI tests Python 3.10, 3.11, and 3.12. On each version it installs the built wheel in separate environments and checks the base SDK, the CLI with `[cli]` and `[all]`, and MCP stdio with `[mcp]` and `[all]`.
+
 Clone the repository and install all development dependencies:
 
 ```bash

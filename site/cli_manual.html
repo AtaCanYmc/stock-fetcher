@@ -261,6 +261,7 @@ brew install stock-fetcher</code></pre>
         Downloads a single image from any valid HTTP/HTTPS URL with real-time transfer progress, size validation, and path traversal defense:
       </p>
       <pre><code>stock-fetcher download "https://images.pexels.com/photos/123/original.jpg" -o ./wallpapers -n custom.jpg</code></pre>
+      <p>Downloads stream into a temporary file in the destination directory and replace the destination filename atomically on success. A failed or interrupted download preserves any existing file and removes the temporary file. The same behavior applies to <code>search --download</code>. Downloads are limited to 50 MiB.</p>
 
       <h2><code>providers</code> &amp; <code>keys</code> Diagnostics</h2>
       <p>Audit provider configuration and verify which credentials are recognized:</p>

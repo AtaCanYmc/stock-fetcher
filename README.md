@@ -98,6 +98,8 @@ brew install AtaCanYmc/tap/stock-fetcher
 
 ### Pip Package
 
+`stock-fetcher` requires Python 3.10 or later. CI tests Python 3.10, 3.11, and 3.12, including clean wheel installs for the base SDK, CLI, and MCP.
+
 Install the base library for programmatic Python access:
 
 ```bash
