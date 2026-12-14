@@ -224,7 +224,11 @@ Search results are cached by provider, cleaned query (including case), limit, an
 
 ## Deterministic Pagination & Cursors
 
-`stock-fetcher` normalizes pagination semantics across all providers (page numbers, item offsets, and opaque tokens):
+`search_paginated` and `asearch_paginated` report the effective search limit, page, offset, and actual result count. Pexels caps the limit at 80, Unsplash at 30, Flickr at 50, and Pixabay, Wikimedia, and Openverse at 100. Flickr applies its limit to results parsed from each upstream page.
+
+- A cursor takes precedence over `page`. Opaque cursors and legacy page strings such as `"2"` and `"p2"` are accepted. An invalid or oversized cursor falls back to the first page.
+- For page-based providers, the offset is `(page - 1) * effective_limit`. Wikimedia uses the cursor's nonzero offset directly and derives the metadata page from that offset. Page-only cursors use the effective limit to calculate Wikimedia's offset.
+- Reuse the same provider, query, and limit as you follow a cursor. A full result window yields a next cursor, and that next request can be empty. A short or empty result has `has_more=False` and `next_cursor=None`.
 
 ```python
 from stock_fetcher import ClientFactory
@@ -239,10 +243,11 @@ page_data = client.search_paginated("aurora", limit=5, page=1)
 print(f"Has more: {page_data.pagination.has_more}")
 print(f"Next cursor token: {page_data.pagination.next_cursor}")
 
-# 3. Next page via cursor token
-next_page = client.search_paginated(
-    "aurora", limit=5, cursor=page_data.pagination.next_cursor
-)
+# 3. Follow the cursor when a next window is available
+if page_data.pagination.next_cursor is not None:
+    next_page = client.search_paginated(
+        "aurora", limit=5, cursor=page_data.pagination.next_cursor
+    )
 ```
 
 ---

@@ -3,6 +3,7 @@ import os
 import sys
 import time
 import unittest
+from base64 import urlsafe_b64encode
 from unittest.mock import MagicMock, patch
 
 import httpx
@@ -10,7 +11,8 @@ import httpx
 # Ensure local src directory takes precedence
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../src")))
 
-from stock_fetcher.cache import build_cache_key
+from stock_fetcher import ClientFactory
+from stock_fetcher.cache import MemoryCache, build_cache_key
 from stock_fetcher.clients.pexels import PexelsClient
 from stock_fetcher.clients.wikimedia import WikimediaClient
 from stock_fetcher.exceptions import RateLimitExceededError
@@ -47,6 +49,30 @@ class PaginationTest(unittest.TestCase):
         self.assertEqual(decode_cursor(None), (1, 0))
         self.assertEqual(decode_cursor(""), (1, 0))
         self.assertEqual(decode_cursor("%%%invalid-b64%%%"), (1, 0))
+
+    def test_malformed_cursor_positions_fall_back_to_first_page(self):
+        invalid_payloads = (
+            b'{"page":null,"offset":5}',
+            b'{"page":2,"offset":[]}',
+            b'{"page":2,"offset":1e400}',
+            b'{"page":2,"offset":NaN}',
+        )
+        invalid_cursors = [
+            urlsafe_b64encode(payload).decode() for payload in invalid_payloads
+        ]
+        invalid_cursors.extend(("p²", "²", "1" * 1025, encode_cursor(2, 10) + "!"))
+        for cursor in invalid_cursors:
+            with self.subTest(cursor=cursor[:40]):
+                self.assertEqual(
+                    normalize_pagination(5, page=8, cursor=cursor), (5, 1, 0)
+                )
+
+    def test_nonfinite_inputs_and_fallback_limit_respect_bounds(self):
+        self.assertEqual(normalize_pagination(float("inf"), max_limit=3), (3, 1, 0))
+        self.assertEqual(normalize_pagination(None, page=float("inf")), (15, 1, 0))
+        self.assertEqual(
+            normalize_pagination(0, page=2, offset=float("inf")), (1, 2, 1)
+        )
 
     def test_normalize_pagination_variations(self):
         # 1. Default first page
@@ -140,6 +166,153 @@ class PaginationTest(unittest.TestCase):
             called_params = mock_req.call_args[1].get("params", {})
             self.assertEqual(called_params.get("gsroffset"), 30)
             self.assertEqual(called_params.get("gsrlimit"), 15)
+
+
+class ProviderPaginationTest(unittest.IsolatedAsyncioTestCase):
+    async def test_provider_caps_and_cursor_position_match_sync_and_async_requests(
+        self,
+    ):
+        cases = (
+            ("pexels", 80, "per_page", "page", 3),
+            ("pixabay", 100, "per_page", "page", 3),
+            ("unsplash", 30, "per_page", "page", 3),
+            ("flickr", 50, None, "page", 3),
+            ("openverse", 100, "page_size", "page", 3),
+            ("wikimedia", 100, "gsrlimit", "gsroffset", 200),
+        )
+        response = httpx.Response(
+            200, json={}, request=httpx.Request("GET", "https://example.com")
+        )
+        for provider, cap, limit_param, position_param, position in cases:
+            with self.subTest(provider=provider):
+                client = ClientFactory.get(provider, api_key="test_key")
+                client.rate_limiter = AdaptiveRateLimiter()
+                image = StockImage(
+                    id="1", source=provider, url_page="", url_original=""
+                )
+                # A legacy page-only cursor must override the explicit page.
+                with (
+                    patch.object(
+                        client,
+                        "_parse_html" if provider == "flickr" else "_parse_payload",
+                        return_value=[image] * cap,
+                    ) as parse,
+                    patch.object(
+                        httpx.Client, "get", return_value=response
+                    ) as sync_get,
+                    patch.object(
+                        httpx.AsyncClient, "get", return_value=response
+                    ) as async_get,
+                ):
+                    sync_result = client.search_paginated(
+                        "forest", limit=150, page=9, cursor="p3"
+                    )
+                    async_result = await client.asearch_paginated(
+                        "forest", limit=150, page=9, cursor="3"
+                    )
+                self.assertEqual(sync_result, async_result)
+                metadata = sync_result.pagination
+                self.assertEqual(
+                    (metadata.limit, metadata.page, metadata.offset), (cap, 3, cap * 2)
+                )
+                self.assertEqual(metadata.count, cap)
+                self.assertTrue(metadata.has_more)
+                self.assertEqual(decode_cursor(metadata.next_cursor), (4, cap * 3))
+                self.assertEqual(decode_cursor(metadata.prev_cursor), (2, cap))
+                for get in (sync_get, async_get):
+                    params = get.call_args.kwargs["params"]
+                    self.assertEqual(params[position_param], position)
+                    if limit_param:
+                        self.assertEqual(params[limit_param], cap)
+                if provider == "flickr":
+                    self.assertEqual(
+                        [args.args[1] for args in parse.call_args_list], [cap, cap]
+                    )
+
+    async def test_page_provider_recalculates_opaque_offset_and_stops_after_short_page(
+        self,
+    ):
+        client = ClientFactory.get("unsplash", api_key="test_key", cache=MemoryCache())
+        client.rate_limiter = AdaptiveRateLimiter()
+        image = StockImage(id="1", source="unsplash", url_page="", url_original="")
+        response = httpx.Response(
+            200, json={}, request=httpx.Request("GET", "https://example.com")
+        )
+        with (
+            patch.object(client, "_parse_payload", side_effect=[[image] * 31, []]),
+            patch.object(httpx.Client, "get", return_value=response) as sync_get,
+            patch.object(httpx.AsyncClient, "get", return_value=response) as async_get,
+        ):
+            # Offsets encoded with a prior limit cannot override a page-only request.
+            cursor = encode_cursor(page=2, offset=80)
+            first = client.search_paginated("forest", limit=80, cursor=cursor)
+            cached = await client.asearch_paginated("forest", limit=30, page=2)
+            final = await client.asearch_paginated(
+                "forest", limit=80, cursor=first.pagination.next_cursor
+            )
+        self.assertEqual(first, cached)
+        self.assertEqual(
+            (first.pagination.limit, first.pagination.offset, first.pagination.count),
+            (30, 30, 31),
+        )
+        self.assertEqual(decode_cursor(first.pagination.next_cursor), (3, 60))
+        self.assertEqual(
+            (final.pagination.page, final.pagination.offset, final.pagination.count),
+            (3, 60, 0),
+        )
+        self.assertFalse(final.pagination.has_more)
+        self.assertIsNone(final.pagination.next_cursor)
+        self.assertEqual(decode_cursor(final.pagination.prev_cursor), (2, 30))
+        sync_get.assert_called_once()
+        async_get.assert_awaited_once()
+        self.assertEqual(sync_get.call_args.kwargs["params"]["page"], 2)
+        self.assertEqual(async_get.call_args.kwargs["params"]["page"], 3)
+
+    async def test_wikimedia_preserves_unaligned_offset_and_previous_cursor(self):
+        client = WikimediaClient()
+        client.rate_limiter = AdaptiveRateLimiter()
+        image = StockImage(id="1", source="wikimedia", url_page="", url_original="")
+        response = httpx.Response(
+            200, json={}, request=httpx.Request("GET", "https://example.com")
+        )
+        with (
+            patch.object(
+                client,
+                "_parse_payload",
+                side_effect=[[image] * 5, [image], [image], []],
+            ),
+            patch.object(httpx.Client, "get", return_value=response) as sync_get,
+            patch.object(httpx.AsyncClient, "get", return_value=response) as async_get,
+        ):
+            first = client.search_paginated(
+                "forest", limit=5, cursor=encode_cursor(page=7, offset=3)
+            )
+            following = await client.asearch_paginated(
+                "forest", limit=5, cursor=first.pagination.next_cursor
+            )
+            previous = await client.asearch_paginated(
+                "forest", limit=5, cursor=first.pagination.prev_cursor
+            )
+            resized = await client.asearch_paginated(
+                "forest", limit=2, cursor=first.pagination.next_cursor
+            )
+        self.assertEqual((first.pagination.page, first.pagination.offset), (1, 3))
+        self.assertEqual(decode_cursor(first.pagination.next_cursor), (2, 8))
+        self.assertEqual(decode_cursor(first.pagination.prev_cursor), (1, 0))
+        self.assertEqual(
+            (following.pagination.page, following.pagination.offset), (2, 8)
+        )
+        self.assertFalse(following.pagination.has_more)
+        self.assertIsNone(following.pagination.next_cursor)
+        self.assertEqual(decode_cursor(following.pagination.prev_cursor), (1, 3))
+        self.assertEqual((previous.pagination.page, previous.pagination.offset), (1, 0))
+        self.assertIsNone(previous.pagination.prev_cursor)
+        self.assertEqual((resized.pagination.page, resized.pagination.offset), (5, 8))
+        self.assertEqual(sync_get.call_args.kwargs["params"]["gsroffset"], 3)
+        self.assertEqual(
+            [args.kwargs["params"]["gsroffset"] for args in async_get.await_args_list],
+            [8, 0, 8],
+        )
 
 
 class RateLimiterTest(unittest.TestCase):

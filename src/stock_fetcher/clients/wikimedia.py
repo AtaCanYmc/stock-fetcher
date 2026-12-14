@@ -21,6 +21,7 @@ class WikimediaClient(BaseFetcher):
     """Client for fetching public domain and Creative Commons media from Wikimedia Commons."""
 
     _cache_uses_api_key = False
+    _pagination_uses_offset = True
 
     def __init__(self, api_key: str = "", cache: Optional[BaseCache] = None):
         super().__init__(api_key=api_key, cache=cache)
@@ -87,9 +88,11 @@ class WikimediaClient(BaseFetcher):
         page: int = 1,
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
-        clean_term, _ = self.sanitize_search_params(term, limit, max_limit=100)
-        safe_limit, _, norm_offset = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor, max_limit=100
+        clean_term, _ = self.sanitize_search_params(
+            term, limit, max_limit=self._pagination_max_limit
+        )
+        safe_limit, _, norm_offset = self._normalize_search_pagination(
+            limit, page, cursor
         )
 
         cached = self._get_cached_results(clean_term, safe_limit, offset=norm_offset)
@@ -131,9 +134,11 @@ class WikimediaClient(BaseFetcher):
         page: int = 1,
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
-        clean_term, _ = self.sanitize_search_params(term, limit, max_limit=100)
-        safe_limit, _, norm_offset = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor, max_limit=100
+        clean_term, _ = self.sanitize_search_params(
+            term, limit, max_limit=self._pagination_max_limit
+        )
+        safe_limit, _, norm_offset = self._normalize_search_pagination(
+            limit, page, cursor
         )
 
         cached = self._get_cached_results(clean_term, safe_limit, offset=norm_offset)

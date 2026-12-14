@@ -12,6 +12,7 @@ from .models import StockImage
 from .pagination import (
     PaginatedResult,
     PaginationMetadata,
+    _clamp_limit,
     build_next_cursor,
     build_prev_cursor,
     normalize_pagination,
@@ -27,6 +28,8 @@ class BaseFetcher(ABC):
     """Abstract base class for all image fetcher clients."""
 
     _cache_uses_api_key = True
+    _pagination_max_limit = 100
+    _pagination_uses_offset = False
 
     def __init__(
         self,
@@ -73,12 +76,7 @@ class BaseFetcher(ABC):
         if not clean_term:
             raise ValueError("Search term cannot be empty.")
 
-        try:
-            clamped_limit = max(1, min(int(limit), max_limit))
-        except (TypeError, ValueError):
-            clamped_limit = 15
-
-        return clean_term, clamped_limit
+        return clean_term, _clamp_limit(limit, max_limit)
 
     def normalize_pagination(
         self,
@@ -100,6 +98,18 @@ class BaseFetcher(ABC):
             cursor=cursor,
             max_limit=max_limit,
         )
+
+    def _normalize_search_pagination(
+        self, limit: int, page: int, cursor: Optional[str]
+    ) -> Tuple[int, int, int]:
+        limit, page, offset = self.normalize_pagination(
+            limit=limit, page=page, cursor=cursor, max_limit=self._pagination_max_limit
+        )
+        if self._pagination_uses_offset:
+            page = offset // limit + 1
+        else:
+            offset = (page - 1) * limit
+        return limit, page, offset
 
     def _mask_error(self, exc: Exception) -> str:
         """Mask credentials from exception messages before surfacing to callers."""
@@ -259,29 +269,11 @@ class BaseFetcher(ABC):
         cursor: Optional[str] = None,
     ) -> PaginatedResult:
         """Synchronous search returning a container with deterministic pagination cursors."""
-        safe_limit, norm_page, norm_offset = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor
+        safe_limit, norm_page, norm_offset = self._normalize_search_pagination(
+            limit, page, cursor
         )
         items = self.search(term=term, limit=safe_limit, page=norm_page, cursor=cursor)
-        has_more = len(items) >= safe_limit
-        next_c = build_next_cursor(
-            page=norm_page,
-            limit=safe_limit,
-            returned_count=len(items),
-            offset=norm_offset,
-        )
-        prev_c = build_prev_cursor(page=norm_page, limit=safe_limit, offset=norm_offset)
-
-        metadata = PaginationMetadata(
-            page=norm_page,
-            offset=norm_offset,
-            limit=safe_limit,
-            count=len(items),
-            has_more=has_more,
-            next_cursor=next_c,
-            prev_cursor=prev_c,
-        )
-        return PaginatedResult(items=items, pagination=metadata)
+        return self._paginated_result(items, safe_limit, norm_page, norm_offset)
 
     async def asearch_paginated(
         self,
@@ -291,28 +283,26 @@ class BaseFetcher(ABC):
         cursor: Optional[str] = None,
     ) -> PaginatedResult:
         """Asynchronous search returning a container with deterministic pagination cursors."""
-        safe_limit, norm_page, norm_offset = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor
+        safe_limit, norm_page, norm_offset = self._normalize_search_pagination(
+            limit, page, cursor
         )
         items = await self.asearch(
             term=term, limit=safe_limit, page=norm_page, cursor=cursor
         )
-        has_more = len(items) >= safe_limit
-        next_c = build_next_cursor(
-            page=norm_page,
-            limit=safe_limit,
-            returned_count=len(items),
-            offset=norm_offset,
-        )
-        prev_c = build_prev_cursor(page=norm_page, limit=safe_limit, offset=norm_offset)
+        return self._paginated_result(items, safe_limit, norm_page, norm_offset)
 
+    @staticmethod
+    def _paginated_result(
+        items: List[StockImage], limit: int, page: int, offset: int
+    ) -> PaginatedResult:
+        next_cursor = build_next_cursor(page, limit, len(items), offset)
         metadata = PaginationMetadata(
-            page=norm_page,
-            offset=norm_offset,
-            limit=safe_limit,
+            page=page,
+            offset=offset,
+            limit=limit,
             count=len(items),
-            has_more=has_more,
-            next_cursor=next_c,
-            prev_cursor=prev_c,
+            has_more=next_cursor is not None,
+            next_cursor=next_cursor,
+            prev_cursor=build_prev_cursor(page, limit, offset),
         )
         return PaginatedResult(items=items, pagination=metadata)

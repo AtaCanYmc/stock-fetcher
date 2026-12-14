@@ -27,7 +27,7 @@ def encode_cursor(page: int, offset: int = 0) -> str:
 def decode_cursor(cursor: Optional[str]) -> Tuple[int, int]:
     """Decode a cursor string into (page, offset).
 
-    Supports standard base64 cursors as well as plain numeric page strings.
+    Supports base64 cursors and legacy page strings such as ``"2"`` and ``"p2"``.
 
     Args:
         cursor: Opaque cursor string or None.
@@ -42,28 +42,34 @@ def decode_cursor(cursor: Optional[str]) -> Tuple[int, int]:
     if not clean_cursor or len(clean_cursor) > 1024:
         return 1, 0
 
-    # Handle plain integer page string (e.g. "2" or "p2")
-    if clean_cursor.isdigit():
-        p = max(1, int(clean_cursor))
-        return p, 0
-    if clean_cursor.lower().startswith("p") and clean_cursor[1:].isdigit():
-        p = max(1, int(clean_cursor[1:]))
-        return p, 0
-
-    # Try base64 decoding
     try:
+        # Legacy plain page strings, optionally prefixed with p.
+        page_text = clean_cursor[1:] if clean_cursor[0].lower() == "p" else clean_cursor
+        if page_text.isdecimal():
+            return max(1, int(page_text)), 0
+
         # Add required padding
         padding = "=" * (-len(clean_cursor) % 4)
-        decoded_bytes = base64.urlsafe_b64decode(clean_cursor + padding)
+        decoded_bytes = base64.b64decode(
+            clean_cursor + padding, altchars=b"-_", validate=True
+        )
         data = json.loads(decoded_bytes.decode("utf-8"))
         if isinstance(data, dict):
             page = max(1, int(data.get("page", 1)))
             offset = max(0, int(data.get("offset", 0)))
             return page, offset
-    except (ValueError, json.JSONDecodeError, UnicodeDecodeError):
+    except (TypeError, ValueError, OverflowError):
         pass
 
     return 1, 0
+
+
+def _clamp_limit(limit: int, max_limit: int) -> int:
+    try:
+        requested_limit = int(limit)
+    except (TypeError, ValueError, OverflowError):
+        requested_limit = 15
+    return max(1, min(requested_limit, max_limit))
 
 
 def normalize_pagination(
@@ -85,10 +91,7 @@ def normalize_pagination(
     Returns:
         Tuple[int, int, int]: (clamped_limit, normalized_page, normalized_offset)
     """
-    try:
-        clamped_limit = max(1, min(int(limit), max_limit))
-    except (TypeError, ValueError):
-        clamped_limit = 15
+    clamped_limit = _clamp_limit(limit, max_limit)
 
     # 1. Cursor takes precedence if provided
     if cursor:
@@ -104,7 +107,7 @@ def normalize_pagination(
             safe_offset = max(0, int(offset))
             derived_page = (safe_offset // clamped_limit) + 1
             return clamped_limit, derived_page, safe_offset
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             pass
 
     # 3. Direct page specified
@@ -113,7 +116,7 @@ def normalize_pagination(
             safe_page = max(1, int(page))
             derived_offset = (safe_page - 1) * clamped_limit
             return clamped_limit, safe_page, derived_offset
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             pass
 
     # Default to first page
@@ -126,11 +129,11 @@ def build_next_cursor(
     returned_count: int,
     offset: int = 0,
 ) -> Optional[str]:
-    """Deterministically compute the next cursor, returning None if fewer items than limit were returned."""
+    """Advance by the requested window when the provider returned a full page."""
     if returned_count < limit:
         return None
     next_page = max(1, page) + 1
-    next_offset = max(0, offset) + returned_count
+    next_offset = max(0, offset) + limit
     return encode_cursor(page=next_page, offset=next_offset)
 
 
@@ -139,17 +142,20 @@ def build_prev_cursor(
     limit: int,
     offset: int = 0,
 ) -> Optional[str]:
-    """Compute previous cursor, returning None if already on the first page."""
-    if page <= 1:
+    """Move back by a search window, or return None at the start of the results."""
+    if page <= 1 and offset <= 0:
         return None
-    prev_page = page - 1
+    prev_page = max(1, page - 1)
     prev_offset = max(0, offset - limit)
     return encode_cursor(page=prev_page, offset=prev_offset)
 
 
 @dataclass
 class PaginationMetadata:
-    """Metadata describing the pagination state of a query."""
+    """Describe the effective search window and the actual number of results.
+
+    A full window yields a next cursor even when the next request is empty.
+    """
 
     page: int
     offset: int

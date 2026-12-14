@@ -26,6 +26,7 @@ class FlickrClient(BaseFetcher):
     """Client for scraping copyright-free images from Flickr."""
 
     _cache_uses_api_key = False
+    _pagination_max_limit = 50
 
     def __init__(self, api_key: str = "", cache: Optional[BaseCache] = None):
         super().__init__(api_key=api_key, cache=cache)
@@ -78,9 +79,11 @@ class FlickrClient(BaseFetcher):
         page: int = 1,
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
-        clean_term, _ = self.sanitize_search_params(term, limit, max_limit=50)
-        safe_limit, norm_page, _ = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor, max_limit=50
+        clean_term, _ = self.sanitize_search_params(
+            term, limit, max_limit=self._pagination_max_limit
+        )
+        safe_limit, norm_page, _ = self._normalize_search_pagination(
+            limit, page, cursor
         )
 
         cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
@@ -113,9 +116,11 @@ class FlickrClient(BaseFetcher):
         page: int = 1,
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
-        clean_term, _ = self.sanitize_search_params(term, limit, max_limit=50)
-        safe_limit, norm_page, _ = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor, max_limit=50
+        clean_term, _ = self.sanitize_search_params(
+            term, limit, max_limit=self._pagination_max_limit
+        )
+        safe_limit, norm_page, _ = self._normalize_search_pagination(
+            limit, page, cursor
         )
 
         cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)

@@ -11,6 +11,8 @@ from ..models import StockImage
 class UnsplashClient(BaseFetcher):
     """Client for fetching copyright-free images from Unsplash."""
 
+    _pagination_max_limit = 30
+
     def __init__(self, api_key: str = "", cache: Optional[BaseCache] = None):
         super().__init__(api_key=api_key, cache=cache)
         self.base_url = "https://api.unsplash.com"
@@ -61,9 +63,11 @@ class UnsplashClient(BaseFetcher):
         if not api_key:
             raise AuthenticationError("Unsplash requires an API key (client_id).")
 
-        clean_term, _ = self.sanitize_search_params(term, limit, max_limit=30)
-        safe_limit, norm_page, _ = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor, max_limit=30
+        clean_term, _ = self.sanitize_search_params(
+            term, limit, max_limit=self._pagination_max_limit
+        )
+        safe_limit, norm_page, _ = self._normalize_search_pagination(
+            limit, page, cursor
         )
 
         cached = self._get_cached_results(
@@ -115,9 +119,11 @@ class UnsplashClient(BaseFetcher):
         if not api_key:
             raise AuthenticationError("Unsplash requires an API key (client_id).")
 
-        clean_term, _ = self.sanitize_search_params(term, limit, max_limit=30)
-        safe_limit, norm_page, _ = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor, max_limit=30
+        clean_term, _ = self.sanitize_search_params(
+            term, limit, max_limit=self._pagination_max_limit
+        )
+        safe_limit, norm_page, _ = self._normalize_search_pagination(
+            limit, page, cursor
         )
 
         cached = self._get_cached_results(

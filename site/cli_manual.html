@@ -205,7 +205,7 @@ brew install stock-fetcher</code></pre>
               <td><code>--limit</code></td>
               <td><code>-l</code></td>
               <td><code>5</code></td>
-              <td>Maximum images to fetch per provider (clamped 1&ndash;100).</td>
+              <td>Requested images per provider, subject to its limit.</td>
             </tr>
             <tr>
               <td><code>--page</code></td>
@@ -217,7 +217,7 @@ brew install stock-fetcher</code></pre>
               <td><code>--cursor</code></td>
               <td><em>None</em></td>
               <td><em>None</em></td>
-              <td>Opaque deterministic pagination cursor token.</td>
+              <td>Overrides <code>--page</code>. Accepts opaque tokens and legacy page strings such as <code>2</code> or <code>p2</code>. An invalid cursor falls back to the first page.</td>
             </tr>
             <tr>
               <td><code>--api-key</code></td>

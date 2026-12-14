@@ -47,8 +47,10 @@ Searches for copyright-free images using the specified provider.
 | `provider` | String | No | `"pixabay"` | Provider name: `pixabay`, `pexels`, `unsplash`, `flickr`, `wikimedia`, `openverse`. |
 | `limit` | Integer | No | `5` | Maximum number of results to return (clamped 1&ndash;30). |
 | `page` | Integer | No | `1` | 1-indexed page number for deterministic pagination. |
-| `cursor` | String | No | `""` | Optional opaque deterministic cursor string. |
+| `cursor` | String | No | `""` | Overrides `page` when provided. Accepts opaque tokens and legacy page strings such as `2` or `p2`. |
 | `api_key` | String | No | `""` | Explicit provider token (overrides environment variables). |
+
+Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.
 
 ---
 

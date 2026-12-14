@@ -78,13 +78,15 @@ stock-fetcher search [OPTIONS] PROVIDER TERM
 
 | Flag | Short | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `--limit` | `-l` | `5` | Maximum images to fetch per provider. |
+| `--limit` | `-l` | `5` | Requested images per provider, subject to its limit. |
 | `--page` | `-p` | `1` | 1-indexed page number for deterministic pagination. |
-| `--cursor` | | None | Opaque pagination cursor token. |
+| `--cursor` | | None | Overrides `--page`. Accepts opaque tokens and legacy page strings such as `2` or `p2`. |
 | `--api-key` | `-k` | None | Explicit provider authentication token. |
 | `--format` | `-f` | `table` | Output format: `table`, `json`, `csv`, or `urls`. |
 | `--download` | `-d` | `false` | Automatically download fetched images to disk. |
 | `--output-dir` | `-o` | `./downloads` | Destination folder when downloading. |
+
+Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.
 
 ---
 

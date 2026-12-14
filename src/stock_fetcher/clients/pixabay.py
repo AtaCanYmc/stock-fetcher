@@ -62,9 +62,11 @@ class PixabayClient(BaseFetcher):
         if not api_key:
             raise AuthenticationError("Pixabay requires an API key.")
 
-        clean_term, _ = self.sanitize_search_params(term, limit, max_limit=100)
-        safe_limit, norm_page, _ = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor, max_limit=100
+        clean_term, _ = self.sanitize_search_params(
+            term, limit, max_limit=self._pagination_max_limit
+        )
+        safe_limit, norm_page, _ = self._normalize_search_pagination(
+            limit, page, cursor
         )
 
         cached = self._get_cached_results(
@@ -117,9 +119,11 @@ class PixabayClient(BaseFetcher):
         if not api_key:
             raise AuthenticationError("Pixabay requires an API key.")
 
-        clean_term, _ = self.sanitize_search_params(term, limit, max_limit=100)
-        safe_limit, norm_page, _ = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor, max_limit=100
+        clean_term, _ = self.sanitize_search_params(
+            term, limit, max_limit=self._pagination_max_limit
+        )
+        safe_limit, norm_page, _ = self._normalize_search_pagination(
+            limit, page, cursor
         )
 
         cached = self._get_cached_results(

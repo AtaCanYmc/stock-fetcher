@@ -11,6 +11,8 @@ from ..models import StockImage
 class PexelsClient(BaseFetcher):
     """Client for fetching copyright-free images from Pexels."""
 
+    _pagination_max_limit = 80
+
     def __init__(self, api_key: str = "", cache: Optional[BaseCache] = None):
         super().__init__(api_key=api_key, cache=cache)
         self.base_url = "https://api.pexels.com/v1"
@@ -59,9 +61,11 @@ class PexelsClient(BaseFetcher):
         if not api_key:
             raise AuthenticationError("Pexels requires an API key.")
 
-        clean_term, _ = self.sanitize_search_params(term, limit, max_limit=80)
-        safe_limit, norm_page, _ = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor, max_limit=80
+        clean_term, _ = self.sanitize_search_params(
+            term, limit, max_limit=self._pagination_max_limit
+        )
+        safe_limit, norm_page, _ = self._normalize_search_pagination(
+            limit, page, cursor
         )
 
         cached = self._get_cached_results(
@@ -110,9 +114,11 @@ class PexelsClient(BaseFetcher):
         if not api_key:
             raise AuthenticationError("Pexels requires an API key.")
 
-        clean_term, _ = self.sanitize_search_params(term, limit, max_limit=80)
-        safe_limit, norm_page, _ = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor, max_limit=80
+        clean_term, _ = self.sanitize_search_params(
+            term, limit, max_limit=self._pagination_max_limit
+        )
+        safe_limit, norm_page, _ = self._normalize_search_pagination(
+            limit, page, cursor
         )
 
         cached = self._get_cached_results(

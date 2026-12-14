@@ -70,9 +70,11 @@ class OpenverseClient(BaseFetcher):
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
         api_key = self.api_key
-        clean_term, _ = self.sanitize_search_params(term, limit, max_limit=100)
-        safe_limit, norm_page, _ = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor, max_limit=100
+        clean_term, _ = self.sanitize_search_params(
+            term, limit, max_limit=self._pagination_max_limit
+        )
+        safe_limit, norm_page, _ = self._normalize_search_pagination(
+            limit, page, cursor
         )
 
         cached = self._get_cached_results(
@@ -122,9 +124,11 @@ class OpenverseClient(BaseFetcher):
         cursor: Optional[str] = None,
     ) -> List[StockImage]:
         api_key = self.api_key
-        clean_term, _ = self.sanitize_search_params(term, limit, max_limit=100)
-        safe_limit, norm_page, _ = self.normalize_pagination(
-            limit=limit, page=page, cursor=cursor, max_limit=100
+        clean_term, _ = self.sanitize_search_params(
+            term, limit, max_limit=self._pagination_max_limit
+        )
+        safe_limit, norm_page, _ = self._normalize_search_pagination(
+            limit, page, cursor
         )
 
         cached = self._get_cached_results(
