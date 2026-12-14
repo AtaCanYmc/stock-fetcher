@@ -31,8 +31,8 @@ This guide details how to obtain free API credentials for supported stock image 
 | Provider | Environment Variable | Key Required? | Free Tier Quota | Registration Link |
 | :--- | :--- | :--- | :--- | :--- |
 | **Pexels** | `PEXELS_API_KEY` | For the API | 200 requests/hour (20,000/month) | [pexels.com/api](https://www.pexels.com/api/) |
-| **Pixabay** | `PIXABAY_API_KEY` | Yes | 100 requests/minute | [pixabay.com/api/docs](https://pixabay.com/api/docs/) |
-| **Unsplash** | `UNSPLASH_API_KEY` | Yes | 50 requests/hour (Demo tier) | [unsplash.com/developers](https://unsplash.com/developers) |
+| **Pixabay** | `PIXABAY_API_KEY` | For the API | 100 requests/minute | [pixabay.com/api/docs](https://pixabay.com/api/docs/) |
+| **Unsplash** | `UNSPLASH_API_KEY` | For the API | 50 requests/hour (Demo tier) | [unsplash.com/developers](https://unsplash.com/developers) |
 | **Flickr** | None | No | Uncapped public scraping | Zero-configuration |
 | **Wikimedia** | None | No | Uncapped MediaWiki open access | Zero-configuration |
 | **Openverse** | `OPENVERSE_API_KEY` | Optional | Open public access (Token for higher limits) | [api.openverse.org](https://api.openverse.org/) |
@@ -45,7 +45,7 @@ This guide details how to obtain free API credentials for supported stock image 
 
 Pexels has paused issuing new API keys as of December 14, 2026. If you already have a valid key, set `PEXELS_API_KEY` to use it. Check the provider's notice for updates. [Pexels API key notice](https://help.pexels.com/hc/en-us/articles/900004904026-How-do-I-get-an-API-key)
 
-When no key is configured, the Pexels client checks whether its web search URL is permitted. Pexels currently excludes search URLs with a `q` query parameter, so the fallback reports an access error. To parse saved Pexels HTML, use the Python SDK. For live image search without a key, use Wikimedia Commons or Openverse. [Pexels crawler rules](https://www.pexels.com/robots.txt), [Pexels web search](../README.md#pexels-web-search)
+When no key is configured, the Pexels client checks whether its web search URL is permitted. Pexels currently excludes search URLs with a `q` query parameter, so the fallback reports an access error. To parse saved Pexels HTML, use the Python SDK. For live image search without a key, use Unsplash, Wikimedia Commons, or Openverse. [Pexels crawler rules](https://www.pexels.com/robots.txt), [Keyless web search fallback](../README.md#keyless-web-search-fallback-unsplash-pixabay-pexels)
 
 ```bash
 stock-fetcher search wikimedia "nature" --limit 5
@@ -70,7 +70,7 @@ Pixabay links your API key directly to your standard user account. No separate a
 4. **Copy the Key**: Copy the complete alphanumeric string (including the hyphen).
 
 > [!NOTE]
-> Pixabay limits free requests to 100 calls per 60-second window across all endpoints.
+> Pixabay limits free requests to 100 calls per 60-second window across all endpoints. Without `PIXABAY_API_KEY`, `PixabayClient` falls back to `PixabayWebClient`, which respects `robots.txt` and detects Cloudflare anti-bot challenges as `WebSearchBlockedError`; saved HTML can still be parsed with `PixabayWebClient.parse_images(html)`.
 
 ---
 
@@ -91,7 +91,7 @@ Unsplash requires registering an application under their developer program.
 > Always use the **Access Key**, never the **Secret Key**. `stock-fetcher` communicates with Unsplash via public client authentication headers (`Authorization: Client-ID <ACCESS_KEY>`).
 
 > [!NOTE]
-> Unsplash demo applications are limited to 50 requests per hour. You can apply for Production status (5,000 requests/hour) in the developer dashboard if higher throughput is required.
+> Unsplash demo applications are limited to 50 requests per hour. You can apply for Production status (5,000 requests/hour) in the developer dashboard if higher throughput is required. Without `UNSPLASH_API_KEY`, `UnsplashClient` falls back to `UnsplashWebClient`, which fetches up to 20 free photos live from `https://unsplash.com/s/photos/<slug>?license=free` while respecting `robots.txt`.
 
 ---
 

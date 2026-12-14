@@ -1,3 +1,4 @@
+import os
 from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
@@ -6,19 +7,23 @@ from ..cache import BaseCache
 from ..exceptions import APIConnectionError
 from ..models import StockImage
 from ..provider import HTTPProviderClient, ProviderAuth, SearchRequest
+from .pixabay_web import PixabayWebClient
 
 
 class PixabayClient(HTTPProviderClient):
-    """Client for fetching copyright-free images from Pixabay."""
+    """Search Pixabay photos through the API or an accessible web listing."""
 
     name = "pixabay"
     display_name = "Pixabay"
-    access_mode = "REST API"
+    access_mode = "API / HTML"
     api_key_env = "PIXABAY_API_KEY"
-    auth = ProviderAuth.REQUIRED
+    auth = ProviderAuth.API_ONLY
 
     def __init__(self, api_key: str = "", cache: Optional[BaseCache] = None):
-        super().__init__(api_key=api_key, cache=cache)
+        super().__init__(
+            api_key=(api_key or "").strip() or os.getenv("PIXABAY_API_KEY", ""),
+            cache=cache,
+        )
         self.base_url = "https://pixabay.com/api/"
 
     def _parse_payload(self, data: Dict[str, Any]) -> List[StockImage]:
@@ -63,3 +68,21 @@ class PixabayClient(HTTPProviderClient):
     ) -> List[StockImage]:
         """Parse the Pixabay search results."""
         return self._parse_payload(response.json())
+
+    def search(
+        self, term: str, limit: int = 15, page: int = 1, cursor: Optional[str] = None
+    ) -> List[StockImage]:
+        """Use the web backend when no API credential is configured."""
+        if not self.api_key:
+            web = PixabayWebClient(cache=self.cache, rate_limiter=self.rate_limiter)
+            return web.search(term, limit, page, cursor)
+        return super().search(term, limit, page, cursor)
+
+    async def asearch(
+        self, term: str, limit: int = 15, page: int = 1, cursor: Optional[str] = None
+    ) -> List[StockImage]:
+        """Use the web backend when no API credential is configured."""
+        if not self.api_key:
+            web = PixabayWebClient(cache=self.cache, rate_limiter=self.rate_limiter)
+            return await web.asearch(term, limit, page, cursor)
+        return await super().asearch(term, limit, page, cursor)

@@ -5,7 +5,9 @@ from .clients.openverse import OpenverseClient
 from .clients.pexels import PexelsClient
 from .clients.pexels_web import PexelsVideo, PexelsWebClient
 from .clients.pixabay import PixabayClient
+from .clients.pixabay_web import PixabayWebClient
 from .clients.unsplash import UnsplashClient
+from .clients.unsplash_web import UnsplashWebClient
 from .clients.wikimedia import WikimediaClient
 from .exceptions import (
     APIConnectionError,
@@ -63,7 +65,9 @@ __all__ = [
     "PexelsWebClient",
     "PexelsVideo",
     "PixabayClient",
+    "PixabayWebClient",
     "UnsplashClient",
+    "UnsplashWebClient",
     "WikimediaClient",
     "CacheConfig",
     "BaseCache",

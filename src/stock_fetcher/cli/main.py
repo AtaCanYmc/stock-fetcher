@@ -62,7 +62,7 @@ PROVIDER_DIAGNOSTICS = {
     ProviderSearchStatus.MISSING_CREDENTIALS: "API credentials are missing.",
     ProviderSearchStatus.AUTHENTICATION_FAILED: "Authentication failed.",
     ProviderSearchStatus.RATE_LIMITED: "Rate limit exceeded.",
-    ProviderSearchStatus.WEB_SEARCH_BLOCKED: "Web search is disallowed by the provider's robots.txt.",
+    ProviderSearchStatus.WEB_SEARCH_BLOCKED: "Web search is disallowed by the provider's robots.txt or anti-bot policy.",
     ProviderSearchStatus.UPSTREAM_ERROR: "Upstream request failed.",
     ProviderSearchStatus.UNKNOWN_PROVIDER: "Unknown provider.",
     ProviderSearchStatus.ERROR: "Provider search failed unexpectedly.",

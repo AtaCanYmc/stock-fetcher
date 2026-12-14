@@ -195,6 +195,20 @@ class PexelsWebTransportTest(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_bulk_search_distinguishes_blocked_pexels_from_missing_api_keys(self):
+        from stock_fetcher.provider import ProviderAuth, ProviderClient, SearchPage
+
+        class RequiredKeyProvider(ProviderClient):
+            name = "key-only-test"
+            auth = ProviderAuth.REQUIRED
+            api_key_env = "KEY_ONLY_TEST_API_KEY"
+            access_mode = "REST API"
+
+            def fetch_page(self, query):
+                return SearchPage([])
+
+            async def afetch_page(self, query):
+                return SearchPage([])
+
         def unexpected(_):
             self.fail("only the Pexels robots.txt request should reach transport")
 
@@ -202,25 +216,27 @@ class PexelsWebTransportTest(unittest.IsolatedAsyncioTestCase):
             transport=self.transport(unexpected, robots=DENY_ROBOTS)
         )
         with (
+            patch.object(
+                ClientFactory,
+                "_clients",
+                {**ClientFactory._clients, "key-only-test": RequiredKeyProvider},
+            ),
             patch.dict(
                 "os.environ",
-                {"PEXELS_API_KEY": "", "PIXABAY_API_KEY": "", "UNSPLASH_API_KEY": ""},
+                {"PEXELS_API_KEY": "", "KEY_ONLY_TEST_API_KEY": ""},
             ),
             patch(
                 "stock_fetcher.clients.pexels_web.httpx.AsyncClient", return_value=http
             ),
         ):
             outcomes = await ClientFactory.asearch_all_detailed(
-                "forest", providers=["pexels", "pixabay", "unsplash"]
+                "forest", providers=["pexels", "key-only-test"]
             )
         self.assertEqual(
             outcomes["pexels"].status, ProviderSearchStatus.WEB_SEARCH_BLOCKED
         )
         self.assertEqual(
-            outcomes["pixabay"].status, ProviderSearchStatus.MISSING_CREDENTIALS
-        )
-        self.assertEqual(
-            outcomes["unsplash"].status, ProviderSearchStatus.MISSING_CREDENTIALS
+            outcomes["key-only-test"].status, ProviderSearchStatus.MISSING_CREDENTIALS
         )
         self.assertEqual(
             [request.url.path for request in self.requests], ["/robots.txt"]

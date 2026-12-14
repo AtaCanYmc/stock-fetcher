@@ -70,9 +70,9 @@ The diagram below illustrates the ingestion pipeline, interface entry points, fa
 
 | Provider | Access Mode | Auth Requirement | Environment Variable | Output Metadata |
 | :--- | :--- | :--- | :--- | :--- |
-| **Pixabay** | REST API | Required | `PIXABAY_API_KEY` | ID, source, thumbnail, preview, original URL, user |
+| **Pixabay** | REST API or HTML | API only | `PIXABAY_API_KEY` | ID, source, result page, image renditions, user metadata from the API |
 | **Pexels** | REST API or HTML | API only | `PEXELS_API_KEY` | ID, source, result page, image renditions, photographer metadata from the API |
-| **Unsplash** | REST API | Required | `UNSPLASH_API_KEY` | ID, source, thumbnail, preview, original URL, description |
+| **Unsplash** | REST API or HTML | API only | `UNSPLASH_API_KEY` | ID, source, result page, image renditions, author, description |
 | **Flickr** | HTML Scraper | None | None | ID, source, thumbnail, original URL, title |
 | **Wikimedia** | MediaWiki API | None | None | ID, source, thumbnail, original URL, title, author, license |
 | **Openverse** | REST API | Optional | `OPENVERSE_API_KEY` | ID, source, thumbnail, original URL, title, creator, license |
@@ -341,20 +341,34 @@ Configure provider API credentials using standard environment variables:
 | `OPENVERSE_API_KEY` | Openverse | Optional OAuth Bearer token for extended rate limits (api.openverse.org) |
 | `STOCK_FETCHER_API_KEY` | Global Fallback | Shared fallback credential checked when provider-specific variables are unset |
 
-### Pexels web search
+### Keyless web search fallback (Unsplash, Pixabay, Pexels)
 
-`PexelsClient` uses an explicit API key or `PEXELS_API_KEY` for photo search. Without a key, it uses `PexelsWebClient` and checks the search URL against `robots.txt`. Pexels currently disallows the `q=` photo and video search URLs, so these requests report an access error. [Pexels crawler rules](https://www.pexels.com/robots.txt)
+`UnsplashClient`, `PixabayClient`, and `PexelsClient` use their official REST APIs whenever an explicit `api_key` or provider environment variable (`UNSPLASH_API_KEY`, `PIXABAY_API_KEY`, `PEXELS_API_KEY`) is configured. When no key is configured, each client delegates to its `robots.txt`-compliant web fallback:
 
-If a local checkout still prints `Pexels requires an API key`, check which executable the shell picked with `command -v stock-fetcher`. After `make install-dev`, run `source .venv/bin/activate` or invoke `.venv/bin/stock-fetcher search pexels "aurora borealis"` from the checkout.
+- **Unsplash (`UnsplashWebClient`)**: Fetches `https://unsplash.com/s/photos/<slug>?license=free` after checking `robots.txt`, excludes paid Unsplash+ listings, and returns up to 20 free `StockImage` results live. Full multi-page pagination still requires `UNSPLASH_API_KEY`.
+- **Pixabay (`PixabayWebClient`)**: Checks `robots.txt` and targets `https://pixabay.com/images/search/<term>/`. Pixabay currently serves a Cloudflare anti-bot challenge on live HTTP requests, so keyless live searches raise `WebSearchBlockedError`. Saved Pixabay search HTML can be parsed offline with `PixabayWebClient.parse_images(html)`.
+- **Pexels (`PexelsWebClient`)**: Checks `robots.txt` before fetching search HTML. Pexels currently disallows the `q=` photo and video search URLs, so live keyless requests raise `WebSearchBlockedError`. [Pexels crawler rules](https://www.pexels.com/robots.txt)
 
-The Python SDK can also parse saved search HTML. Photos use `StockImage`, and `url_original` holds the best available rendition exposed by the listing. Video results use `PexelsVideo`, with a Pexels page URL and an optional video URL and poster.
+If a local checkout still prints `Pexels requires an API key`, check which executable the shell picked with `command -v stock-fetcher`. After `make install-dev`, run `source .venv/bin/activate` or invoke `.venv/bin/stock-fetcher search unsplash "aurora borealis"` from the checkout.
+
+The Python SDK can also parse saved search HTML offline. Photos use `StockImage`, and `url_original` holds the best available rendition exposed by the listing. Pexels video results use `PexelsVideo`, with a Pexels page URL and an optional video URL and poster.
 
 ```python
 from pathlib import Path
-from stock_fetcher import PexelsWebClient
+from stock_fetcher import PexelsWebClient, PixabayWebClient, UnsplashWebClient
 
-photos = PexelsWebClient.parse_images(Path("photos.html").read_text(encoding="utf-8"))
-videos = PexelsWebClient.parse_videos(Path("videos.html").read_text(encoding="utf-8"))
+pexels_photos = PexelsWebClient.parse_images(
+    Path("pexels_photos.html").read_text(encoding="utf-8")
+)
+pexels_videos = PexelsWebClient.parse_videos(
+    Path("pexels_videos.html").read_text(encoding="utf-8")
+)
+unsplash_photos = UnsplashWebClient.parse_images(
+    Path("unsplash.html").read_text(encoding="utf-8")
+)
+pixabay_photos = PixabayWebClient.parse_images(
+    Path("pixabay.html").read_text(encoding="utf-8")
+)
 ```
 
 Use `search` or `asearch` for photos and `search_videos` or `asearch_videos` for videos when the web search is accessible. The CLI and MCP search interfaces return images.

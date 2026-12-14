@@ -52,7 +52,7 @@ Searches for copyright-free images using the specified provider.
 
 Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.
 
-Pexels photo search uses the API when a key is configured. Without a key, the web fallback checks Pexels' crawler rules and reports an access error if the search URL is disallowed. [Pexels web search](../README.md#pexels-web-search)
+Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its `robots.txt`-compliant web fallback: Unsplash returns up to 20 free photos live, while Pexels and Pixabay report an access error when blocked by `robots.txt` or an anti-bot challenge. [Keyless web search fallback](../README.md#keyless-web-search-fallback-unsplash-pixabay-pexels)
 
 Install provider plugins in the same Python environment that launches the MCP server, then pass the registered name as `provider`. [Provider plugin guide](provider_plugins.md)
 

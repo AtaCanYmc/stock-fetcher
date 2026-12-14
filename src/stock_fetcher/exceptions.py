@@ -38,7 +38,7 @@ class MissingCredentialsError(AuthenticationError):
 
 
 class WebSearchBlockedError(APIConnectionError):
-    """Raised when a provider's crawler rules disallow a web search."""
+    """Raised when a provider's crawler rules or anti-bot challenge block web search."""
 
 
 class ProviderNotFoundError(StockFetcherError):
