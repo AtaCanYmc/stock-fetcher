@@ -10,14 +10,14 @@
 
 - Python 3.10+ in practice: CI matrix 3.10-3.12, ruff `target-version = "py310"`, docs say 3.10+; `pyproject.toml` declares `requires-python = ">=3.9"` but code/CI assume 3.10. No typechecker configured.
 - `python3 -m venv .venv`, `pip install -e ".[dev,all]"`, `pre-commit install`. Base package needs `requests`, `httpx`, `pydantic>=2`, `beautifulsoup4`, and `protego` for Pexels crawler rules. Extras: `[cli]` typer+rich, `[mcp]` mcp, `[all]`, `[dev]` pre-commit+ruff+vcrpy. CLI `stock-fetcher` needs `[cli]`; MCP server needs `[mcp]`.
-- `make install-dev` == `pip install -e ".[dev,all]"` + `pre-commit install`.
+- `make install-dev` installs `.[dev,all]` and the pre-commit hook in the active virtual environment or the checkout's `.venv`. Make uses the same environment for development tools without shell activation.
 
 ## Commands (exact)
 
 - `make check` = `lint` + `format-check` + `test` + `validate-links`. CI order: `ruff check .`, `ruff format --check .`, `python -m build`, `python -m unittest discover -s tests -v`, markdown link check.
 - `make lint` (`ruff check .`), `make lint-fix`, `make format`, `make format-check`, `make test`, `make validate-links`, `make build`, `make clean`. `PYTHON ?= python3`.
 - `make test` = `PYTHONPATH=src python3 -m unittest discover -s tests -v`. CI runs `python -m unittest discover -s tests -v` against the installed package instead.
-- `make build` = `pip install --upgrade build && python -m build` (sdist + wheel). `make clean` removes `build/ dist/ *.egg-info .pytest_cache .ruff_cache __pycache__`.
+- `make build` installs the `build` frontend in the selected virtual environment and builds the sdist and wheel there. `make clean` removes `build/ dist/ *.egg-info .pytest_cache .ruff_cache __pycache__`.
 - `make validate-links` scans every `*.md` (incl. `docs/`, `site/`, `.github/`) for broken relative links; strips fenced + inline code first. Keep any markdown links you add valid.
 - Focused tests: `PYTHONPATH=src python3 -m unittest discover -s tests -p "test_cache.py"` (single file); add `-k test_cache_key_generation` (single test, substring); `tests/` has no `__init__.py`.
 - Pre-commit `pre-commit run -a`. Hooks: trailing-whitespace, end-of-file-fixer, check-yaml, check-added-large-files (2000KB), ruff `--fix`, ruff-format. NOTE pre-commit pins ruff v0.1.6 while `make lint`/CI use whatever ruff `[dev]` installs.

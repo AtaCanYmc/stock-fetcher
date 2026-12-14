@@ -32,12 +32,11 @@ Clone the repository and install all development dependencies:
 ```bash
 git clone https://github.com/AtaCanYmc/stock-fetcher.git
 cd stock-fetcher
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip
-pip install -e ".[dev,all]"
-pre-commit install
+make install-dev
+make check
 ```
+
+The Makefile uses your active virtual environment or creates `.venv` in the checkout. Make targets such as `make check` use that environment automatically. Run `source .venv/bin/activate` to use its tools directly from your shell.
 
 ---
 

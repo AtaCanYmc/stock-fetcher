@@ -102,11 +102,14 @@ Install the base library for programmatic Python access:
 pip install stock-fetcher
 ```
 
-For local repository development:
+For local repository development, run these commands in the checkout.
 
 ```bash
-pip install -e .
+make install-dev
+make check
 ```
+
+Make uses your active virtual environment or creates `.venv`. Run `source .venv/bin/activate` to use the environment's CLI directly from your shell. See the [contribution guide](CONTRIBUTING.md#development-setup).
 
 ### Optional Extras
 
@@ -121,9 +124,6 @@ pip install "stock-fetcher[mcp]"
 
 # Both CLI and MCP interfaces
 pip install "stock-fetcher[all]"
-
-# Development dependencies (Ruff, Pre-commit, Build)
-pip install -e ".[dev,all]"
 ```
 
 ---
