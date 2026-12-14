@@ -20,7 +20,7 @@
 - `make build` installs the `build` frontend in the selected virtual environment and builds the sdist and wheel there. `make clean` removes `build/ dist/ *.egg-info .pytest_cache .ruff_cache __pycache__`.
 - `make validate-links` scans every `*.md` (incl. `docs/`, `site/`, `.github/`) for broken relative links; strips fenced + inline code first. Keep any markdown links you add valid.
 - Focused tests: `PYTHONPATH=src python3 -m unittest discover -s tests -p "test_cache.py"` (single file); add `-k test_cache_key_generation` (single test, substring); `tests/` has no `__init__.py`.
-- Pre-commit `pre-commit run -a`. Hooks: trailing-whitespace, end-of-file-fixer, check-yaml, check-added-large-files (2000KB), ruff `--fix`, ruff-format. NOTE pre-commit pins ruff v0.1.6 while `make lint`/CI use whatever ruff `[dev]` installs.
+- Pre-commit `pre-commit run -a`. Hooks: trailing-whitespace, end-of-file-fixer, check-yaml, check-added-large-files (2000KB), ruff `--fix`, ruff-format (pinned to `v0.17.7` in `.pre-commit-config.yaml`, aligned with `pyproject.toml` `src = ["src"]` and `known-first-party = ["stock_fetcher"]`).
 
 ## Lint / format / style
 

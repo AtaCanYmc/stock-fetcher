@@ -10,6 +10,8 @@ from urllib.parse import quote_plus
 
 import httpx
 from bs4 import BeautifulSoup
+from typer.testing import CliRunner
+
 from stock_fetcher import (
     PROVIDER_ENTRY_POINT_GROUP,
     APIConnectionError,
@@ -26,7 +28,6 @@ from stock_fetcher import (
 )
 from stock_fetcher.cli.main import app
 from stock_fetcher.mcp.server import search_images
-from typer.testing import CliRunner
 
 
 class GalleryClient(HTTPProviderClient):

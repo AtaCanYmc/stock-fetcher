@@ -5,7 +5,7 @@
 ## Changes
 
 <!-- List specific files, functions, or configurations modified. -->
-- 
+-
 
 ## Type of Change
 

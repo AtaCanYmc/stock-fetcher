@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch
 
 import httpx
+
 from stock_fetcher import (
     APIConnectionError,
     AuthenticationError,

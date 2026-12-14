@@ -7,6 +7,7 @@ from threading import Barrier
 from unittest.mock import Mock, patch
 
 import requests
+
 from stock_fetcher.cli.main import _download_single_image
 
 URL = "https://images.example.test/photo.jpg"

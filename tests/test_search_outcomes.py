@@ -7,6 +7,8 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import httpx
+from typer.testing import CliRunner
+
 from stock_fetcher import (
     APIConnectionError,
     AuthenticationError,
@@ -20,7 +22,6 @@ from stock_fetcher import (
     WebSearchBlockedError,
 )
 from stock_fetcher.cli.main import app
-from typer.testing import CliRunner
 
 
 class DetailedSearchTest(unittest.IsolatedAsyncioTestCase):

@@ -9,9 +9,9 @@ from stock_fetcher import ClientFactory, StockImage
 def main() -> None:
     assert metadata("stock-fetcher")["Requires-Python"] == ">=3.10"
     for optional in ("typer", "rich", "mcp"):
-        assert (
-            find_spec(optional) is None
-        ), f"Unexpected optional dependency: {optional}"
+        assert find_spec(optional) is None, (
+            f"Unexpected optional dependency: {optional}"
+        )
 
     client = ClientFactory.get("wikimedia")
     image = StockImage(
