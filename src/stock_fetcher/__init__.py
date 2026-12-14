@@ -12,11 +12,17 @@ from .exceptions import (
     AuthenticationError,
     MissingCredentialsError,
     ProviderNotFoundError,
+    ProviderPluginError,
     RateLimitExceededError,
     StockFetcherError,
     WebSearchBlockedError,
 )
-from .factory import ClientFactory, ProviderSearchOutcome, ProviderSearchStatus
+from .factory import (
+    PROVIDER_ENTRY_POINT_GROUP,
+    ClientFactory,
+    ProviderSearchOutcome,
+    ProviderSearchStatus,
+)
 from .models import StockImage
 from .pagination import (
     PaginatedResult,
@@ -24,6 +30,13 @@ from .pagination import (
     decode_cursor,
     encode_cursor,
     normalize_pagination,
+)
+from .provider import (
+    HTTPProviderClient,
+    ProviderAuth,
+    ProviderClient,
+    SearchPage,
+    SearchRequest,
 )
 from .rate_limit import (
     AdaptiveRateLimiter,
@@ -38,6 +51,12 @@ __all__ = [
     "ClientFactory",
     "ProviderSearchOutcome",
     "ProviderSearchStatus",
+    "PROVIDER_ENTRY_POINT_GROUP",
+    "ProviderAuth",
+    "ProviderClient",
+    "HTTPProviderClient",
+    "SearchRequest",
+    "SearchPage",
     "FlickrClient",
     "OpenverseClient",
     "PexelsClient",
@@ -64,5 +83,6 @@ __all__ = [
     "MissingCredentialsError",
     "WebSearchBlockedError",
     "ProviderNotFoundError",
+    "ProviderPluginError",
     "__version__",
 ]

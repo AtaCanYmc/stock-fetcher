@@ -7,10 +7,10 @@ import httpx
 from bs4 import BeautifulSoup, Tag
 from protego import Protego
 
-from ..base import BaseFetcher
 from ..exceptions import APIConnectionError, WebSearchBlockedError
 from ..models import StockImage
 from ..pagination import _clamp_limit
+from ..provider import ProviderClient, SearchPage, SearchRequest
 
 _ORIGIN = "https://www.pexels.com"
 _USER_AGENT = "StockFetcher"
@@ -107,16 +107,14 @@ def _verify_results(soup: BeautifulSoup, count: int, kind: str) -> None:
         )
 
 
-class PexelsWebClient(BaseFetcher):
+class PexelsWebClient(ProviderClient):
     """Search Pexels listings and parse previously obtained search HTML."""
 
     _cache_uses_api_key = False
     _pagination_max_limit = 80
 
-    @property
-    def name(self) -> str:
-        """Identify the web backend for caching and rate-limit tracking."""
-        return "pexels-web"
+    name = "pexels-web"
+    access_mode = "HTML Scraper"
 
     @classmethod
     def parse_images(cls, html: str, limit: int = 15) -> List[StockImage]:
@@ -257,33 +255,19 @@ class PexelsWebClient(BaseFetcher):
         except httpx.HTTPError as exc:
             raise APIConnectionError(f"Pexels web search failed: {exc}") from exc
 
-    def search(
-        self, term: str, limit: int = 15, page: int = 1, cursor: Optional[str] = None
-    ) -> List[StockImage]:
-        """Fetch and cache photo results from an accessible Pexels search page."""
-        term, _ = self.sanitize_search_params(term, limit)
-        limit, page, _ = self._normalize_search_pagination(limit, page, cursor)
-        cached = self._get_cached_results(term, limit, page=page)
-        if cached is not None:
-            return cached
-        response = self._fetch(self._search_url(term, page))
-        images = self.parse_images(response.text, limit)
-        self._save_cached_results(term, limit, images, response.headers, page=page)
-        return images
+    def fetch_page(self, query: SearchRequest) -> SearchPage:
+        """Fetch and parse a Pexels photo listing."""
+        response = self._fetch(self._search_url(query.term, query.page))
+        return SearchPage(
+            self.parse_images(response.text, query.limit), response.headers
+        )
 
-    async def asearch(
-        self, term: str, limit: int = 15, page: int = 1, cursor: Optional[str] = None
-    ) -> List[StockImage]:
-        """Fetch and cache photo results asynchronously."""
-        term, _ = self.sanitize_search_params(term, limit)
-        limit, page, _ = self._normalize_search_pagination(limit, page, cursor)
-        cached = self._get_cached_results(term, limit, page=page)
-        if cached is not None:
-            return cached
-        response = await self._afetch(self._search_url(term, page))
-        images = self.parse_images(response.text, limit)
-        self._save_cached_results(term, limit, images, response.headers, page=page)
-        return images
+    async def afetch_page(self, query: SearchRequest) -> SearchPage:
+        """Fetch and parse a Pexels photo listing asynchronously."""
+        response = await self._afetch(self._search_url(query.term, query.page))
+        return SearchPage(
+            self.parse_images(response.text, query.limit), response.headers
+        )
 
     def search_videos(
         self, term: str, limit: int = 15, page: int = 1, cursor: Optional[str] = None

@@ -111,22 +111,23 @@ class BaseFetcher(ABC):
             offset = (page - 1) * limit
         return limit, page, offset
 
-    def _mask_error(self, exc: Exception) -> str:
+    def _mask_error(self, exc: Exception, *, api_key: Optional[str] = None) -> str:
         """Mask credentials from exception messages before surfacing to callers."""
         err_msg = str(exc)
-        if not self.api_key:
+        credential = self.api_key if api_key is None else api_key
+        if not credential:
             return err_msg
 
         # Raw key
-        err_msg = err_msg.replace(self.api_key, "***")
+        err_msg = err_msg.replace(credential, "***")
 
         # Percent-encoded variants
         try:
-            q1 = quote(self.api_key)
-            if q1 != self.api_key:
+            q1 = quote(credential)
+            if q1 != credential:
                 err_msg = err_msg.replace(q1, "***")
-            q2 = quote_plus(self.api_key)
-            if q2 != self.api_key and q2 != q1:
+            q2 = quote_plus(credential)
+            if q2 != credential and q2 != q1:
                 err_msg = err_msg.replace(q2, "***")
         except Exception:
             pass

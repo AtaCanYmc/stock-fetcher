@@ -1,14 +1,13 @@
 import re
-from typing import List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 import httpx
 from bs4 import BeautifulSoup
 
-from ..base import BaseFetcher
 from ..cache import BaseCache
-from ..exceptions import APIConnectionError
 from ..models import StockImage
+from ..provider import HTTPProviderClient, SearchRequest
 
 
 def _normalize_flickr_url(raw_url: str) -> str:
@@ -22,8 +21,12 @@ def _normalize_flickr_url(raw_url: str) -> str:
     return f"https://{raw_url.lstrip('/')}"
 
 
-class FlickrClient(BaseFetcher):
+class FlickrClient(HTTPProviderClient):
     """Client for scraping copyright-free images from Flickr."""
+
+    name = "flickr"
+    display_name = "Flickr"
+    access_mode = "HTML Scraper"
 
     _cache_uses_api_key = False
     _pagination_max_limit = 50
@@ -32,10 +35,6 @@ class FlickrClient(BaseFetcher):
         super().__init__(api_key=api_key, cache=cache)
         self.base_url = "https://www.flickr.com/search/"
         self.headers = {"User-Agent": "Mozilla/5.0 (compatible; StockFetcher/0.3.0)"}
-
-    @property
-    def name(self) -> str:
-        return "flickr"
 
     def _parse_html(self, html_text: str, limit: int) -> List[StockImage]:
         soup = BeautifulSoup(html_text, "html.parser")
@@ -72,76 +71,21 @@ class FlickrClient(BaseFetcher):
 
         return images
 
-    def search(
-        self,
-        term: str,
-        limit: int = 15,
-        page: int = 1,
-        cursor: Optional[str] = None,
-    ) -> List[StockImage]:
-        clean_term, _ = self.sanitize_search_params(
-            term, limit, max_limit=self._pagination_max_limit
-        )
-        safe_limit, norm_page, _ = self._normalize_search_pagination(
-            limit, page, cursor
-        )
-
-        cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
-        if cached is not None:
-            return cached
-
+    def build_request(self, query: SearchRequest) -> Tuple[str, Dict[str, Any]]:
+        """Build the Flickr search request."""
         params = {
-            "text": clean_term,
+            "text": query.term,
             "license": "4,5,6,9,10",
-            "page": norm_page,
+            "page": query.page,
         }
-        try:
-            with httpx.Client(headers=self.headers, timeout=30.0) as client:
-                response = self._request_with_retry(
-                    client, "GET", self.base_url, params=params
-                )
-                response.raise_for_status()
-                images = self._parse_html(response.text, safe_limit)
-                self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, page=norm_page
-                )
-                return images
-        except httpx.HTTPError as e:
-            raise APIConnectionError(f"Failed to fetch from Flickr: {e}")
+        return self.base_url, {"params": params}
 
-    async def asearch(
-        self,
-        term: str,
-        limit: int = 15,
-        page: int = 1,
-        cursor: Optional[str] = None,
+    def parse_response(
+        self, response: httpx.Response, query: SearchRequest
     ) -> List[StockImage]:
-        clean_term, _ = self.sanitize_search_params(
-            term, limit, max_limit=self._pagination_max_limit
-        )
-        safe_limit, norm_page, _ = self._normalize_search_pagination(
-            limit, page, cursor
-        )
+        """Parse the Flickr search results."""
+        return self._parse_html(response.text, query.limit)
 
-        cached = self._get_cached_results(clean_term, safe_limit, page=norm_page)
-        if cached is not None:
-            return cached
-
-        params = {
-            "text": clean_term,
-            "license": "4,5,6,9,10",
-            "page": norm_page,
-        }
-        try:
-            async with httpx.AsyncClient(headers=self.headers, timeout=30.0) as client:
-                response = await self._arequest_with_retry(
-                    client, "GET", self.base_url, params=params
-                )
-                response.raise_for_status()
-                images = self._parse_html(response.text, safe_limit)
-                self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, page=norm_page
-                )
-                return images
-        except httpx.HTTPError as e:
-            raise APIConnectionError(f"Failed to fetch from Flickr: {e}")
+    def client_headers(self, query: SearchRequest) -> Dict[str, str]:
+        """Return the default provider headers for the request."""
+        return self.headers

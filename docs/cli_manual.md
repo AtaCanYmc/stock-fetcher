@@ -71,7 +71,7 @@ stock-fetcher search [OPTIONS] PROVIDER TERM
 
 | Argument | Choices | Description |
 | :--- | :--- | :--- |
-| `PROVIDER` | `pixabay`, `pexels`, `unsplash`, `flickr`, `wikimedia`, `openverse`, `all` | Target provider or `all`. |
+| `PROVIDER` | A built-in or installed provider name, or `all` | Run `stock-fetcher providers` to list choices. |
 | `TERM` | String | Search query term (e.g. `"mountain lake"`). |
 
 ### Options & Flags
@@ -101,6 +101,8 @@ stock-fetcher find "cyberpunk neon city" --limit 3 -f table
 ```
 
 `find` and `search all` write results to stdout and provider diagnostics to stderr. Diagnostics distinguish providers with no matches, missing credentials, rejected credentials, rate limits, blocked web search, and request failures. Download progress also goes to stderr, so redirected JSON, CSV, and URL output can be consumed directly.
+
+Both commands include installed provider plugins. Install plugins in the environment that runs the CLI. [Provider plugin guide](provider_plugins.md)
 
 | Outcome | Exit code | Machine-readable stdout |
 | --- | --- | --- |

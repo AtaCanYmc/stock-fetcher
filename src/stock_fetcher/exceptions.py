@@ -45,3 +45,7 @@ class ProviderNotFoundError(StockFetcherError):
     """Raised when an unsupported provider is requested."""
 
     pass
+
+
+class ProviderPluginError(StockFetcherError):
+    """Raised when a provider plugin is invalid, unavailable, or conflicts by name."""

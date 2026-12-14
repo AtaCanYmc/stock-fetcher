@@ -5,7 +5,7 @@ import json
 import os
 import socket
 import sys
-from typing import Any, Dict, List, Optional
+from typing import Any, List, Optional
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -34,9 +34,15 @@ except ModuleNotFoundError:
 
 from .. import __version__
 from ..cache import BaseCache, MemoryCache
-from ..exceptions import AuthenticationError, ProviderNotFoundError, StockFetcherError
+from ..exceptions import (
+    AuthenticationError,
+    ProviderNotFoundError,
+    ProviderPluginError,
+    StockFetcherError,
+)
 from ..factory import ClientFactory, ProviderSearchStatus
 from ..models import StockImage
+from ..provider import ProviderAuth
 
 MAX_DOWNLOAD_SIZE_BYTES = 50 * 1024 * 1024  # 50 MB per image ceiling
 
@@ -48,15 +54,6 @@ app = typer.Typer(
 )
 console = Console()
 err_console = Console(stderr=True)
-
-PROVIDER_ENV_MAP: Dict[str, Optional[str]] = {
-    "pixabay": "PIXABAY_API_KEY",
-    "pexels": "PEXELS_API_KEY",
-    "unsplash": "UNSPLASH_API_KEY",
-    "flickr": None,
-    "wikimedia": None,
-    "openverse": "OPENVERSE_API_KEY",
-}
 
 PROVIDER_DIAGNOSTICS = {
     ProviderSearchStatus.EMPTY: "No matching images.",
@@ -74,7 +71,10 @@ def _resolve_api_key(provider: str, explicit_key: str = "") -> str:
     """Resolve API key from explicit option, provider env var, or global env var."""
     if explicit_key:
         return explicit_key.strip()
-    env_var = PROVIDER_ENV_MAP.get(provider.lower())
+    client = ClientFactory.provider_type(provider)
+    if client.auth is ProviderAuth.NONE:
+        return ""
+    env_var = client.api_key_env
     if env_var:
         val = os.getenv(env_var, "")
         if val:
@@ -381,7 +381,7 @@ def _batch_download(results: List[Any], output_dir: str) -> None:
 def search(
     provider: str = typer.Argument(
         ...,
-        help="Target provider: 'pixabay', 'pexels', 'unsplash', 'flickr', 'wikimedia', 'openverse', or 'all'.",
+        help="Built-in or installed provider name, or 'all'. See 'stock-fetcher providers'.",
     ),
     term: str = typer.Argument(
         ...,
@@ -492,9 +492,7 @@ def search(
                 cache=cache_backend,
             )
         except AuthenticationError as e:
-            env_var = PROVIDER_ENV_MAP.get(
-                provider_clean, f"{provider_clean.upper()}_API_KEY"
-            )
+            env_var = ClientFactory.provider_type(provider_clean).api_key_env
             err_console.print(f"[red]Authentication Error:[/red] {e}")
             if env_var:
                 err_console.print(
@@ -504,7 +502,7 @@ def search(
         except ProviderNotFoundError as e:
             err_console.print(f"[red]Error:[/red] {e}")
             err_console.print(
-                f"[yellow]Available providers:[/yellow] {', '.join(ClientFactory._clients.keys())}, all"
+                f"[yellow]Available providers:[/yellow] {', '.join(ClientFactory.provider_names())}, all"
             )
             raise typer.Exit(code=1)
         except StockFetcherError as e:
@@ -635,62 +633,51 @@ def download_cmd(
         raise typer.Exit(code=1)
 
 
+def _unset_key_status(auth: ProviderAuth) -> str:
+    if auth is ProviderAuth.OPTIONAL:
+        return "[green]Ready (Public Tier)[/green]"
+    if auth is ProviderAuth.API_ONLY:
+        return "[yellow]Web fallback if allowed[/yellow]"
+    return "[yellow]Key Missing[/yellow]"
+
+
 @app.command(name="providers")
 def list_providers() -> None:
     """List all supported providers, auth requirements, and current configuration status."""
+    names = ClientFactory.provider_names()
     table = Table(
         title="Stock Fetcher Supported Providers",
         header_style="bold magenta",
         expand=True,
     )
-    table.add_column("Provider", style="bold cyan", width=12)
-    table.add_column("Access Mode", width=14)
-    table.add_column("Auth Required", width=14)
-    table.add_column("Environment Variable", style="blue", width=22)
-    table.add_column("Status", width=18)
+    name_width = min(24, max((len(name) for name in names), default=12))
+    table.add_column("Provider", style="bold cyan", width=name_width, no_wrap=True)
+    table.add_column("Access Mode", width=11)
+    table.add_column("Auth", width=8)
+    table.add_column("Environment Variable", style="blue", width=18)
+    table.add_column("Status", ratio=1)
 
-    for p in ClientFactory._clients.keys():
-        env_var = PROVIDER_ENV_MAP.get(p)
-        if env_var is None:
-            auth_req = "No"
-            env_display = "None"
+    for name in names:
+        try:
+            provider = ClientFactory.provider_type(name)
+        except ProviderPluginError as exc:
+            table.add_row(name, "Plugin", "-", "-", "Unavailable")
+            err_console.print(str(exc), markup=False)
+            continue
+
+        if provider.auth is ProviderAuth.NONE:
             status = "[green]Ready (No Key Required)[/green]"
-        elif p == "openverse":
-            auth_req = "Optional"
-            env_display = env_var
-            val = os.getenv(env_var) or os.getenv("STOCK_FETCHER_API_KEY")
-            if val:
-                status = "[green]Configured (Bearer Token)[/green]"
-            else:
-                status = "[green]Ready (Public Tier)[/green]"
-        elif p == "pexels":
-            auth_req = "API only"
-            env_display = env_var
-            val = _resolve_api_key(p).strip()
-            status = (
-                "[green]Configured[/green]"
-                if val
-                else "[yellow]Web fallback if allowed[/yellow]"
-            )
+        elif _resolve_api_key(name):
+            status = "[green]Configured[/green]"
         else:
-            auth_req = "Yes"
-            env_display = env_var
-            val = os.getenv(env_var) or os.getenv("STOCK_FETCHER_API_KEY")
-            if val:
-                status = "[green]Configured[/green]"
-            else:
-                status = "[yellow]Key Missing[/yellow]"
-
-        if p == "flickr":
-            mode = "HTML Scraper"
-        elif p == "pexels":
-            mode = "API / HTML"
-        elif p == "wikimedia":
-            mode = "MediaWiki API"
-        else:
-            mode = "REST API"
-
-        table.add_row(p, mode, auth_req, env_display, status)
+            status = _unset_key_status(provider.auth)
+        table.add_row(
+            name,
+            provider.access_mode,
+            provider.auth.value,
+            provider.api_key_env or "None",
+            status,
+        )
 
     console.print(table)
 
@@ -703,25 +690,22 @@ def check_keys() -> None:
     table.add_column("Variable", style="blue")
     table.add_column("Status")
 
-    for p, env_var in PROVIDER_ENV_MAP.items():
-        if env_var is None:
-            table.add_row(p, "-", "[dim]Not Required[/dim]")
-        elif p == "openverse":
-            val = os.getenv(env_var) or os.getenv("STOCK_FETCHER_API_KEY")
-            if val:
-                masked = val[:3] + "..." + val[-2:] if len(val) >= 12 else "***"
-                table.add_row(p, env_var, f"[green]Configured ({masked})[/green]")
-            else:
-                table.add_row(p, env_var, "[dim]Optional (Public Tier Active)[/dim]")
+    for name in ClientFactory.provider_names():
+        try:
+            provider = ClientFactory.provider_type(name)
+        except ProviderPluginError:
+            table.add_row(name, "-", "Unavailable")
+            continue
+        if provider.auth is ProviderAuth.NONE:
+            status = "[dim]Not Required[/dim]"
         else:
-            val = os.getenv(env_var) or os.getenv("STOCK_FETCHER_API_KEY")
-            if val:
-                masked = val[:3] + "..." + val[-2:] if len(val) >= 12 else "***"
-                table.add_row(p, env_var, f"[green]Configured ({masked})[/green]")
-            elif p == "pexels":
-                table.add_row(p, env_var, "[yellow]Web fallback if allowed[/yellow]")
+            key = _resolve_api_key(name)
+            if key:
+                masked = key[:3] + "..." + key[-2:] if len(key) >= 12 else "***"
+                status = f"[green]Configured ({masked})[/green]"
             else:
-                table.add_row(p, env_var, "[red]Not Set[/red]")
+                status = _unset_key_status(provider.auth)
+        table.add_row(name, provider.api_key_env or "-", status)
 
     console.print(table)
 
@@ -733,7 +717,7 @@ def version_cmd() -> None:
         Panel(
             f"[bold cyan]stock-fetcher[/bold cyan] version [bold green]{__version__}[/bold green]\n"
             f"Python: {sys.version.split()[0]} ({sys.platform})\n"
-            f"Available Providers: {', '.join(ClientFactory._clients.keys())}",
+            f"Available Providers: {', '.join(ClientFactory.provider_names())}",
             title="Package Info",
             expand=False,
         )

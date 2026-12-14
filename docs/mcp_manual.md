@@ -44,7 +44,7 @@ Searches for copyright-free images using the specified provider.
 | Parameter | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `term` | String | Yes | None | Image search query. |
-| `provider` | String | No | `"pixabay"` | Provider name: `pixabay`, `pexels`, `unsplash`, `flickr`, `wikimedia`, `openverse`. |
+| `provider` | String | Yes | None | Built-in or installed provider name. |
 | `limit` | Integer | No | `5` | Maximum number of results to return (clamped 1&ndash;30). |
 | `page` | Integer | No | `1` | 1-indexed page number for deterministic pagination. |
 | `cursor` | String | No | `""` | Overrides `page` when provided. Accepts opaque tokens and legacy page strings such as `2` or `p2`. |
@@ -53,6 +53,8 @@ Searches for copyright-free images using the specified provider.
 Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.
 
 Pexels photo search uses the API when a key is configured. Without a key, the web fallback checks Pexels' crawler rules and reports an access error if the search URL is disallowed. [Pexels web search](../README.md#pexels-web-search)
+
+Install provider plugins in the same Python environment that launches the MCP server, then pass the registered name as `provider`. [Provider plugin guide](provider_plugins.md)
 
 ---
 

@@ -32,7 +32,7 @@ def search_images(
     """Search for copyright-free images using a specified provider.
 
     Args:
-        provider: The image provider ('pixabay', 'pexels', 'unsplash', 'flickr', 'wikimedia', 'openverse').
+        provider: A built-in or installed image provider name.
         term: Search query string (e.g. 'nature', 'city').
         limit: Maximum number of images to return (bounded between 1 and 30).
         page: Page number for deterministic pagination (1-indexed).
@@ -47,11 +47,11 @@ def search_images(
 
     safe_limit = max(1, min(int(limit), 30))
 
-    if not api_key:
-        env_var_name = f"{clean_provider.upper()}_API_KEY"
-        api_key = os.getenv(env_var_name, "")
-
     try:
+        if not api_key:
+            env_var_name = ClientFactory.provider_type(clean_provider).api_key_env
+            if env_var_name:
+                api_key = os.getenv(env_var_name, "")
         client = ClientFactory.get(clean_provider, api_key=api_key)
         images = client.search(
             clean_term,

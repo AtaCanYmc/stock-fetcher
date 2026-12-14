@@ -1,12 +1,12 @@
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 
-from ..base import BaseFetcher
 from ..cache import BaseCache
 from ..exceptions import APIConnectionError
 from ..models import StockImage
+from ..provider import HTTPProviderClient, SearchRequest
 
 
 def _strip_html(text: Optional[str]) -> str:
@@ -17,8 +17,12 @@ def _strip_html(text: Optional[str]) -> str:
     return " ".join(clean.split())
 
 
-class WikimediaClient(BaseFetcher):
+class WikimediaClient(HTTPProviderClient):
     """Client for fetching public domain and Creative Commons media from Wikimedia Commons."""
+
+    name = "wikimedia"
+    display_name = "Wikimedia Commons"
+    access_mode = "MediaWiki API"
 
     _cache_uses_api_key = False
     _pagination_uses_offset = True
@@ -29,10 +33,6 @@ class WikimediaClient(BaseFetcher):
         self.headers = {
             "User-Agent": "stock-fetcher/0.3.0 (https://github.com/AtaCanYmc/stock-fetcher)"
         }
-
-    @property
-    def name(self) -> str:
-        return "wikimedia"
 
     def _parse_payload(self, data: Dict[str, Any]) -> List[StockImage]:
         if "error" in data:
@@ -81,94 +81,29 @@ class WikimediaClient(BaseFetcher):
             )
         return results
 
-    def search(
-        self,
-        term: str,
-        limit: int = 15,
-        page: int = 1,
-        cursor: Optional[str] = None,
-    ) -> List[StockImage]:
-        clean_term, _ = self.sanitize_search_params(
-            term, limit, max_limit=self._pagination_max_limit
-        )
-        safe_limit, _, norm_offset = self._normalize_search_pagination(
-            limit, page, cursor
-        )
-
-        cached = self._get_cached_results(clean_term, safe_limit, offset=norm_offset)
-        if cached is not None:
-            return cached
-
+    def build_request(self, query: SearchRequest) -> Tuple[str, Dict[str, Any]]:
+        """Build the Wikimedia Commons search request."""
         params = {
             "action": "query",
             "generator": "search",
-            "gsrsearch": clean_term,
+            "gsrsearch": query.term,
             "gsrnamespace": "6",
-            "gsrlimit": safe_limit,
-            "gsroffset": norm_offset,
+            "gsrlimit": query.limit,
+            "gsroffset": query.offset,
             "prop": "imageinfo",
             "iiprop": "url|size|extmetadata",
             "iiurlwidth": "400",
             "format": "json",
             "formatversion": "2",
         }
+        return self.base_url, {"params": params}
 
-        try:
-            with httpx.Client(timeout=30.0, headers=self.headers) as client:
-                response = self._request_with_retry(
-                    client, "GET", self.base_url, params=params
-                )
-                response.raise_for_status()
-                images = self._parse_payload(response.json())
-                self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, offset=norm_offset
-                )
-                return images
-        except httpx.HTTPError as e:
-            raise APIConnectionError(f"Failed to fetch from Wikimedia Commons: {e}")
-
-    async def asearch(
-        self,
-        term: str,
-        limit: int = 15,
-        page: int = 1,
-        cursor: Optional[str] = None,
+    def parse_response(
+        self, response: httpx.Response, query: SearchRequest
     ) -> List[StockImage]:
-        clean_term, _ = self.sanitize_search_params(
-            term, limit, max_limit=self._pagination_max_limit
-        )
-        safe_limit, _, norm_offset = self._normalize_search_pagination(
-            limit, page, cursor
-        )
+        """Parse the Wikimedia Commons search results."""
+        return self._parse_payload(response.json())
 
-        cached = self._get_cached_results(clean_term, safe_limit, offset=norm_offset)
-        if cached is not None:
-            return cached
-
-        params = {
-            "action": "query",
-            "generator": "search",
-            "gsrsearch": clean_term,
-            "gsrnamespace": "6",
-            "gsrlimit": safe_limit,
-            "gsroffset": norm_offset,
-            "prop": "imageinfo",
-            "iiprop": "url|size|extmetadata",
-            "iiurlwidth": "400",
-            "format": "json",
-            "formatversion": "2",
-        }
-
-        try:
-            async with httpx.AsyncClient(timeout=30.0, headers=self.headers) as client:
-                response = await self._arequest_with_retry(
-                    client, "GET", self.base_url, params=params
-                )
-                response.raise_for_status()
-                images = self._parse_payload(response.json())
-                self._save_cached_results(
-                    clean_term, safe_limit, images, response.headers, offset=norm_offset
-                )
-                return images
-        except httpx.HTTPError as e:
-            raise APIConnectionError(f"Failed to fetch from Wikimedia Commons: {e}")
+    def client_headers(self, query: SearchRequest) -> Dict[str, str]:
+        """Return the default provider headers for the request."""
+        return self.headers

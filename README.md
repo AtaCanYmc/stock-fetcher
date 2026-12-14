@@ -77,6 +77,8 @@ The diagram below illustrates the ingestion pipeline, interface entry points, fa
 | **Wikimedia** | MediaWiki API | None | None | ID, source, thumbnail, original URL, title, author, license |
 | **Openverse** | REST API | Optional | `OPENVERSE_API_KEY` | ID, source, thumbnail, original URL, title, creator, license |
 
+Install third-party providers in the same environment to use them through the SDK, CLI, or MCP. Core providers and plugins share the same search and caching lifecycle. [Provider plugin guide](docs/provider_plugins.md)
+
 ---
 
 ## Installation

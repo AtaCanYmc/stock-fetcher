@@ -1,17 +1,22 @@
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 
-from ..base import BaseFetcher
 from ..cache import BaseCache
-from ..exceptions import APIConnectionError, AuthenticationError
 from ..models import StockImage
+from ..provider import HTTPProviderClient, ProviderAuth, SearchRequest
 from .pexels_web import PexelsWebClient
 
 
-class PexelsClient(BaseFetcher):
+class PexelsClient(HTTPProviderClient):
     """Search Pexels photos through the API or an accessible web listing."""
+
+    name = "pexels"
+    display_name = "Pexels"
+    access_mode = "API / HTML"
+    api_key_env = "PEXELS_API_KEY"
+    auth = ProviderAuth.API_ONLY
 
     _pagination_max_limit = 80
 
@@ -21,10 +26,6 @@ class PexelsClient(BaseFetcher):
             cache=cache,
         )
         self.base_url = "https://api.pexels.com/v1"
-
-    @property
-    def name(self) -> str:
-        return "pexels"
 
     def _parse_payload(self, data: Dict[str, Any]) -> List[StockImage]:
         results: List[StockImage] = []
@@ -49,116 +50,34 @@ class PexelsClient(BaseFetcher):
             )
         return results
 
-    def _mask_error(self, exc: Exception) -> str:
-        err_msg = str(exc)
-        if self.api_key and self.api_key in err_msg:
-            err_msg = err_msg.replace(self.api_key, "***")
-        return err_msg
+    def build_request(self, query: SearchRequest) -> Tuple[str, Dict[str, Any]]:
+        """Build the Pexels search request."""
+        params = {"query": query.term, "per_page": query.limit, "page": query.page}
+        return f"{self.base_url}/search", {
+            "params": params,
+            "headers": {"Authorization": query.api_key},
+        }
+
+    def parse_response(
+        self, response: httpx.Response, query: SearchRequest
+    ) -> List[StockImage]:
+        """Parse the Pexels search results."""
+        return self._parse_payload(response.json())
 
     def search(
-        self,
-        term: str,
-        limit: int = 15,
-        page: int = 1,
-        cursor: Optional[str] = None,
+        self, term: str, limit: int = 15, page: int = 1, cursor: Optional[str] = None
     ) -> List[StockImage]:
-        api_key = self.api_key
-        if not api_key:
+        """Use the web backend when no API credential is configured."""
+        if not self.api_key:
             web = PexelsWebClient(cache=self.cache, rate_limiter=self.rate_limiter)
-            return web.search(term, limit=limit, page=page, cursor=cursor)
-
-        clean_term, _ = self.sanitize_search_params(
-            term, limit, max_limit=self._pagination_max_limit
-        )
-        safe_limit, norm_page, _ = self._normalize_search_pagination(
-            limit, page, cursor
-        )
-
-        cached = self._get_cached_results(
-            clean_term, safe_limit, page=norm_page, api_key=api_key
-        )
-        if cached is not None:
-            return cached
-
-        url = f"{self.base_url}/search"
-        headers = {"Authorization": api_key}
-        params = {"query": clean_term, "per_page": safe_limit, "page": norm_page}
-
-        try:
-            with httpx.Client(timeout=30.0) as client:
-                response = self._request_with_retry(
-                    client, "GET", url, headers=headers, params=params
-                )
-                if response.status_code in (401, 403):
-                    raise AuthenticationError(
-                        f"Authentication failed with status code {response.status_code}."
-                    )
-                response.raise_for_status()
-                images = self._parse_payload(response.json())
-                self._save_cached_results(
-                    clean_term,
-                    safe_limit,
-                    images,
-                    response.headers,
-                    page=norm_page,
-                    api_key=api_key,
-                )
-                return images
-        except httpx.HTTPError as e:
-            raise APIConnectionError(
-                f"Failed to fetch from Pexels: {self._mask_error(e)}"
-            )
+            return web.search(term, limit, page, cursor)
+        return super().search(term, limit, page, cursor)
 
     async def asearch(
-        self,
-        term: str,
-        limit: int = 15,
-        page: int = 1,
-        cursor: Optional[str] = None,
+        self, term: str, limit: int = 15, page: int = 1, cursor: Optional[str] = None
     ) -> List[StockImage]:
-        api_key = self.api_key
-        if not api_key:
+        """Use the web backend when no API credential is configured."""
+        if not self.api_key:
             web = PexelsWebClient(cache=self.cache, rate_limiter=self.rate_limiter)
-            return await web.asearch(term, limit=limit, page=page, cursor=cursor)
-
-        clean_term, _ = self.sanitize_search_params(
-            term, limit, max_limit=self._pagination_max_limit
-        )
-        safe_limit, norm_page, _ = self._normalize_search_pagination(
-            limit, page, cursor
-        )
-
-        cached = self._get_cached_results(
-            clean_term, safe_limit, page=norm_page, api_key=api_key
-        )
-        if cached is not None:
-            return cached
-
-        url = f"{self.base_url}/search"
-        headers = {"Authorization": api_key}
-        params = {"query": clean_term, "per_page": safe_limit, "page": norm_page}
-
-        try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                response = await self._arequest_with_retry(
-                    client, "GET", url, headers=headers, params=params
-                )
-                if response.status_code in (401, 403):
-                    raise AuthenticationError(
-                        f"Authentication failed with status code {response.status_code}."
-                    )
-                response.raise_for_status()
-                images = self._parse_payload(response.json())
-                self._save_cached_results(
-                    clean_term,
-                    safe_limit,
-                    images,
-                    response.headers,
-                    page=norm_page,
-                    api_key=api_key,
-                )
-                return images
-        except httpx.HTTPError as e:
-            raise APIConnectionError(
-                f"Failed to fetch from Pexels: {self._mask_error(e)}"
-            )
+            return await web.asearch(term, limit, page, cursor)
+        return await super().asearch(term, limit, page, cursor)

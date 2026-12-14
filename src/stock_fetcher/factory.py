@@ -1,7 +1,11 @@
 import asyncio
+import inspect
 import os
+import re
 from dataclasses import dataclass, field
 from enum import Enum
+from importlib import metadata
+from threading import Lock
 from typing import Dict, List, Optional, Type
 
 import httpx
@@ -19,10 +23,17 @@ from .exceptions import (
     AuthenticationError,
     MissingCredentialsError,
     ProviderNotFoundError,
+    ProviderPluginError,
     RateLimitExceededError,
+    StockFetcherError,
     WebSearchBlockedError,
 )
 from .models import StockImage
+from .provider import ProviderAuth, ProviderClient
+
+PROVIDER_ENTRY_POINT_GROUP = "stock_fetcher.providers"
+_PROVIDER_NAME = re.compile(r"[a-z0-9]+(?:[-_][a-z0-9]+)*")
+_ENV_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
 class ProviderSearchStatus(str, Enum):
@@ -50,23 +61,117 @@ class ProviderSearchOutcome:
 class ClientFactory:
     """Factory for creating and managing fetcher clients with sync and async support."""
 
-    _clients: Dict[str, Type[BaseFetcher]] = {
-        "pexels": PexelsClient,
-        "pixabay": PixabayClient,
-        "unsplash": UnsplashClient,
-        "flickr": FlickrClient,
-        "wikimedia": WikimediaClient,
-        "openverse": OpenverseClient,
+    _registration_lock = Lock()
+    _clients: Dict[str, Type[ProviderClient]] = {
+        client.name: client
+        for client in (
+            PexelsClient,
+            PixabayClient,
+            UnsplashClient,
+            FlickrClient,
+            WikimediaClient,
+            OpenverseClient,
+        )
     }
 
-    _env_keys: Dict[str, str] = {
-        "pexels": "PEXELS_API_KEY",
-        "pixabay": "PIXABAY_API_KEY",
-        "unsplash": "UNSPLASH_API_KEY",
-        "flickr": "",
-        "wikimedia": "",
-        "openverse": "OPENVERSE_API_KEY",
-    }
+    @staticmethod
+    def _installed_plugins() -> Dict[str, List[metadata.EntryPoint]]:
+        entries = metadata.entry_points()
+        group = (
+            entries.select(group=PROVIDER_ENTRY_POINT_GROUP)
+            if hasattr(entries, "select")
+            else entries.get(PROVIDER_ENTRY_POINT_GROUP, ())
+        )
+        plugins: Dict[str, List[metadata.EntryPoint]] = {}
+        for entry in group:
+            name = entry.name.lower().strip()
+            if name != "all" and _PROVIDER_NAME.fullmatch(name):
+                plugins.setdefault(name, []).append(entry)
+        return plugins
+
+    @staticmethod
+    def _validate_plugin(client: Type[ProviderClient], name: str) -> None:
+        if (
+            not isinstance(client, type)
+            or not issubclass(client, ProviderClient)
+            or inspect.isabstract(client)
+        ):
+            raise ProviderPluginError(
+                f"Provider '{name}' must expose a concrete ProviderClient class."
+            )
+        if client.name != name or name == "all" or not _PROVIDER_NAME.fullmatch(name):
+            raise ProviderPluginError(
+                f"Provider '{name}' must declare a matching lowercase name other than 'all'."
+            )
+        if not isinstance(client.auth, ProviderAuth) or (
+            client.api_key_env is not None
+            and (
+                not isinstance(client.api_key_env, str)
+                or not _ENV_NAME.fullmatch(client.api_key_env)
+            )
+        ):
+            raise ProviderPluginError(
+                f"Provider '{name}' has invalid authentication metadata."
+            )
+        if not isinstance(client.access_mode, str) or not client.access_mode.strip():
+            raise ProviderPluginError(
+                f"Provider '{name}' must declare a text access mode."
+            )
+        try:
+            inspect.signature(client).bind(api_key="", cache=None)
+        except (TypeError, ValueError):
+            raise ProviderPluginError(
+                f"Provider '{name}' must accept api_key and cache keyword arguments."
+            ) from None
+
+    @classmethod
+    def register(cls, client: Type[ProviderClient]) -> None:
+        """Register a provider class for the current process without replacing a provider."""
+        name = getattr(client, "name", None)
+        if not isinstance(name, str):
+            raise ProviderPluginError("A provider plugin must declare its name.")
+        cls._validate_plugin(client, name)
+        if cls._clients.get(name) is client:
+            return
+        installed = name in cls._installed_plugins()
+        with cls._registration_lock:
+            if cls._clients.get(name) is client:
+                return
+            if name in cls._clients or installed:
+                raise ProviderPluginError(f"Provider '{name}' is already registered.")
+            cls._clients[name] = client
+
+    @classmethod
+    def provider_names(cls) -> List[str]:
+        """List core, registered, and installed provider names without importing plugins."""
+        registered = list(cls._clients)
+        return registered + sorted(cls._installed_plugins().keys() - set(registered))
+
+    @classmethod
+    def provider_type(cls, provider: str) -> Type[ProviderClient]:
+        """Resolve a provider class, loading its installed plugin only when needed."""
+        name = provider.lower().strip()
+        if name in cls._clients:
+            return cls._clients[name]
+        plugins = cls._installed_plugins()
+        entries = plugins.get(name, [])
+        if not entries:
+            available = list(dict.fromkeys((*cls._clients, *sorted(plugins))))
+            raise ProviderNotFoundError(
+                f"Provider '{provider}' is not supported. Available providers: {available}"
+            )
+        if len(entries) != 1:
+            raise ProviderPluginError(
+                f"Multiple installed plugins declare provider '{name}'."
+            )
+        try:
+            client = entries[0].load()
+        except (Exception, SystemExit):
+            raise ProviderPluginError(
+                f"Could not load provider plugin '{name}'."
+            ) from None
+        cls._validate_plugin(client, name)
+        return client
 
     @classmethod
     def get(
@@ -88,14 +193,15 @@ class ClientFactory:
         Raises:
             ProviderNotFoundError: If the provider is unsupported.
         """
-        provider_lower = provider.lower().strip()
-        if provider_lower not in cls._clients:
-            raise ProviderNotFoundError(
-                f"Provider '{provider}' is not supported. "
-                f"Available providers: {list(cls._clients.keys())}"
-            )
-
-        return cls._clients[provider_lower](api_key=api_key, cache=cache)
+        client = cls.provider_type(provider)
+        try:
+            return client(api_key=api_key, cache=cache)
+        except StockFetcherError:
+            raise
+        except (Exception, SystemExit):
+            raise ProviderPluginError(
+                f"Could not initialize provider '{client.name}'."
+            ) from None
 
     @classmethod
     async def asearch_all(
@@ -163,24 +269,23 @@ class ClientFactory:
             for provider, key in (api_keys or {}).items()
             if key
         }
-        requested = cls._clients if providers is None else providers
+        requested = cls.provider_names() if providers is None else providers
         targets = list(
             dict.fromkeys(provider.lower().strip() for provider in requested)
         )
 
         async def _query_single(provider: str) -> ProviderSearchOutcome:
-            if provider not in cls._clients:
-                return ProviderSearchOutcome(ProviderSearchStatus.UNKNOWN_PROVIDER)
-
-            env_key = cls._env_keys.get(provider)
-            api_key = keys_map.get(provider) or (
-                os.getenv(env_key, "") if env_key else ""
-            )
             try:
+                env_key = cls.provider_type(provider).api_key_env
+                api_key = keys_map.get(provider) or (
+                    os.getenv(env_key, "") if env_key else ""
+                )
                 client = cls.get(provider, api_key=api_key, cache=cache)
                 images = await client.asearch(
                     clean_term, limit=limit, page=page, cursor=cursor
                 )
+            except ProviderNotFoundError:
+                return ProviderSearchOutcome(ProviderSearchStatus.UNKNOWN_PROVIDER)
             except MissingCredentialsError:
                 return ProviderSearchOutcome(ProviderSearchStatus.MISSING_CREDENTIALS)
             except AuthenticationError:
