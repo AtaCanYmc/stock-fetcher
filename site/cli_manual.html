@@ -198,6 +198,12 @@ brew install stock-fetcher
 <td style="text-align:left">Destination folder when downloading.</td>
 </tr>
 <tr>
+<td style="text-align:left"><code>--cache</code> / <code>--no-cache</code></td>
+<td style="text-align:left"></td>
+<td style="text-align:left"><code>true</code></td>
+<td style="text-align:left">Enable or disable invocation-local response caching.</td>
+</tr>
+<tr>
 <td style="text-align:left"><code>--include-license</code></td>
 <td style="text-align:left"></td>
 <td style="text-align:left"><code>false</code></td>
@@ -207,10 +213,92 @@ brew install stock-fetcher
 </table></div>
 <p>Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.</p>
 <p>Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its <code>robots.txt</code>-compliant web fallback and returns live results when permitted, or reports an access error if blocked by <code>robots.txt</code> or an anti-bot challenge. <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/README.md#keyless-web-search-fallback-unsplash-pixabay-pexels">Keyless web search fallback</a></p>
+<h3 id="complete-search-examples-every-combination">Complete <code>search</code> Examples (Every Combination)</h3>
+<h4 id="1-by-provider-keyless--keyed">1. By Provider (Keyless &amp; Keyed)</h4>
+<pre tabindex="0"><code class="language-bash"># Built-in providers (keyless / public tier)
+stock-fetcher search pexels &quot;aurora borealis&quot; --limit 5
+stock-fetcher search pixabay &quot;aurora borealis&quot; --limit 5
+stock-fetcher search unsplash &quot;aurora borealis&quot; --limit 5
+stock-fetcher search flickr &quot;aurora borealis&quot; --limit 5
+stock-fetcher search wikimedia &quot;aurora borealis&quot; --limit 5
+stock-fetcher search openverse &quot;aurora borealis&quot; --limit 5
+
+# Concurrent search across all built-in + installed plugin providers
+stock-fetcher search all &quot;aurora borealis&quot; --limit 3
+
+# Explicit API key override (-k / --api-key)
+stock-fetcher search pexels &quot;desert dunes&quot; -l 10 -k &quot;YOUR_PEXELS_KEY&quot;
+stock-fetcher search pixabay &quot;desert dunes&quot; -l 10 --api-key &quot;YOUR_PIXABAY_KEY&quot;
+stock-fetcher search unsplash &quot;desert dunes&quot; -l 10 --api-key &quot;YOUR_UNSPLASH_KEY&quot;
+stock-fetcher search openverse &quot;desert dunes&quot; -l 10 --api-key &quot;YOUR_OPENVERSE_TOKEN&quot;
+
+# Third-party installed provider plugin
+stock-fetcher search my-gallery &quot;sunset&quot; --limit 5
+</code></pre>
+<h4 id="2-output-formats--opt-in-license-metadata">2. Output Formats &amp; Opt-in License Metadata</h4>
+<pre tabindex="0"><code class="language-bash"># Rich table (default 5 columns)
+stock-fetcher search openverse &quot;lake&quot; -l 3 -f table
+
+# Rich table with opt-in License and Attribution columns
+stock-fetcher search openverse &quot;lake&quot; -l 3 -f table --include-license
+
+# CSV (default 5 columns: id,source,url_page,url_original,title)
+stock-fetcher search wikimedia &quot;matterhorn&quot; -l 3 -f csv
+
+# CSV with opt-in license columns (+ license,license_url,attribution)
+stock-fetcher search wikimedia &quot;matterhorn&quot; -l 3 -f csv --include-license
+
+# JSON (always includes license, license_url, attribution, and extra)
+stock-fetcher search openverse &quot;lake&quot; -l 3 -f json
+
+# Direct image URLs only (one per line)
+stock-fetcher search unsplash &quot;minimal desk&quot; -l 5 -f urls
+</code></pre>
+<h4 id="3-pagination---page----cursor-and-caching---cache----no-cache">3. Pagination (<code>--page</code> &amp; <code>--cursor</code>) and Caching (<code>--cache</code> / <code>--no-cache</code>)</h4>
+<pre tabindex="0"><code class="language-bash"># Page-based pagination
+stock-fetcher search pexels &quot;ocean waves&quot; -l 10 -p 2
+
+# Legacy cursor strings (overrides --page)
+stock-fetcher search pixabay &quot;ocean waves&quot; -l 10 --cursor &quot;2&quot;
+stock-fetcher search flickr &quot;ocean waves&quot; -l 10 --cursor &quot;p3&quot;
+
+# Opaque base64 cursor (page-based or Wikimedia offset-based)
+stock-fetcher search wikimedia &quot;alps&quot; -l 5 --cursor &quot;eyJvZmZzZXQiOjUsInBhZ2UiOjJ9&quot;
+
+# Disable response caching
+stock-fetcher search unsplash &quot;forest&quot; -l 5 --no-cache
+</code></pre>
+<h4 id="4-search--batch-download--full-combined-invocation">4. Search + Batch Download &amp; Full Combined Invocation</h4>
+<pre tabindex="0"><code class="language-bash"># Search and download into a custom directory
+stock-fetcher search unsplash &quot;mountain sunrise&quot; -l 3 -d -o ./wallpapers
+
+# Download while emitting clean JSON on stdout (progress goes to stderr)
+stock-fetcher search wikimedia &quot;glacier&quot; -l 3 -f json -d -o ./glaciers &gt; glaciers.json
+
+# Download while exporting attribution CSV
+stock-fetcher search openverse &quot;lake&quot; -l 3 -f csv --include-license -d -o ./lakes &gt; lakes.csv
+
+# Full combined flags
+stock-fetcher search openverse &quot;aurora borealis&quot; -l 5 -p 2 -f csv --include-license --no-cache -d -o ./aurora_cc &gt; aurora.csv
+</code></pre>
 <hr />
 <h2 id="find-command"><code>find</code> Command</h2>
 <p>Convenient shorthand equivalent to <code>stock-fetcher search all TERM</code>.</p>
-<pre tabindex="0"><code class="language-bash">stock-fetcher find &quot;cyberpunk neon city&quot; --limit 3 -f table
+<pre tabindex="0"><code class="language-bash"># Default Rich table across all providers
+stock-fetcher find &quot;cyberpunk neon city&quot; --limit 3 -f table
+
+# Table with opt-in license &amp; attribution columns
+stock-fetcher find &quot;cyberpunk neon city&quot; -l 2 --include-license
+
+# Page 2 or cursor pagination across all providers
+stock-fetcher find &quot;mountain&quot; -l 3 -p 2 -f json
+stock-fetcher find &quot;mountain&quot; -l 3 --cursor &quot;p2&quot; -f urls
+
+# CSV with license metadata + disabled cache
+stock-fetcher find &quot;forest&quot; -l 2 -f csv --include-license --no-cache
+
+# Concurrent search + batch download, separating stdout data from stderr diagnostics
+stock-fetcher find &quot;aurora borealis&quot; -l 2 -f json -d -o ./aurora &gt; results.json 2&gt; diagnostics.log
 </code></pre>
 <p><code>find</code> and <code>search all</code> write results to stdout and provider diagnostics to stderr. Diagnostics distinguish providers with no matches, missing credentials, rejected credentials, rate limits, blocked web search, and request failures. Download progress also goes to stderr, so redirected JSON, CSV, and URL output can be consumed directly.</p>
 <p>Both commands include installed provider plugins. Install plugins in the environment that runs the CLI. <a href="provider_plugins.html">Provider plugin guide</a></p>
@@ -243,7 +331,17 @@ brew install stock-fetcher
 <hr />
 <h2 id="download-command"><code>download</code> Command</h2>
 <p>Downloads a single file from a direct image URL with a real-time progress bar.</p>
-<pre tabindex="0"><code class="language-bash">stock-fetcher download &quot;https://images.pexels.com/photos/123/original.jpg&quot; -o ./wallpapers -n custom.jpg
+<pre tabindex="0"><code class="language-bash"># Default directory (./downloads) and inferred filename
+stock-fetcher download &quot;https://images.pexels.com/photos/123/original.jpg&quot;
+
+# Custom output directory only
+stock-fetcher download &quot;https://images.pexels.com/photos/123/original.jpg&quot; -o ./wallpapers
+
+# Custom filename only (saved in ./downloads)
+stock-fetcher download &quot;https://images.pexels.com/photos/123/original.jpg&quot; -n custom.jpg
+
+# Custom directory and custom filename
+stock-fetcher download &quot;https://images.pexels.com/photos/123/original.jpg&quot; -o ./wallpapers -n custom.jpg
 </code></pre>
 <p>Both <code>download</code> and <code>search --download</code> stream into a temporary file in the destination directory. A completed download atomically replaces the destination filename. If the stream fails or you interrupt the command with Ctrl+C, the previous file is preserved and the temporary file is removed. An existing symlink that resolves inside the output directory is replaced as a directory entry, and its target is preserved. Destinations that resolve outside the output directory are rejected.</p>
 <p>Downloads are limited to 50 MiB, including the decoded bytes written to disk. Empty results, unsolicited partial HTTP responses, and body lengths that disagree with <code>Content-Length</code> for an unencoded response fail before publication. The CLI revalidates the destination host at each HTTP redirect and allows up to five requests per download.</p>
@@ -317,7 +415,15 @@ brew install stock-fetcher
 <h3 id="2-parse-results-with-jq">2. Parse Results with <code>jq</code></h3>
 <pre tabindex="0"><code class="language-bash">stock-fetcher search pixabay &quot;aurora borealis&quot; -f json | jq '.[].url_original'
 </code></pre>
-<h3 id="3-search-and-download-in-one-command">3. Search and Download in One Command</h3>
+<h3 id="3-filter-json-results-by-license-with-jq">3. Filter JSON Results by License with <code>jq</code></h3>
+<pre tabindex="0"><code class="language-bash"># Exclude non-commercial / no-derivatives licenses (e.g. Openverse by-nc-nd)
+stock-fetcher search openverse &quot;lake&quot; -l 10 -f json \
+  | jq '[.[] | select((.license // &quot;&quot;) | test(&quot;nc|nd&quot;; &quot;i&quot;) | not)]'
+</code></pre>
+<h3 id="4-export-attribution-csv-for-credits">4. Export Attribution CSV for Credits</h3>
+<pre tabindex="0"><code class="language-bash">stock-fetcher find &quot;mountain lake&quot; -l 3 -f csv --include-license &gt; attributions.csv 2&gt; provider_status.log
+</code></pre>
+<h3 id="5-search-and-download-in-one-command">5. Search and Download in One Command</h3>
 <pre tabindex="0"><code class="language-bash">stock-fetcher find &quot;deep forest&quot; -l 2 -d -o ./nature_photos
 </code></pre>
       </article>

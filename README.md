@@ -328,7 +328,9 @@ Add the following definition to your agent MCP configuration:
 }
 ```
 
-For complete Claude Desktop and Antigravity setup instructions, refer to the [MCP Manual](docs/mcp_manual.md).
+For complete Claude Desktop, Cursor, and Antigravity setup instructions, refer to the [MCP Manual](docs/mcp_manual.md).
+
+For ready-to-run HTTP requests across all six providers, see the [Bruno API Collection](bruno/README.md). For reusable agent guides covering the SDK, CLI, MCP server, plugins, and repository workflows, see [Agent Skills](skills/README.md).
 
 ---
 

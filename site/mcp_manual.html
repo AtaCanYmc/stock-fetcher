@@ -57,8 +57,12 @@
           <a href="#installation">Installation</a>
           <a href="#protocol-specification">Protocol Specification</a>
           <a href="#tool-definitions">Tool Definitions</a>
+          <a href="#complete-search_images-examples-every-combination">Complete search_images Examples (Every Combination)</a>
+          <a href="#response--error-formats">Response &amp; Error Formats</a>
           <a href="#claude-desktop-integration">Claude Desktop Integration</a>
+          <a href="#cursor-integration">Cursor Integration</a>
           <a href="#google-antigravity-integration">Google Antigravity Integration</a>
+          <a href="#programmatic-mcp-v2-client-example">Programmatic MCP v2 Client Example</a>
           <a href="#manual-server-execution">Manual Server Execution</a>
         </nav>
       </aside>
@@ -71,7 +75,7 @@
 </code></pre>
 <hr />
 <h2 id="protocol-specification">Protocol Specification</h2>
-<p>The server runs as an independent child process communicating via stdio JSON-RPC messages. The <code>search_images</code> tool returns a JSON object with the provider, query, result count, and image results. Each image includes source URLs and optional license and attribution fields.</p>
+<p>The server uses the <strong>MCP v2 Python SDK</strong> (<code>from mcp.server import MCPServer</code>, <code>mcp&gt;=2,&lt;3</code>) and runs as an independent child process communicating via stdio JSON-RPC messages. The <code>search_images</code> tool returns a structured JSON object with the provider, query, result count, and image results. Each image includes source URLs, optional normalized <code>license</code>, <code>license_url</code>, and <code>attribution</code> fields, and preserved provider-specific <code>extra</code> metadata.</p>
 <hr />
 <h2 id="tool-definitions">Tool Definitions</h2>
 <p>The server registers one primary tool:</p>
@@ -136,6 +140,114 @@
 <p>Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its <code>robots.txt</code>-compliant web fallback and returns live results when permitted, or reports an access error if blocked by <code>robots.txt</code> or an anti-bot challenge. <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/README.md#keyless-web-search-fallback-unsplash-pixabay-pexels">Keyless web search fallback</a></p>
 <p>Install provider plugins in the same Python environment that launches the MCP server, then pass the registered name as <code>provider</code>. <a href="provider_plugins.html">Provider plugin guide</a></p>
 <hr />
+<h2 id="complete-search_images-examples-every-combination">Complete <code>search_images</code> Examples (Every Combination)</h2>
+<h3 id="1-minimal-required-arguments-all-6-built-in-providers--plugin">1. Minimal Required Arguments (All 6 Built-in Providers + Plugin)</h3>
+<pre tabindex="0"><code class="language-json">{&quot;provider&quot;: &quot;pexels&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
+{&quot;provider&quot;: &quot;pixabay&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
+{&quot;provider&quot;: &quot;unsplash&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
+{&quot;provider&quot;: &quot;flickr&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
+{&quot;provider&quot;: &quot;wikimedia&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
+{&quot;provider&quot;: &quot;openverse&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
+{&quot;provider&quot;: &quot;my-gallery&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
+</code></pre>
+<h3 id="2-bounded-limit--page-pagination">2. Bounded <code>limit</code> + <code>page</code> Pagination</h3>
+<pre tabindex="0"><code class="language-json">{
+  &quot;provider&quot;: &quot;pexels&quot;,
+  &quot;term&quot;: &quot;ocean waves&quot;,
+  &quot;limit&quot;: 10,
+  &quot;page&quot;: 2
+}
+</code></pre>
+<blockquote>
+<p><strong>Note.</strong> <code>limit</code> is clamped between <code>1</code> and <code>30</code> by the MCP tool (for example, <code>limit: 50</code> becomes <code>30</code>, and <code>limit: 0</code> becomes <code>1</code>).</p>
+</blockquote>
+<h3 id="3-cursor-pagination-opaque-token--legacy-strings">3. Cursor Pagination (Opaque Token &amp; Legacy Strings)</h3>
+<pre tabindex="0"><code class="language-json">{
+  &quot;provider&quot;: &quot;wikimedia&quot;,
+  &quot;term&quot;: &quot;mountain&quot;,
+  &quot;limit&quot;: 5,
+  &quot;cursor&quot;: &quot;eyJvZmZzZXQiOjUsInBhZ2UiOjJ9&quot;
+}
+</code></pre>
+<pre tabindex="0"><code class="language-json">{
+  &quot;provider&quot;: &quot;unsplash&quot;,
+  &quot;term&quot;: &quot;forest&quot;,
+  &quot;limit&quot;: 5,
+  &quot;cursor&quot;: &quot;p2&quot;
+}
+</code></pre>
+<h3 id="4-explicit-api_key-override-vs-keyless-fallback">4. Explicit <code>api_key</code> Override vs Keyless Fallback</h3>
+<pre tabindex="0"><code class="language-json">{
+  &quot;provider&quot;: &quot;openverse&quot;,
+  &quot;term&quot;: &quot;lake&quot;,
+  &quot;limit&quot;: 5,
+  &quot;api_key&quot;: &quot;YOUR_OPENVERSE_BEARER_TOKEN&quot;
+}
+</code></pre>
+<pre tabindex="0"><code class="language-json">{
+  &quot;provider&quot;: &quot;unsplash&quot;,
+  &quot;term&quot;: &quot;minimal desk&quot;,
+  &quot;limit&quot;: 5,
+  &quot;api_key&quot;: &quot;&quot;
+}
+</code></pre>
+<h3 id="5-all-parameters-combined">5. All Parameters Combined</h3>
+<pre tabindex="0"><code class="language-json">{
+  &quot;provider&quot;: &quot;pixabay&quot;,
+  &quot;term&quot;: &quot;alpine peaks&quot;,
+  &quot;limit&quot;: 10,
+  &quot;page&quot;: 1,
+  &quot;cursor&quot;: &quot;p2&quot;,
+  &quot;api_key&quot;: &quot;YOUR_PIXABAY_KEY&quot;
+}
+</code></pre>
+<hr />
+<h2 id="response--error-formats">Response &amp; Error Formats</h2>
+<h3 id="structured-json-success-response">Structured JSON Success Response</h3>
+<pre tabindex="0"><code class="language-json">{
+  &quot;provider&quot;: &quot;openverse&quot;,
+  &quot;term&quot;: &quot;lake&quot;,
+  &quot;count&quot;: 1,
+  &quot;results&quot;: [
+    {
+      &quot;id&quot;: &quot;09340fad-dbfb-431e-8c72-78bfe8e92169&quot;,
+      &quot;source&quot;: &quot;openverse&quot;,
+      &quot;url_page&quot;: &quot;https://www.flickr.com/photos/75487768@N04/6859140105&quot;,
+      &quot;url_original&quot;: &quot;https://live.staticflickr.com/7203/6859140105_5eb32202d9_b.jpg&quot;,
+      &quot;url_thumb&quot;: &quot;https://api.openverse.org/v1/images/09340fad-dbfb-431e-8c72-78bfe8e92169/thumb/&quot;,
+      &quot;title&quot;: &quot;lake&quot;,
+      &quot;author&quot;: &quot;barnyz&quot;,
+      &quot;width&quot;: 1024,
+      &quot;height&quot;: 681,
+      &quot;license&quot;: &quot;by-nc-nd 2.0&quot;,
+      &quot;license_url&quot;: &quot;https://creativecommons.org/licenses/by-nc-nd/2.0/&quot;,
+      &quot;attribution&quot;: &quot;\&quot;lake\&quot; by barnyz is licensed under CC BY-NC-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-nd/2.0/.&quot;,
+      &quot;extra&quot;: {
+        &quot;license&quot;: &quot;by-nc-nd&quot;,
+        &quot;license_version&quot;: &quot;2.0&quot;,
+        &quot;license_url&quot;: &quot;https://creativecommons.org/licenses/by-nc-nd/2.0/&quot;,
+        &quot;provider&quot;: &quot;flickr&quot;,
+        &quot;attribution&quot;: &quot;\&quot;lake\&quot; by barnyz is licensed under CC BY-NC-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-nd/2.0/.&quot;
+      }
+    }
+  ]
+}
+</code></pre>
+<h3 id="empty-match-response">Empty Match Response</h3>
+<pre tabindex="0"><code class="language-json">{
+  &quot;provider&quot;: &quot;wikimedia&quot;,
+  &quot;term&quot;: &quot;zzzzqqqqxxxx999999&quot;,
+  &quot;count&quot;: 0,
+  &quot;results&quot;: []
+}
+</code></pre>
+<h3 id="error-responses">Error Responses</h3>
+<ul>
+<li>Empty <code>term</code>: <code>&quot;Error: Search term cannot be empty.&quot;</code></li>
+<li>Unknown <code>provider</code>: <code>&quot;Provider error: Provider 'unknown' is not supported. Available providers: [...]&quot;</code></li>
+<li>Upstream/auth/rate-limit error (credentials automatically masked via <code>mask_credentials</code>): <code>&quot;Error fetching images: ...&quot;</code></li>
+</ul>
+<hr />
 <h2 id="claude-desktop-integration">Claude Desktop Integration</h2>
 <p>Locate your Claude Desktop configuration file:</p>
 <ul>
@@ -152,13 +264,27 @@
       &quot;env&quot;: {
         &quot;PEXELS_API_KEY&quot;: &quot;YOUR_PEXELS_KEY&quot;,
         &quot;PIXABAY_API_KEY&quot;: &quot;YOUR_PIXABAY_KEY&quot;,
-        &quot;UNSPLASH_API_KEY&quot;: &quot;YOUR_UNSPLASH_KEY&quot;
+        &quot;UNSPLASH_API_KEY&quot;: &quot;YOUR_UNSPLASH_KEY&quot;,
+        &quot;OPENVERSE_API_KEY&quot;: &quot;OPTIONAL_OPENVERSE_TOKEN&quot;
       }
     }
   }
 }
 </code></pre>
+<p>For keyless operation (Wikimedia, Openverse public tier, Flickr, and <code>robots.txt</code>-permitted web fallbacks), omit the <code>&quot;env&quot;</code> block entirely.</p>
 <p>Restart Claude Desktop to activate tool registration.</p>
+<hr />
+<h2 id="cursor-integration">Cursor Integration</h2>
+<p>Add the server to <code>.cursor/mcp.json</code> (project-scoped) or <code>~/.cursor/mcp.json</code> (global):</p>
+<pre tabindex="0"><code class="language-json">{
+  &quot;mcpServers&quot;: {
+    &quot;stock_fetcher&quot;: {
+      &quot;command&quot;: &quot;python&quot;,
+      &quot;args&quot;: [&quot;-m&quot;, &quot;stock_fetcher.mcp.server&quot;]
+    }
+  }
+}
+</code></pre>
 <hr />
 <h2 id="google-antigravity-integration">Google Antigravity Integration</h2>
 <p>Add the server block to your Antigravity MCP settings:</p>
@@ -175,6 +301,45 @@
     }
   }
 }
+</code></pre>
+<hr />
+<h2 id="programmatic-mcp-v2-client-example">Programmatic MCP v2 Client Example</h2>
+<pre tabindex="0"><code class="language-python">import asyncio
+import json
+import sys
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from mcp.types import TextContent
+
+
+async def main() -&gt; None:
+    server = StdioServerParameters(
+        command=sys.executable,
+        args=[&quot;-m&quot;, &quot;stock_fetcher.mcp.server&quot;],
+    )
+    async with stdio_client(server) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+
+            tools = await session.list_tools()
+            search_tool = next(t for t in tools.tools if t.name == &quot;search_images&quot;)
+            print(&quot;Schema properties:&quot;, list(search_tool.input_schema[&quot;properties&quot;]))
+
+            result = await session.call_tool(
+                &quot;search_images&quot;,
+                arguments={&quot;provider&quot;: &quot;wikimedia&quot;, &quot;term&quot;: &quot;matterhorn&quot;, &quot;limit&quot;: 2},
+            )
+            assert not result.is_error
+            text = next(
+                item.text for item in result.content if isinstance(item, TextContent)
+            )
+            payload = json.loads(text)
+            print(payload[&quot;count&quot;], [img[&quot;license&quot;] for img in payload[&quot;results&quot;]])
+
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())
 </code></pre>
 <hr />
 <h2 id="manual-server-execution">Manual Server Execution</h2>

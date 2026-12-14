@@ -9,6 +9,8 @@
 - The SDK returns StockImage objects with source URLs and optional license, license_url, and attribution fields. Check the original listing for applicable reuse terms.
 - The CLI supports table, JSON, CSV, and URL output. Include license fields in text tables and CSV with --include-license. JSON includes them by default.
 - Installed provider plugins can participate in SDK, CLI, and MCP searches.
+- The MCP server uses the MCP v2 Python SDK (`MCPServer`, `mcp>=2,<3`) over stdio and returns structured JSON with license, attribution, and provider `extra` metadata.
+- Adaptive rate limiting scopes quota state per hashed credential, parses both numeric seconds and HTTP-date `Retry-After` headers, and accounts for elapsed time before pacing.
 
 ## Installation
 
@@ -23,4 +25,6 @@
 - [Provider access](https://atacanymc.github.io/stock-fetcher/api_keys_guide.html): Credentials and web fallback.
 - [MCP manual](https://atacanymc.github.io/stock-fetcher/mcp_manual.html): Stdio setup and structured search results.
 - [Provider plugins](https://atacanymc.github.io/stock-fetcher/provider_plugins.html): Build and package an image provider.
+- [Bruno API collection](https://github.com/AtaCanYmc/stock-fetcher/tree/main/bruno): Ready-to-run API and keyless web requests for all six providers.
+- [Agent skills](https://github.com/AtaCanYmc/stock-fetcher/tree/main/skills): Reusable SKILL.md guides for SDK, CLI, MCP, plugins, and repository workflows.
 - [Source code](https://github.com/AtaCanYmc/stock-fetcher): Apache 2.0 repository.
