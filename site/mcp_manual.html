@@ -51,6 +51,7 @@
           <a href="api_keys_guide.html">Provider access</a>
           <a href="mcp_manual.html" aria-current="page">MCP manual</a>
           <a href="provider_plugins.html">Provider plugins</a>
+          <a href="public_api.html">Public API and compatibility</a>
         </nav>
         <nav class="reference-sections" aria-label="On this page">
           <h2>On this page</h2>
@@ -75,12 +76,12 @@
 </code></pre>
 <hr />
 <h2 id="protocol-specification">Protocol Specification</h2>
-<p>The server uses the <strong>MCP v2 Python SDK</strong> (<code>from mcp.server import MCPServer</code>, <code>mcp&gt;=2,&lt;3</code>) and runs as an independent child process communicating via stdio JSON-RPC messages. The <code>search_images</code> tool returns a structured JSON object with the provider, query, result count, and image results. Each image includes source URLs, optional normalized <code>license</code>, <code>license_url</code>, and <code>attribution</code> fields, and preserved provider-specific <code>extra</code> metadata.</p>
+<p>The server uses the <strong>MCP v2 Python SDK</strong> (<code>from mcp.server import MCPServer</code>, <code>mcp&gt;=2,&lt;3</code>) and runs as an independent child process communicating via stdio JSON-RPC messages. On success, <code>search_images</code> returns a text content item containing a JSON object with <code>provider</code>, <code>term</code>, <code>count</code>, and <code>results</code>. Read the text and parse it as JSON. Each result uses the canonical <a href="public_api.html#stockimage-compatibility"><code>StockImage</code> fields</a>, including nullable <code>license</code>, <code>license_url</code>, and <code>attribution</code> fields and the provider-specific <code>extra</code> object.</p>
 <hr />
 <h2 id="tool-definitions">Tool Definitions</h2>
 <p>The server registers one primary tool:</p>
 <h3 id="search_images"><code>search_images</code></h3>
-<p>Searches for stock and openly licensed images using the specified provider and returns a structured JSON payload containing <code>provider</code>, <code>term</code>, <code>count</code>, and <code>results</code> (each with <code>id</code>, <code>source</code>, <code>url_page</code>, <code>url_original</code>, <code>url_thumb</code>, <code>title</code>, <code>author</code>, <code>license</code>, <code>license_url</code>, <code>attribution</code>, and provider-specific <code>extra</code> metadata).</p>
+<p>Searches for stock and openly licensed images using one provider. The <code>provider</code> string in the payload is trimmed and lowercased, <code>term</code> echoes the trimmed input, and <code>count</code> equals the length of <code>results</code>.</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Reference table"><table class="doc-table">
 <thead>
 <tr>
@@ -136,7 +137,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.</p>
+<p>Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page. The response contains image records, so use the SDK <a href="public_api.html#cursor-behavior">pagination wrappers</a> when you need next and previous cursors.</p>
 <p>Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its <code>robots.txt</code>-compliant web fallback and returns live results when permitted, or reports an access error if blocked by <code>robots.txt</code> or an anti-bot challenge. <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/README.md#keyless-web-search-fallback-unsplash-pixabay-pexels">Keyless web search fallback</a></p>
 <p>Install provider plugins in the same Python environment that launches the MCP server, then pass the registered name as <code>provider</code>. <a href="provider_plugins.html">Provider plugin guide</a></p>
 <hr />
@@ -242,8 +243,9 @@
 }
 </code></pre>
 <h3 id="error-responses">Error Responses</h3>
+<p>Application errors arrive as plain text content with <code>is_error</code> false. Check the text for the prefixes below before parsing JSON. Invalid argument types and other protocol errors are handled by the MCP runtime.</p>
 <ul>
-<li>Empty <code>term</code>: <code>&quot;Error: Search term cannot be empty.&quot;</code></li>
+<li>Empty <code>term</code> (including whitespace or NUL-only input): <code>&quot;Error: Search term cannot be empty.&quot;</code></li>
 <li>Unknown <code>provider</code>: <code>&quot;Provider error: Provider 'unknown' is not supported. Available providers: [...]&quot;</code></li>
 <li>Upstream/auth/rate-limit error (credentials automatically masked via <code>mask_credentials</code>): <code>&quot;Error fetching images: ...&quot;</code></li>
 </ul>
@@ -330,10 +332,13 @@ async def main() -&gt; None:
                 &quot;search_images&quot;,
                 arguments={&quot;provider&quot;: &quot;wikimedia&quot;, &quot;term&quot;: &quot;matterhorn&quot;, &quot;limit&quot;: 2},
             )
-            assert not result.is_error
+            if result.is_error:
+                raise RuntimeError(f&quot;MCP call failed: {result.content}&quot;)
             text = next(
                 item.text for item in result.content if isinstance(item, TextContent)
             )
+            if text.startswith((&quot;Error:&quot;, &quot;Provider error:&quot;, &quot;Error fetching images:&quot;)):
+                raise RuntimeError(text)
             payload = json.loads(text)
             print(payload[&quot;count&quot;], [img[&quot;license&quot;] for img in payload[&quot;results&quot;]])
 

@@ -1,4 +1,4 @@
-.PHONY: help venv install install-dev lint lint-fix format format-check build test test-mcp test-bruno render-site validate-skills pre-commit clean check validate-links
+.PHONY: help venv install install-dev lint lint-fix format format-check type-check build test test-release test-mcp test-bruno render-site validate-skills pre-commit clean check validate-links
 
 PYTHON ?= python3
 VENV ?= $(CURDIR)/.venv
@@ -54,15 +54,17 @@ help:
 	@echo "  lint-fix         Run Ruff linter with auto-fix"
 	@echo "  format           Format codebase using Ruff"
 	@echo "  format-check     Verify formatting without modifying files"
+	@echo "  type-check       Check the SDK models and public API types"
 	@echo "  build            Build sdist and wheel distributions"
 	@echo "  test             Run unit and integration tests"
+	@echo "  test-release     Verify built artifacts, installed entry points, and offline regressions"
 	@echo "  test-mcp         Run MCP v2 stdio smoke test"
 	@echo "  test-bruno       Run keyless Bruno API collection checks via bru CLI"
 	@echo "  render-site      Regenerate site/*.html guides from docs/*.md"
 	@echo "  validate-skills  Validate YAML frontmatter in skills/*/SKILL.md"
 	@echo "  validate-links   Verify relative internal markdown links"
 	@echo "  pre-commit       Run all pre-commit hooks across the repository"
-	@echo "  check            Run linting, formatting check, tests, and link validation"
+	@echo "  check            Run linting, formatting, typing, tests, and link validation"
 	@echo "  clean            Remove build and cache artifacts"
 
 venv:
@@ -89,6 +91,9 @@ format:
 format-check:
 	ruff format --check .
 
+type-check:
+	"$(INSTALL_PYTHON)" -m mypy
+
 build: venv
 	"$(INSTALL_PYTHON)" -m pip install --upgrade build
 	"$(INSTALL_PYTHON)" -m build
@@ -104,6 +109,9 @@ render-site:
 
 test:
 	PYTHONPATH=src $(PYTHON) -m unittest discover -s tests -v
+
+test-release:
+	bash scripts/check_distributions.sh dist
 
 test-mcp:
 	PYTHONPATH=src "$(INSTALL_PYTHON)" tests/mcp_stdio_smoke.py
@@ -122,7 +130,7 @@ test-bruno:
 pre-commit:
 	"$(INSTALL_PYTHON)" -m pre_commit run -a
 
-check: lint format-check test validate-links
+check: lint format-check type-check test validate-links
 
 clean:
 	rm -rf build/ dist/ src/*.egg-info *.egg-info .pytest_cache .ruff_cache

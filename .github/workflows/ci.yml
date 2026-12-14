@@ -5,6 +5,7 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -36,42 +37,16 @@ jobs:
       - name: Run Ruff (Formatting Check)
         run: ruff format --check .
 
+      - name: Check Public API Types
+        run: python -m mypy
+
       - name: Build Package
         run: |
           pip install build
           python -m build
 
-      - name: Test SDK, CLI, and MCP from the installed wheel
-        shell: bash
-        run: |
-          checkout_dir="$PWD"
-          wheels=("$checkout_dir"/dist/*.whl)
-          smoke_dir=$(mktemp -d)
-          trap 'rm -rf "$smoke_dir"' EXIT
-          cd "$smoke_dir"
-          for profile in base cli mcp all; do
-            echo "Testing wheel installation: $profile"
-            python -m venv "$smoke_dir/$profile"
-            smoke_bin="$smoke_dir/$profile/bin"
-            requirement="${wheels[0]}"
-            if [[ "$profile" != base ]]; then
-              requirement+="[$profile]"
-            fi
-            "$smoke_bin/python" -m pip install "$requirement"
-
-            case "$profile" in
-              base) "$smoke_bin/python" -I "$checkout_dir/tests/sdk_wheel_smoke.py" ;;
-              cli|all)
-                "$smoke_bin/stock-fetcher" version | grep -F "stock-fetcher version"
-                ;;
-            esac
-            if [[ "$profile" == mcp || "$profile" == all ]]; then
-              "$smoke_bin/python" -I "$checkout_dir/tests/mcp_stdio_smoke.py"
-            fi
-          done
-
-      - name: Run Unit Tests
-        run: python -m unittest discover -s tests -v
+      - name: Verify Distributions and Run Installed Offline Tests
+        run: bash scripts/check_distributions.sh dist
 
       - name: Validate Internal Documentation Links
         run: |
@@ -92,3 +67,12 @@ jobs:
               sys.exit(1)
           print("Internal documentation links verified.")
           '
+
+  release-please:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: lint-and-validate
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/release-please.yml

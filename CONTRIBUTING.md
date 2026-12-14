@@ -12,6 +12,7 @@ This document details guidelines for submitting code changes, reporting defects,
 - [Commit Message Specification](#commit-message-specification)
 - [Verification Commands](#verification-commands)
 - [Pull Request Checklist](#pull-request-checklist)
+- [Release Verification](#release-verification)
 
 ---
 
@@ -27,7 +28,7 @@ Requirements:
 - Python 3.10 or higher.
 - `git`.
 
-CI tests Python 3.10, 3.11, and 3.12. On each version it installs the built wheel in separate environments and checks the base SDK, the CLI with `[cli]` and `[all]`, and MCP stdio with `[mcp]` and `[all]`.
+CI tests Python 3.10, 3.11, and 3.12. On each version it installs the built wheel in separate environments and checks the base SDK, the CLI with `[cli]` and `[all]`, and MCP stdio with `[mcp]` and `[all]`. It also checks a base sdist install and runs the offline test suite against the installed `[all]` wheel from outside the checkout.
 
 Clone the repository and install all development dependencies:
 
@@ -97,7 +98,7 @@ feat(clients): add Flickr scrapper response parser validation
 
 ## Verification Commands
 
-Execute all linting, formatting, and link verifications prior to pushing commits. You can run all checks via `make`:
+Run linting, formatting, type checking, tests, and link verification before pushing commits.
 
 ```bash
 make check
@@ -112,14 +113,14 @@ make lint
 # 2. Run Ruff format check
 make format-check
 
-# 3. Run full unit and integration test suite
+# 3. Check the models, public SDK and MCP boundaries, and the REST provider clients
+make type-check
+
+# 4. Run full unit and integration test suite
 make test
 
-# 4. Verify internal markdown links
+# 5. Verify internal markdown links
 make validate-links
-
-# 5. Verify distribution build
-make build
 ```
 
 ---
@@ -133,3 +134,9 @@ Before opening a pull request, verify that:
 - Any new public classes or methods include descriptive docstrings and type annotations.
 - Documentation in `README.md` or `docs/` is updated if CLI flags or MCP schemas changed.
 - No temporary files, `.env` files, or extraneous dependencies are committed.
+
+## Release Verification
+
+Build fresh artifacts and run the installed checks locally with `make build` followed by `make test-release`. The check expects one wheel and one source tarball for the same version. It validates distribution metadata with `twine check --strict`, runs `pip check` and entry point smoke tests in separate environments, and runs the offline regressions against the wheel. Package installation may use the package index. The provider tests use recorded fixtures and mocks.
+
+For v1.0, require all CI matrix jobs to pass before declaring the interfaces stable. Release Please runs after the matrix succeeds on `main`. The PyPI workflow then builds and verifies the tagged revision and gives the verified artifacts to a separate publishing job. For a manual retry, run **Publish to PyPI** against the intended release tag. [Public API and compatibility](docs/public_api.md)

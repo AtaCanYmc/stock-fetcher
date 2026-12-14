@@ -8,15 +8,15 @@
 
 ## Setup
 
-- Python 3.10+ is required by package metadata. CI tests 3.10–3.12, including clean wheel checks for the base SDK, CLI, and MCP. Ruff uses `target-version = "py310"`. No typechecker configured.
-- `python3 -m venv .venv`, `pip install -e ".[dev,all]"`, `pre-commit install`. Base package needs `requests`, `httpx`, `pydantic>=2`, `beautifulsoup4`, and `protego` for Pexels crawler rules. Extras: `[cli]` typer+rich, `[mcp]` mcp, `[all]`, `[dev]` pre-commit+ruff+vcrpy. CLI `stock-fetcher` needs `[cli]`; MCP server needs `[mcp]`.
+- Python 3.10+ is required by package metadata. CI tests 3.10–3.12, including clean sdist and wheel installs, installed SDK/CLI/MCP checks, and offline provider regressions. Ruff uses `target-version = "py310"`. Strict mypy coverage is listed in `pyproject.toml`.
+- `python3 -m venv .venv`, `pip install -e ".[dev,all]"`, `pre-commit install`. Base package needs `requests`, `httpx`, `pydantic>=2`, `beautifulsoup4`, and `protego` for Pexels crawler rules. Extras: `[cli]` typer+rich, `[mcp]` mcp, `[all]`, `[dev]` mypy+pre-commit+ruff+twine+vcrpy. CLI `stock-fetcher` needs `[cli]`; MCP server needs `[mcp]`.
 - `make install-dev` installs `.[dev,all]` and the pre-commit hook in the active virtual environment or the checkout's `.venv`. Make uses the same environment for development tools without shell activation.
 
 ## Commands (exact)
 
-- `make check` = `lint` + `format-check` + `test` + `validate-links`. CI order: `ruff check .`, `ruff format --check .`, `python -m build`, `python -m unittest discover -s tests -v`, markdown link check.
+- `make check` = `lint` + `format-check` + `type-check` + `test` + `validate-links`. CI runs lint, format, and mypy, then builds the distributions, verifies them with `scripts/check_distributions.sh`, and checks Markdown links. Use `make test-release` with a fresh `make build` to run the distribution checks locally.
 - `make lint` (`ruff check .`), `make lint-fix`, `make format`, `make format-check`, `make test`, `make test-mcp` (`tests/mcp_stdio_smoke.py`), `make test-bruno` (keyless `bruno/` requests via `bru`), `make render-site` (`scripts/render_site_docs.py`), `make validate-skills` (`skills/*/SKILL.md` frontmatter), `make validate-links`, `make pre-commit`, `make build`, `make clean`. `PYTHON ?= python3`.
-- `make test` = `PYTHONPATH=src python3 -m unittest discover -s tests -v`. CI runs `python -m unittest discover -s tests -v` against the installed package instead.
+- `make test` = `PYTHONPATH=src python3 -m unittest discover -s tests -v`. CI copies the tests and fixtures outside the checkout and runs unittest against the installed wheel.
 - `make build` installs the `build` frontend in the selected virtual environment and builds the sdist and wheel there. `make clean` removes `build/ dist/ *.egg-info .pytest_cache .ruff_cache __pycache__`.
 - `make validate-links` scans every `*.md` (incl. `docs/`, `site/`, `.github/`) for broken relative links; strips fenced + inline code first. Keep any markdown links you add valid.
 - Focused tests: `PYTHONPATH=src python3 -m unittest discover -s tests -p "test_cache.py"` (single file); add `-k test_cache_key_generation` (single test, substring); `tests/` has no `__init__.py`.
@@ -60,10 +60,10 @@
 
 ## MCP (`src/stock_fetcher/mcp/server.py`, requires `[mcp]`)
 
-- `python -m stock_fetcher.mcp.server`; MCP v2 `MCPServer("stock_fetcher")` (`mcp>=2,<3`). Single tool `search_images(provider, term, limit=5, page=1, cursor="", api_key="") -> str` returning structured JSON (`provider`, `term`, `count`, `results` with `license`, `license_url`, `attribution`, and `extra`). `limit` 1-30. `api_key` or `<PROVIDER>_API_KEY`. `ProviderNotFoundError`/`StockFetcherError` -> error string (masked via `mask_credentials`); `mcp` missing -> no-op `tool()`, `mcp=None`, `__main__` exits 1. `python -m stock_fetcher.mcp.server` docs in `docs/mcp_manual.md`.
+- `python -m stock_fetcher.mcp.server`; MCP v2 `MCPServer("stock_fetcher")` (`mcp>=2,<3`). Single tool `search_images(provider, term, limit=5, page=1, cursor="", api_key="") -> str`. MCP text content carries a JSON object (`provider`, `term`, `count`, `results` with `license`, `license_url`, `attribution`, and `extra`) or an application error string. `limit` 1-30. `api_key` or `<PROVIDER>_API_KEY`. `ProviderNotFoundError`/`StockFetcherError` -> error string (masked via `mask_credentials`). Without the optional MCP SDK, server startup exits 1 and the function stays importable. See [MCP manual](docs/mcp_manual.md).
 
 ## Docs & releases
 
 - Update `README.md` + `docs/*.md` when CLI flags or MCP schemas change; new public classes/methods need docstrings + type annotations. `docs/cli_manual.md`, `docs/mcp_manual.md`, `docs/api_keys_guide.md`. Keep `make validate-links` green. Reusable `.github/workflows/well-document-gate.yml` (not called by `ci.yml` in-repo): README/LICENSE/CONTRIBUTING/SECURITY/ROADMAP present, no anti-slop buzzwords + no em-dash in README, links valid.
-- `site/` checked-in static site deployed verbatim by `pages.yml` on `site/**`; regenerate `site/cli_manual.html`, `site/mcp_manual.html`, `site/api_keys_guide.html`, and `site/provider_plugins.html` from `docs/*.md` via `make render-site` (`scripts/render_site_docs.py`). **Do not hand-edit version numbers.** Release-please (Conventional Commits, `main`): `release-please-config.json`, `.release-please-manifest.json`, auto-updates `pyproject.toml`, `src/stock_fetcher/__init__.py` `__version__`, `CHANGELOG.md`, `site/index.html` (`x-release-please-start-version`, currently 0.4.0). `cd.yml` publishes PyPI on release. Don't hand-edit `CHANGELOG.md`.
+- `site/` checked-in static site deployed verbatim by `pages.yml` on `site/**`; regenerate the HTML guides from `docs/*.md` via `make render-site` (`scripts/render_site_docs.py`). **Do not hand-edit version numbers.** Release Please runs after CI on `main` and auto-updates `pyproject.toml`, `src/stock_fetcher/__init__.py` `__version__`, `CHANGELOG.md`, and `site/index.html` (`x-release-please-start-version`). `cd.yml` verifies the tagged artifacts before PyPI publication. Don't hand-edit `CHANGELOG.md`.
 - **Conventional Commits**; branch prefixes `feat/ fix/ docs/ refactor/ chore/`. CI `ci.yml` runs on `main` PRs/pushes. `CONTRIBUTING.md` details. Security issues -> private advisory per `SECURITY.md`, not public issues.

@@ -1,28 +1,23 @@
+from __future__ import annotations
+
 import json
 import os
 import sys
+from typing import Any
 
+from ..base import BaseFetcher, mask_credentials
+from ..exceptions import ProviderNotFoundError, StockFetcherError
+from ..factory import ClientFactory
+
+mcp: MCPServer[Any] | None
 try:
     from mcp.server import MCPServer
 
     mcp = MCPServer("stock_fetcher")
-    tool = mcp.tool
 except ModuleNotFoundError:
     mcp = None
 
-    def tool():
-        def decorator(f):
-            return f
 
-        return decorator
-
-
-from ..base import mask_credentials
-from ..exceptions import ProviderNotFoundError, StockFetcherError
-from ..factory import ClientFactory
-
-
-@tool()
 def search_images(
     provider: str,
     term: str,
@@ -47,10 +42,12 @@ def search_images(
     clean_provider = provider.strip().lower()
     clean_term = term.strip()
 
-    if not clean_term:
-        return "Error: Search term cannot be empty."
-
-    safe_limit = max(1, min(int(limit), 30))
+    try:
+        search_term, safe_limit = BaseFetcher.sanitize_search_params(
+            clean_term, limit, 30
+        )
+    except ValueError as e:
+        return f"Error: {e}"
 
     try:
         if not api_key:
@@ -59,7 +56,7 @@ def search_images(
                 api_key = os.getenv(env_var_name, "")
         client = ClientFactory.get(clean_provider, api_key=api_key)
         images = client.search(
-            clean_term,
+            search_term,
             limit=safe_limit,
             page=page,
             cursor=cursor if cursor else None,
@@ -82,6 +79,10 @@ def search_images(
         # Avoid leaking raw credentials in error responses
         clean_msg = mask_credentials(e, api_key=api_key)
         return f"Error fetching images: {clean_msg}"
+
+
+if mcp is not None:
+    mcp.tool()(search_images)
 
 
 if __name__ == "__main__":

@@ -62,6 +62,24 @@ class StockImageModelTest(unittest.TestCase):
         self.assertEqual(data["license"], "by-nc-nd 2.0")
         self.assertEqual(data["extra"]["provider"], "flickr")
 
+    def test_mapping_compatibility_distinguishes_missing_and_null_fields(self):
+        image = StockImage(
+            id="1",
+            source="wikimedia",
+            url_page="page",
+            url_original="original",
+            extra={"views": 5},
+        )
+        sentinel = object()
+        self.assertIsNone(image["license"])
+        self.assertIsNone(image.get("license", sentinel))
+        self.assertEqual(image.get("url", sentinel), image.url_page)
+        self.assertIs(image.get("views", sentinel), sentinel)
+        with self.assertRaises(KeyError):
+            _ = image["views"]
+        self.assertNotIn("url", image.to_dict())
+        self.assertEqual(image.to_dict()["extra"], {"views": 5})
+
 
 if __name__ == "__main__":
     unittest.main()

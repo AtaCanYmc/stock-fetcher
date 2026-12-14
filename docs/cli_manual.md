@@ -11,6 +11,7 @@ The `stock-fetcher` Command Line Interface provides direct terminal queries, out
 - [Installation](#installation)
 - [Command Overview](#command-overview)
 - [`search` Command](#search-command)
+- [Machine-readable output](#machine-readable-output)
 - [`find` Command](#find-command)
 - [`download` Command](#download-command)
 - [`providers` Command](#providers-command)
@@ -172,6 +173,20 @@ stock-fetcher search openverse "lake" -l 3 -f csv --include-license -d -o ./lake
 # Full combined flags
 stock-fetcher search openverse "aurora borealis" -l 5 -p 2 -f csv --include-license --no-cache -d -o ./aurora_cc > aurora.csv
 ```
+
+---
+
+## Machine-readable output
+
+`search` and `find` emit machine-readable data on stdout for `--format json`, `csv`, and `urls`. Provider diagnostics and batch download progress go to stderr. Use the default `table` format for interactive reading.
+
+| Format | Successful search | No matches |
+| --- | --- | --- |
+| `json` | An array of canonical [`StockImage` records](public_api.md#stockimage-compatibility), including nullable license fields and the `extra` object. Multi-provider searches produce one flat array. | `[]` |
+| `csv` | Header `id,source,url_page,url_original,title` followed by rows. `--include-license` appends `license,license_url,attribution` in that order. Missing optional fields are empty cells. Use a CSV parser for quoted commas, quotes, and newlines. | Header only |
+| `urls` | One URL per line. Uses `url_original` when present and falls back to `url_page` when the direct URL is empty or `N/A`. | Empty stdout |
+
+Exit `0` indicates a completed search, including a search with no results. A single-provider search failure or a multi-provider search with no completed provider exits `1` and leaves stdout empty. CLI argument or option validation performed by Typer can exit `2`. When `--download` is present, per-file failures are reported on stderr and the exit status still describes the search.
 
 ---
 

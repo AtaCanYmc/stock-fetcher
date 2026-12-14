@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4efe5">
+  <meta name="description" content="Supported SDK interfaces, cursor behavior, and compatibility policy.">
+  <title>Public API and compatibility | stock-fetcher</title>
+  <link rel="canonical" href="https://atacanymc.github.io/stock-fetcher/public_api.html">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="header-nav">
+    <div class="nav-container">
+      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="index.html#capabilities">Providers</a>
+        <a href="index.html#gallery">Field example</a>
+        <a href="index.html#docs">Documentation</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="nav-github" href="https://github.com/AtaCanYmc/stock-fetcher">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="button compact-button" href="index.html#install">Install <span aria-hidden="true">↗</span></a>
+        <details class="mobile-nav">
+          <summary>Menu</summary>
+          <nav aria-label="Mobile navigation">
+            <a href="index.html#capabilities">Providers</a>
+            <a href="index.html#gallery">Field example</a>
+            <a href="index.html#docs">Documentation</a>
+            <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+  <main class="doc-page" id="content">
+    <nav class="doc-breadcrumbs" aria-label="Breadcrumbs">
+      <a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#docs">Documentation</a><span aria-hidden="true">/</span><span aria-current="page">Public API and compatibility</span>
+    </nav>
+    <header class="doc-header">
+      <h1 class="doc-title">Public API and compatibility</h1>
+      <p class="doc-lead">Supported SDK interfaces, cursor behavior, and compatibility policy.</p>
+    </header>
+    <div class="doc-layout">
+      <aside class="reference-nav">
+        <nav aria-label="Guides">
+          <h2>Guides</h2>
+          <a href="cli_manual.html">CLI manual</a>
+          <a href="api_keys_guide.html">Provider access</a>
+          <a href="mcp_manual.html">MCP manual</a>
+          <a href="provider_plugins.html">Provider plugins</a>
+          <a href="public_api.html" aria-current="page">Public API and compatibility</a>
+        </nav>
+        <nav class="reference-sections" aria-label="On this page">
+          <h2>On this page</h2>
+          <a href="#python-sdk">Python SDK</a>
+          <a href="#stockimage-compatibility">StockImage compatibility</a>
+          <a href="#cursor-behavior">Cursor behavior</a>
+          <a href="#cli-and-mcp">CLI and MCP</a>
+          <a href="#stability-and-release-criteria">Stability and release criteria</a>
+        </nav>
+      </aside>
+      <article class="doc-content">
+<p>This guide defines the interfaces covered by the v1.0 readiness checks. The stability policy applies starting with the v1.0 release. Integrations can use the interfaces below in the current package.</p>
+<h2 id="python-sdk">Python SDK</h2>
+<p>Import public names from <code>stock_fetcher</code>. Python 3.10 or newer is required. The wheel includes type annotations for consuming projects.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Reference table"><table class="doc-table">
+<thead>
+<tr>
+<th>Interface</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ClientFactory.get(provider, api_key=&quot;&quot;, cache=None)</code></td>
+<td>Create a <code>BaseFetcher</code> for a case-insensitive provider name. <code>provider_names()</code> lists built-ins and plugins, and <code>provider_type(name)</code> resolves a provider class.</td>
+</tr>
+<tr>
+<td><code>client.search(term, limit=15, page=1, cursor=None)</code> and <code>await client.asearch(...)</code></td>
+<td>Return <code>list[StockImage]</code>. An empty list means the search completed without matches. An empty or whitespace-only term, including a term containing only whitespace and NULs, raises <code>ValueError</code>.</td>
+</tr>
+<tr>
+<td><code>client.search_paginated(...)</code> and <code>await client.asearch_paginated(...)</code></td>
+<td>Return <code>PaginatedResult</code> with <code>items</code> and <code>pagination</code>. See <a href="#cursor-behavior">cursor behavior</a>.</td>
+</tr>
+<tr>
+<td><code>await ClientFactory.asearch_all_detailed(...)</code></td>
+<td>Return an ordered mapping from normalized provider name to <code>ProviderSearchOutcome</code>. Each outcome has <code>status</code> (<code>ProviderSearchStatus</code>) and <code>images</code>. Repeated names share a request. <code>providers=None</code> selects all providers, <code>providers=[]</code> selects none, and a blank term raises <code>ValueError</code>.</td>
+</tr>
+<tr>
+<td><code>await ClientFactory.asearch_all(...)</code></td>
+<td>Compatibility wrapper returning only providers with images as <code>dict[str, list[StockImage]]</code>. A blank term returns <code>{}</code>. Both <code>None</code> and an empty provider list select all providers.</td>
+</tr>
+<tr>
+<td>Built-in clients, <code>MemoryCache</code>, <code>DiskCache</code>, <code>CacheConfig</code>, <code>AdaptiveRateLimiter</code>, and <code>RateLimitInfo</code></td>
+<td>Instantiate directly or pass a cache or rate limiter to a provider client that accepts it. <code>client.rate_limit_info</code> is <code>None</code> until quota information is available.</td>
+</tr>
+<tr>
+<td>Provider plugin interfaces</td>
+<td>Extend <code>ProviderClient</code> or <code>HTTPProviderClient</code>, use <code>SearchRequest</code>, <code>SearchPage</code>, and <code>ProviderAuth</code>, and expose a <code>stock_fetcher.providers</code> entry point or call <code>ClientFactory.register()</code>. <a href="provider_plugins.html">Plugin contract</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Catch <code>StockFetcherError</code> when an operation fails. Use its documented subclasses to distinguish missing or rejected credentials (<code>MissingCredentialsError</code>, <code>AuthenticationError</code>), unknown or invalid plugins (<code>ProviderNotFoundError</code>, <code>ProviderPluginError</code>), blocking (<code>WebSearchBlockedError</code>), and HTTP or quota failures (<code>APIConnectionError</code>, <code>RateLimitExceededError</code>). Error messages may change. Detailed multi-provider outcomes provide status codes without exception messages. <a href="api_keys_guide.html">Provider authentication and access</a></p>
+<p><code>PexelsWebClient.search_videos()</code> and <code>asearch_videos()</code> return <code>list[PexelsVideo]</code>. Image search via SDK, CLI, and MCP returns images. <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/README.md#keyless-web-search-fallback-unsplash-pixabay-pexels">Pexels web search examples</a></p>
+<h2 id="stockimage-compatibility">StockImage compatibility</h2>
+<p>Use attributes such as <code>image.url_page</code> and <code>image.license</code> in typed Python code. <code>image.to_dict()</code> returns a plain dictionary with the canonical field names.</p>
+<ul>
+<li><code>id</code>, <code>source</code>, <code>url_page</code>, and <code>url_original</code> are strings. <code>url_thumb</code>, <code>title</code>, <code>author</code>, <code>license</code>, <code>license_url</code>, and <code>attribution</code> are strings or <code>None</code>. <code>width</code> and <code>height</code> are integers or <code>None</code>. <code>extra</code> is a dictionary with provider-specific contents.</li>
+<li><code>image[&quot;field&quot;]</code> and <code>image.get(&quot;field&quot;, default)</code> remain supported for model fields. For a missing key such as <code>&quot;views&quot;</code>, subscript access raises <code>KeyError</code> and <code>.get()</code> returns the supplied default. For a known field whose value is <code>None</code>, both return <code>None</code> even when a default is supplied. Provider-specific keys are available through <code>image.extra</code>. The compatibility guarantee covers model fields and the <code>url</code> alias.</li>
+<li><code>image[&quot;url&quot;]</code> and <code>image.get(&quot;url&quot;)</code> remain supported as aliases for <code>image.url_page</code>, the source page. Use <code>image.url_original</code> for the direct image URL. Serialized output uses <code>url_page</code> and <code>url_original</code>.</li>
+</ul>
+<p>The dictionary-style methods and the <code>url</code> alias are supported in v1.0, with no removal scheduled. If deprecation is introduced later, release notes will announce it and a minor release will provide a <code>DeprecationWarning</code> and migration instructions before any removal in a subsequent major release. Consumers can migrate now by replacing <code>image[&quot;url&quot;]</code> with <code>image.url_page</code>, using attributes for known fields, and calling <code>image.to_dict()</code> when passing a mapping to another library.</p>
+<h2 id="cursor-behavior">Cursor behavior</h2>
+<ul>
+<li>Treat cursors as opaque and reuse the provider, search term, access mode, and limit from the original query. <code>encode_cursor(page, offset=0)</code>, <code>decode_cursor(cursor)</code>, and <code>normalize_pagination(...)</code> are available for integrations that need explicit pagination primitives.</li>
+<li>A nonempty cursor overrides the page. With <code>normalize_pagination</code>, the order is cursor, explicit offset, then page. <code>None</code> and <code>&quot;&quot;</code> mean no cursor. Malformed tokens and tokens longer than 1,024 characters after trimming fall back to page 1, offset 0. Legacy page tokens such as <code>&quot;2&quot;</code> and <code>&quot;p2&quot;</code> are accepted.</li>
+<li>Providers clamp the effective limit. Page-based providers use the cursor's page and derive the offset from the effective limit. Wikimedia uses the cursor's nonzero offset and derives its effective page. With only a page and no offset, the offset is <code>(page - 1) * limit</code> using the effective limit.</li>
+<li>SDK metadata contains <code>page</code>, <code>offset</code>, <code>limit</code>, <code>count</code>, <code>has_more</code>, <code>next_cursor</code>, and <code>prev_cursor</code>. A full window sets <code>has_more</code> and supplies <code>next_cursor</code>, even if the next request returns no results. A short or empty window omits the next cursor. <code>prev_cursor</code> is <code>None</code> at the beginning.</li>
+<li>Cursors describe a request position. Provider content and ordering can change between requests. CLI and MCP accept cursors as inputs. They return image records, so use the SDK pagination wrappers to obtain next and previous cursors.</li>
+</ul>
+<h2 id="cli-and-mcp">CLI and MCP</h2>
+<p>For automation, use the <a href="cli_manual.html#machine-readable-output">CLI machine-readable output</a> or the <a href="mcp_manual.html#tool-definitions">MCP stdio tool schema</a>. Both use the canonical <code>StockImage</code> fields. The CLI emits an array, CSV, or URL lines on stdout. MCP carries a JSON string in a text content item on success. See the <a href="mcp_manual.html#response--error-formats">MCP response and error formats</a> for result parsing.</p>
+<h2 id="stability-and-release-criteria">Stability and release criteria</h2>
+<p>From v1.0, the documented SDK functions, canonical fields, cursor semantics, CLI output formats and statuses, and MCP tool arguments and result shapes follow semantic versioning. Consumers should accept additional JSON fields and outcome statuses introduced in minor releases. Upstream availability, provider-specific <code>extra</code> contents, and human-facing text can change. CSV column names and order are part of the machine-readable interface.</p>
+<p>Before marking the interfaces stable, CI must pass type checking, clean wheel and source installs, installed SDK, CLI and MCP tests, offline provider regressions, and release artifact validation on the Python 3.10–3.12 matrix. The publication workflow verifies the tagged artifacts again and uploads that verified pair. <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/CONTRIBUTING.md#release-verification">Release verification</a></p>
+      </article>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+      <nav aria-label="Footer navigation">
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code ↗</a>
+        <a href="https://pypi.org/project/stock-fetcher/">PyPI ↗</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/LICENSE">Apache 2.0 ↗</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="script.js" defer></script>
+</body>
+</html>

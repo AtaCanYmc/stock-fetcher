@@ -588,7 +588,12 @@ def search(
         label = provider_clean.capitalize()
 
     if not results:
-        console.print(f"[yellow]No images found for '{term}' on {label}.[/yellow]")
+        if format.lower() in {"json", "csv", "urls"}:
+            _render_output(
+                results, format, term, label, include_license=include_license
+            )
+        else:
+            console.print(f"[yellow]No images found for '{term}' on {label}.[/yellow]")
         return
 
     _render_output(results, format, term, label, include_license=include_license)

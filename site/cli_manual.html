@@ -51,12 +51,14 @@
           <a href="api_keys_guide.html">Provider access</a>
           <a href="mcp_manual.html">MCP manual</a>
           <a href="provider_plugins.html">Provider plugins</a>
+          <a href="public_api.html">Public API and compatibility</a>
         </nav>
         <nav class="reference-sections" aria-label="On this page">
           <h2>On this page</h2>
           <a href="#installation">Installation</a>
           <a href="#command-overview">Command Overview</a>
           <a href="#search-command">search Command</a>
+          <a href="#machine-readable-output">Machine-readable output</a>
           <a href="#find-command">find Command</a>
           <a href="#download-command">download Command</a>
           <a href="#providers-command">providers Command</a>
@@ -281,6 +283,36 @@ stock-fetcher search openverse &quot;lake&quot; -l 3 -f csv --include-license -d
 # Full combined flags
 stock-fetcher search openverse &quot;aurora borealis&quot; -l 5 -p 2 -f csv --include-license --no-cache -d -o ./aurora_cc &gt; aurora.csv
 </code></pre>
+<hr />
+<h2 id="machine-readable-output">Machine-readable output</h2>
+<p><code>search</code> and <code>find</code> emit machine-readable data on stdout for <code>--format json</code>, <code>csv</code>, and <code>urls</code>. Provider diagnostics and batch download progress go to stderr. Use the default <code>table</code> format for interactive reading.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Reference table"><table class="doc-table">
+<thead>
+<tr>
+<th>Format</th>
+<th>Successful search</th>
+<th>No matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>json</code></td>
+<td>An array of canonical <a href="public_api.html#stockimage-compatibility"><code>StockImage</code> records</a>, including nullable license fields and the <code>extra</code> object. Multi-provider searches produce one flat array.</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td><code>csv</code></td>
+<td>Header <code>id,source,url_page,url_original,title</code> followed by rows. <code>--include-license</code> appends <code>license,license_url,attribution</code> in that order. Missing optional fields are empty cells. Use a CSV parser for quoted commas, quotes, and newlines.</td>
+<td>Header only</td>
+</tr>
+<tr>
+<td><code>urls</code></td>
+<td>One URL per line. Uses <code>url_original</code> when present and falls back to <code>url_page</code> when the direct URL is empty or <code>N/A</code>.</td>
+<td>Empty stdout</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exit <code>0</code> indicates a completed search, including a search with no results. A single-provider search failure or a multi-provider search with no completed provider exits <code>1</code> and leaves stdout empty. CLI argument or option validation performed by Typer can exit <code>2</code>. When <code>--download</code> is present, per-file failures are reported on stderr and the exit status still describes the search.</p>
 <hr />
 <h2 id="find-command"><code>find</code> Command</h2>
 <p>Convenient shorthand equivalent to <code>stock-fetcher search all TERM</code>.</p>

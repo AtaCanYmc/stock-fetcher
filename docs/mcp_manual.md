@@ -33,7 +33,7 @@ pip install "stock-fetcher[mcp]"
 
 ## Protocol Specification
 
-The server uses the **MCP v2 Python SDK** (`from mcp.server import MCPServer`, `mcp>=2,<3`) and runs as an independent child process communicating via stdio JSON-RPC messages. The `search_images` tool returns a structured JSON object with the provider, query, result count, and image results. Each image includes source URLs, optional normalized `license`, `license_url`, and `attribution` fields, and preserved provider-specific `extra` metadata.
+The server uses the **MCP v2 Python SDK** (`from mcp.server import MCPServer`, `mcp>=2,<3`) and runs as an independent child process communicating via stdio JSON-RPC messages. On success, `search_images` returns a text content item containing a JSON object with `provider`, `term`, `count`, and `results`. Read the text and parse it as JSON. Each result uses the canonical [`StockImage` fields](public_api.md#stockimage-compatibility), including nullable `license`, `license_url`, and `attribution` fields and the provider-specific `extra` object.
 
 ---
 
@@ -43,7 +43,7 @@ The server registers one primary tool:
 
 ### `search_images`
 
-Searches for stock and openly licensed images using the specified provider and returns a structured JSON payload containing `provider`, `term`, `count`, and `results` (each with `id`, `source`, `url_page`, `url_original`, `url_thumb`, `title`, `author`, `license`, `license_url`, `attribution`, and provider-specific `extra` metadata).
+Searches for stock and openly licensed images using one provider. The `provider` string in the payload is trimmed and lowercased, `term` echoes the trimmed input, and `count` equals the length of `results`.
 
 | Parameter | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
@@ -54,7 +54,7 @@ Searches for stock and openly licensed images using the specified provider and r
 | `cursor` | String | No | `""` | Overrides `page` when provided. Accepts opaque tokens and legacy page strings such as `2` or `p2`. |
 | `api_key` | String | No | `""` | Explicit provider token (overrides environment variables). |
 
-Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.
+Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page. The response contains image records, so use the SDK [pagination wrappers](public_api.md#cursor-behavior) when you need next and previous cursors.
 
 Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its `robots.txt`-compliant web fallback and returns live results when permitted, or reports an access error if blocked by `robots.txt` or an anti-bot challenge. [Keyless web search fallback](../README.md#keyless-web-search-fallback-unsplash-pixabay-pexels)
 
@@ -193,7 +193,9 @@ Install provider plugins in the same Python environment that launches the MCP se
 
 ### Error Responses
 
-- Empty `term`: `"Error: Search term cannot be empty."`
+Application errors arrive as plain text content with `is_error` false. Check the text for the prefixes below before parsing JSON. Invalid argument types and other protocol errors are handled by the MCP runtime.
+
+- Empty `term` (including whitespace or NUL-only input): `"Error: Search term cannot be empty."`
 - Unknown `provider`: `"Provider error: Provider 'unknown' is not supported. Available providers: [...]"`
 - Upstream/auth/rate-limit error (credentials automatically masked via `mask_credentials`): `"Error fetching images: ..."`
 
@@ -300,10 +302,13 @@ async def main() -> None:
                 "search_images",
                 arguments={"provider": "wikimedia", "term": "matterhorn", "limit": 2},
             )
-            assert not result.is_error
+            if result.is_error:
+                raise RuntimeError(f"MCP call failed: {result.content}")
             text = next(
                 item.text for item in result.content if isinstance(item, TextContent)
             )
+            if text.startswith(("Error:", "Provider error:", "Error fetching images:")):
+                raise RuntimeError(text)
             payload = json.loads(text)
             print(payload["count"], [img["license"] for img in payload["results"]])
 

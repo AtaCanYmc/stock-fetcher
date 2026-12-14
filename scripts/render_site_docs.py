@@ -27,6 +27,10 @@ GUIDES = {
         "Provider plugins",
         "Package a scraper or API client as a stock-fetcher plugin.",
     ),
+    "public_api": (
+        "Public API and compatibility",
+        "Supported SDK interfaces, cursor behavior, and compatibility policy.",
+    ),
 }
 MARKDOWN = MarkdownIt().enable("table")
 
@@ -79,6 +83,10 @@ def render_guide(name: str) -> str:
                     f"{REPOSITORY}/blob/main/README.md#{parts.fragment}"
                     if parts.fragment
                     else "index.html",
+                )
+            elif parts.path == "../CONTRIBUTING.md":
+                child.attrSet(
+                    "href", f"{REPOSITORY}/blob/main/CONTRIBUTING.md#{parts.fragment}"
                 )
 
     content = MARKDOWN.renderer.render(tokens, MARKDOWN.options, {})

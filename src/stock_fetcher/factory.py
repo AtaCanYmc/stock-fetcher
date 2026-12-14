@@ -90,7 +90,7 @@ class ClientFactory:
         return plugins
 
     @staticmethod
-    def _validate_plugin(client: Type[ProviderClient], name: str) -> None:
+    def _validate_plugin(client: object, name: str) -> Type[ProviderClient]:
         if (
             not isinstance(client, type)
             or not issubclass(client, ProviderClient)
@@ -123,6 +123,7 @@ class ClientFactory:
             raise ProviderPluginError(
                 f"Provider '{name}' must accept api_key and cache keyword arguments."
             ) from None
+        return client
 
     @classmethod
     def register(cls, client: Type[ProviderClient]) -> None:
@@ -170,8 +171,7 @@ class ClientFactory:
             raise ProviderPluginError(
                 f"Could not load provider plugin '{name}'."
             ) from None
-        cls._validate_plugin(client, name)
-        return client
+        return cls._validate_plugin(client, name)
 
     @classmethod
     def get(
@@ -277,7 +277,7 @@ class ClientFactory:
         async def _query_single(provider: str) -> ProviderSearchOutcome:
             try:
                 env_key = cls.provider_type(provider).api_key_env
-                api_key = keys_map.get(provider) or (
+                api_key = keys_map.get(provider, "") or (
                     os.getenv(env_key, "") if env_key else ""
                 )
                 client = cls.get(provider, api_key=api_key, cache=cache)

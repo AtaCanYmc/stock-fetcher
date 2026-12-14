@@ -33,13 +33,43 @@ all = [
     "mcp>=2,<3"
 ]
 dev = [
+    "mypy>=2.4,<3",
     "pre-commit",
     "ruff",
+    "twine",
     "vcrpy"
 ]
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+stock_fetcher = ["py.typed"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+follow_imports = "silent"
+plugins = ["pydantic.mypy"]
+files = [
+    "src/stock_fetcher/__init__.py",
+    "src/stock_fetcher/base.py",
+    "src/stock_fetcher/exceptions.py",
+    "src/stock_fetcher/factory.py",
+    "src/stock_fetcher/models.py",
+    "src/stock_fetcher/pagination.py",
+    "src/stock_fetcher/provider.py",
+    "src/stock_fetcher/mcp/server.py",
+    "src/stock_fetcher/clients/openverse.py",
+    "src/stock_fetcher/clients/pexels.py",
+    "src/stock_fetcher/clients/pixabay.py",
+    "src/stock_fetcher/clients/unsplash.py",
+    "src/stock_fetcher/clients/wikimedia.py",
+    "tests/typecheck_public_api.py",
+]
+
+[tool.pydantic-mypy]
+init_typed = true
 
 [tool.ruff]
 line-length = 88

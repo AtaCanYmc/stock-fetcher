@@ -5,9 +5,52 @@ on:
     types: [published]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: pypi-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  verify-distributions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a release tag
+        run: test "$GITHUB_REF_TYPE" = tag
+
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+
+      - name: Build a wheel and source distribution
+        run: |
+          python -m pip install build twine
+          python -m build
+
+      - name: Verify release tag and distributions
+        run: |
+          version=$(python -c 'import sys; from packaging.utils import parse_wheel_filename; print(parse_wheel_filename(sys.argv[1])[1])' dist/*.whl)
+          case "$GITHUB_REF_NAME" in
+            "v$version"|"stock-fetcher-v$version") ;;
+            *) echo "Release tag $GITHUB_REF_NAME does not match package version $version." >&2; exit 1 ;;
+          esac
+          bash scripts/check_distributions.sh dist
+
+      - name: Upload verified distributions
+        uses: actions/upload-artifact@v7
+        with:
+          name: verified-distributions
+          path: dist/
+          if-no-files-found: error
+
   pypi-publish:
     name: Upload release to PyPI
+    needs: verify-distributions
     runs-on: ubuntu-latest
     # Specifies the environment for PyPI Trusted Publishing
     environment:
@@ -20,21 +63,11 @@ jobs:
       contents: read
 
     steps:
-    - name: Checkout Code
-      uses: actions/checkout@v7
-
-    - name: Set up Python
-      uses: actions/setup-python@v7
+    - name: Download verified distributions
+      uses: actions/download-artifact@v8
       with:
-        python-version: "3.10"
-
-    - name: Install build tools
-      run: >-
-        python -m pip install build --user
-
-    - name: Build a binary wheel and a source tarball
-      run: >-
-        python -m build
+        name: verified-distributions
+        path: dist/
 
     - name: Publish package distributions to PyPI
       uses: pypa/gh-action-pypi-publish@release/v1

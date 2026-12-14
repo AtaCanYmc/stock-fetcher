@@ -29,6 +29,7 @@
 
 ## v1.0 readiness
 
-- [ ] Document the supported SDK interfaces, cursor behavior, machine-readable CLI output, and MCP schema. Include the compatibility policy for `StockImage` dictionary-style access and a migration path for any planned deprecation.
-- [ ] Introduce type checking at the model and public API boundaries, then expand it across provider implementations as their contracts settle.
-- [ ] Require the installed-package checks, offline provider regressions, and release artifact checks to pass before declaring the public interfaces stable.
+- [x] Document the supported SDK interfaces, cursor behavior, machine-readable CLI output, and MCP schema. Keep `StockImage` dictionary-style access and its `url` alias supported in v1.0, with an attribute-based migration path. [Public API and compatibility](docs/public_api.md)
+- [x] Run strict type checking at the model, SDK, and MCP boundaries and across the Openverse, Pexels, Pixabay, Unsplash, and Wikimedia provider clients. Include the typing marker in installed distributions. [Type checking configuration](pyproject.toml)
+- [x] Gate Release Please and PyPI publication on distribution checks, clean installs, entry point smoke tests, and offline provider regressions. [CI workflow](.github/workflows/ci.yml), [PyPI workflow](.github/workflows/cd.yml)
+- [ ] Declare the public interfaces stable once the v1.0 release candidate passes the required checks.

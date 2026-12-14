@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from io import StringIO
 from unittest.mock import MagicMock, patch
 
 from typer.testing import CliRunner
@@ -152,6 +153,60 @@ class EndToEndCLITest(unittest.TestCase):
             args, kwargs = mock_search.call_args
             self.assertEqual(kwargs.get("page"), 3)
             self.assertEqual(kwargs.get("limit"), 10)
+
+    def test_empty_search_keeps_stdout_machine_readable(self):
+        base_columns = ["id", "source", "url_page", "url_original", "title"]
+        cases = (
+            ("JSON", [], "[]\n"),
+            ("csv", [], ",".join(base_columns) + "\n"),
+            (
+                "csv",
+                ["--include-license"],
+                ",".join([*base_columns, "license", "license_url", "attribution"])
+                + "\n",
+            ),
+            ("urls", [], ""),
+        )
+        with patch(
+            "stock_fetcher.clients.wikimedia.WikimediaClient.search", return_value=[]
+        ):
+            for format_name, flags, expected in cases:
+                with self.subTest(format=format_name, flags=flags):
+                    result = self.runner.invoke(
+                        app, ["search", "wikimedia", "empty", "-f", format_name, *flags]
+                    )
+                    self.assertEqual(result.exit_code, 0)
+                    self.assertEqual(result.stdout.replace("\r\n", "\n"), expected)
+                    self.assertEqual(result.stderr, "")
+            result = self.runner.invoke(app, ["search", "wikimedia", "empty"])
+            self.assertIn("No images found", result.stdout)
+
+    def test_machine_output_handles_special_csv_characters_and_url_fallback(self):
+        sample = StockImage(
+            id="edge-1",
+            source="wikimedia",
+            url_page="https://example.test/page",
+            url_original="N/A",
+            title='Kıyı, "gece"\nLake',
+        )
+        with patch(
+            "stock_fetcher.clients.wikimedia.WikimediaClient.search",
+            return_value=[sample],
+        ):
+            csv_result = self.runner.invoke(
+                app, ["search", "wikimedia", "lake", "-f", "csv", "--include-license"]
+            )
+            url_result = self.runner.invoke(
+                app, ["search", "wikimedia", "lake", "-f", "urls"]
+            )
+        self.assertEqual(csv_result.exit_code, 0)
+        row = next(csv.DictReader(StringIO(csv_result.stdout, newline="")))
+        self.assertEqual(row["title"], sample.title)
+        self.assertEqual(
+            (row["license"], row["license_url"], row["attribution"]), ("", "", "")
+        )
+        self.assertEqual(url_result.exit_code, 0)
+        self.assertEqual(url_result.stdout, sample.url_page + "\n")
 
     def test_e2e_cli_find_command(self):
         sample_img = StockImage(
@@ -328,6 +383,39 @@ class EndToEndCLITest(unittest.TestCase):
             )
             self.assertEqual(empty_payload["count"], 0)
             self.assertEqual(empty_payload["results"], [])
+
+    def test_mcp_rejects_nul_only_term_and_clamps_limits(self):
+        with patch(
+            "stock_fetcher.clients.wikimedia.WikimediaClient.search", return_value=[]
+        ) as search:
+            self.assertEqual(
+                search_images(provider="wikimedia", term=" \0 "),
+                "Error: Search term cannot be empty.",
+            )
+            search.assert_not_called()
+            for limit, expected in ((-5, 1), (99, 30)):
+                with self.subTest(limit=limit):
+                    payload = json.loads(
+                        search_images(
+                            provider=" WiKiMeDiA ",
+                            term="  cliff  ",
+                            limit=limit,
+                            page=7,
+                            cursor="p2",
+                        )
+                    )
+                    self.assertEqual(
+                        payload,
+                        {
+                            "provider": "wikimedia",
+                            "term": "cliff",
+                            "count": 0,
+                            "results": [],
+                        },
+                    )
+                    search.assert_called_with(
+                        "cliff", limit=expected, page=7, cursor="p2"
+                    )
 
 
 if __name__ == "__main__":

@@ -1,12 +1,10 @@
 name: Release Please
 
 on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -14,8 +12,24 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
+      - name: Check that CI validated the current main commit
+        id: checked
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          echo "current=$([[ "$current_sha" == "$GITHUB_SHA" ]] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
       - uses: googleapis/release-please-action@v5
+        if: steps.checked.outputs.current == 'true'
         id: release
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+
+      - name: Start the verified PyPI workflow for the new release tag
+        if: steps.release.outputs.release_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag_name }}
+        run: gh workflow run cd.yml --repo "$GITHUB_REPOSITORY" --ref "$RELEASE_TAG"
