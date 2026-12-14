@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.5.0](https://github.com/AtaCanYmc/stock-fetcher/compare/stock-fetcher-v0.4.0...stock-fetcher-v0.5.0) (2026-12-14)
+
+
+### Features
+
+* **cache:** enhance caching mechanism to honor Cache-Control headers and support API key-specific cache keys ([53a5c99](https://github.com/AtaCanYmc/stock-fetcher/commit/53a5c992e68b18f50abd3858119341350fc4a1f7))
+* **ci:** add smoke tests for MCP stdio and update dependencies ([f118c8e](https://github.com/AtaCanYmc/stock-fetcher/commit/f118c8ee38bc4ea4685ae9d31cbff4fbb87e0cd5))
+* **collection:** add stock-fetcher API collection with multiple providers and example requests ([adbe99e](https://github.com/AtaCanYmc/stock-fetcher/commit/adbe99e1781cc59fcdeb0ffb9a177314d12ac2e6))
+* **docs:** add provider plugin validation checklist and provider matrix reference ([e90f043](https://github.com/AtaCanYmc/stock-fetcher/commit/e90f043c9b61db2759144ef5e566bc178c374c0e))
+* **docs:** enhance documentation with new command examples and validation details ([70bb43d](https://github.com/AtaCanYmc/stock-fetcher/commit/70bb43dda7031c893534bf3012680860a1cb3467))
+* **docs:** expand CLI and MCP manuals with comprehensive search examples and response formats ([5dabc10](https://github.com/AtaCanYmc/stock-fetcher/commit/5dabc102c9ac4d55275f9a9b285b1c38f2a13b00))
+* **download:** enhance image download process with atomic file replacement and improved error handling ([64ccae6](https://github.com/AtaCanYmc/stock-fetcher/commit/64ccae65b17f65abc05e959b11ee1d02a56f3872))
+* **makefile:** enhance Makefile for improved development setup and commands ([bced15b](https://github.com/AtaCanYmc/stock-fetcher/commit/bced15bc24f6a9ac0eaa267467a07f108ba5a1e3))
+* **metadata:** update descriptions to reflect stock and openly licensed image support, add license and attribution fields to StockImage model ([b97bf84](https://github.com/AtaCanYmc/stock-fetcher/commit/b97bf84f4706c82fca9d0173231968081a3b45f4))
+* **pagination:** unify pagination handling across providers with improved cursor and offset logic ([63132d1](https://github.com/AtaCanYmc/stock-fetcher/commit/63132d1b2cb6672b27676eff1e925ef746748e32))
+* **pexels:** implement PexelsWebClient for keyless web search and enhance PexelsClient to utilize it ([e7f251e](https://github.com/AtaCanYmc/stock-fetcher/commit/e7f251e519caa3623a5abb790b1d3d683e1b8e88))
+* **pexels:** update web client to support keyless search routes and enhance error handling ([a39095b](https://github.com/AtaCanYmc/stock-fetcher/commit/a39095b14ee6c22cfbba085f679b7500b1a9aaa6))
+* **pixabay, unsplash:** implement web client support for keyless searches and enhance error handling ([4d73686](https://github.com/AtaCanYmc/stock-fetcher/commit/4d736863815dc9c5c26875be10a5762f131bbfb0))
+* **pre-commit:** update ruff version to v0.17.7 and align configuration with pyproject.toml ([e9e9701](https://github.com/AtaCanYmc/stock-fetcher/commit/e9e970131c83720d2525c1320d503fd1931d9c69))
+* **provider:** implement provider plugin architecture and enhance client classes for improved search functionality ([eb1cdf8](https://github.com/AtaCanYmc/stock-fetcher/commit/eb1cdf8456019ffe4e9db8158b7f2e59e58fe493))
+* **rate-limit:** implement credential-scoped quota isolation and enhanced Retry-After parsing ([aa1d025](https://github.com/AtaCanYmc/stock-fetcher/commit/aa1d025ffac984a2e695d17179c4a01965ed3aa2))
+* **search:** implement detailed multi-provider search outcomes with status reporting ([21815e9](https://github.com/AtaCanYmc/stock-fetcher/commit/21815e9c1967d257ab618a032bd39d63407bca58))
+* **site:** redesign the project showcase and reference ([17a2744](https://github.com/AtaCanYmc/stock-fetcher/commit/17a27442b0cfc09374d23657b3c63192173f31ef))
+
+
+### Bug Fixes
+
+* **security:** replace URL substring checks with parsed host validation ([b78404d](https://github.com/AtaCanYmc/stock-fetcher/commit/b78404db884001a7783fb162b52782483dc2b597))
+* **site:** clarify license availability in link previews ([4b9d525](https://github.com/AtaCanYmc/stock-fetcher/commit/4b9d525dac4be2ca0a5c209812b232eca2e80f3f))
+
+
+### Documentation
+
+* add AGENTS.md for project overview and setup instructions ([492d294](https://github.com/AtaCanYmc/stock-fetcher/commit/492d294dbecdb9d78b86808b2b82a5edf035cc78))
+* add PyPI version badge to README ([41c840a](https://github.com/AtaCanYmc/stock-fetcher/commit/41c840aa570e42e961dc41806070bc9208e4b0d6))
+* **api_keys_guide:** update Pexels API key information and provide alternatives for image search ([b23bfd2](https://github.com/AtaCanYmc/stock-fetcher/commit/b23bfd2daac8f3b13b6981471217f9fba4ea83c0))
+* update ROADMAP.md with next maintenance and feature cycles ([96dad02](https://github.com/AtaCanYmc/stock-fetcher/commit/96dad02c95092310e00f790eb8de974112341ee5))
+* upgrade README diagrams with custom dark-themed SVGs ([efffee7](https://github.com/AtaCanYmc/stock-fetcher/commit/efffee7e281007e5ce46a9df7910d17943b0bac3))
+
 ## [0.4.0](https://github.com/AtaCanYmc/stock-fetcher/compare/stock-fetcher-v0.3.0...stock-fetcher-v0.4.0) (2026-11-20)
 
 
