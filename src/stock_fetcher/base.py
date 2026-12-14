@@ -24,6 +24,36 @@ from .rate_limit import (
 )
 
 
+def mask_credentials(error: Any, api_key: str = "") -> str:
+    """Mask credentials and common auth parameters from error messages."""
+    err_msg = str(error)
+    if api_key:
+        err_msg = err_msg.replace(api_key, "***")
+        try:
+            q1 = quote(api_key)
+            if q1 != api_key:
+                err_msg = err_msg.replace(q1, "***")
+            q2 = quote_plus(api_key)
+            if q2 != api_key and q2 != q1:
+                err_msg = err_msg.replace(q2, "***")
+        except Exception:
+            pass
+
+    err_msg = re.sub(
+        r"(key|client_id|access_key|token|api_key)=([a-zA-Z0-9_\-\.]+)",
+        r"\1=***",
+        err_msg,
+        flags=re.IGNORECASE,
+    )
+    err_msg = re.sub(
+        r"(Bearer\s+)([a-zA-Z0-9_\-\.]+)",
+        r"\1***",
+        err_msg,
+        flags=re.IGNORECASE,
+    )
+    return err_msg
+
+
 class BaseFetcher(ABC):
     """Abstract base class for all image fetcher clients."""
 
@@ -47,10 +77,17 @@ class BaseFetcher(ABC):
         """Normalized lowercase provider name."""
         pass
 
+    def _quota_credential(self, api_key: Optional[str] = None) -> str:
+        if not self._cache_uses_api_key:
+            return ""
+        return self.api_key if api_key is None else api_key
+
     @property
     def rate_limit_info(self) -> Optional[RateLimitInfo]:
         """Return the most recently parsed rate limit information for this provider."""
-        return self.rate_limiter.get_rate_limit(self.name)
+        return self.rate_limiter.get_rate_limit(
+            self.name, credential=self._quota_credential()
+        )
 
     @staticmethod
     def sanitize_search_params(
@@ -113,39 +150,8 @@ class BaseFetcher(ABC):
 
     def _mask_error(self, exc: Exception, *, api_key: Optional[str] = None) -> str:
         """Mask credentials from exception messages before surfacing to callers."""
-        err_msg = str(exc)
         credential = self.api_key if api_key is None else api_key
-        if not credential:
-            return err_msg
-
-        # Raw key
-        err_msg = err_msg.replace(credential, "***")
-
-        # Percent-encoded variants
-        try:
-            q1 = quote(credential)
-            if q1 != credential:
-                err_msg = err_msg.replace(q1, "***")
-            q2 = quote_plus(credential)
-            if q2 != credential and q2 != q1:
-                err_msg = err_msg.replace(q2, "***")
-        except Exception:
-            pass
-
-        # Regex masking for common authentication parameters in URLs and headers
-        err_msg = re.sub(
-            r"(key|client_id|access_key|token|api_key)=([a-zA-Z0-9_\-\.]+)",
-            r"\1=***",
-            err_msg,
-            flags=re.IGNORECASE,
-        )
-        err_msg = re.sub(
-            r"(Bearer\s+)([a-zA-Z0-9_\-\.]+)",
-            r"\1***",
-            err_msg,
-            flags=re.IGNORECASE,
-        )
-        return err_msg
+        return mask_credentials(exc, api_key=credential)
 
     def _cache_key(
         self,
@@ -207,6 +213,8 @@ class BaseFetcher(ABC):
         client: httpx.Client,
         method: str,
         url: str,
+        *,
+        api_key: Optional[str] = None,
         **kwargs: Any,
     ) -> httpx.Response:
         """Execute a synchronous HTTP request with adaptive pacing and exponential backoff on 429."""
@@ -215,10 +223,12 @@ class BaseFetcher(ABC):
         else:
             fetcher = lambda: client.request(method, url, **kwargs)  # noqa: E731
 
+        credential = self._quota_credential(api_key)
         return self.rate_limiter.execute_sync(
             fetch_func=fetcher,
             provider=self.name,
-            mask_error_func=self._mask_error,
+            credential=credential,
+            mask_error_func=lambda exc: self._mask_error(exc, api_key=credential),
         )
 
     async def _arequest_with_retry(
@@ -226,6 +236,8 @@ class BaseFetcher(ABC):
         client: httpx.AsyncClient,
         method: str,
         url: str,
+        *,
+        api_key: Optional[str] = None,
         **kwargs: Any,
     ) -> httpx.Response:
         """Execute an asynchronous HTTP request with adaptive pacing and exponential backoff on 429."""
@@ -234,10 +246,12 @@ class BaseFetcher(ABC):
         else:
             afetcher = lambda: client.request(method, url, **kwargs)  # noqa: E731
 
+        credential = self._quota_credential(api_key)
         return await self.rate_limiter.execute_async(
             afetch_func=afetcher,
             provider=self.name,
-            mask_error_func=self._mask_error,
+            credential=credential,
+            mask_error_func=lambda exc: self._mask_error(exc, api_key=credential),
         )
 
     @abstractmethod

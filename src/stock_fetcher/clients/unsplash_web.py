@@ -269,7 +269,9 @@ class UnsplashWebClient(ProviderClient):
                     "Unsplash",
                 )
         except httpx.HTTPError as exc:
-            raise APIConnectionError(f"Unsplash web search failed: {exc}") from exc
+            raise APIConnectionError(
+                f"Unsplash web search failed: {self._mask_error(exc)}"
+            ) from exc
 
     async def _afetch(self, url: httpx.URL) -> httpx.Response:
         try:
@@ -294,7 +296,9 @@ class UnsplashWebClient(ProviderClient):
                     "Unsplash",
                 )
         except httpx.HTTPError as exc:
-            raise APIConnectionError(f"Unsplash web search failed: {exc}") from exc
+            raise APIConnectionError(
+                f"Unsplash web search failed: {self._mask_error(exc)}"
+            ) from exc
 
     def fetch_page(self, query: SearchRequest) -> SearchPage:
         """Fetch and parse a free Unsplash photo listing."""

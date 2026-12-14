@@ -3,9 +3,9 @@ import os
 import sys
 
 try:
-    from mcp.server.fastmcp import FastMCP
+    from mcp.server import MCPServer
 
-    mcp = FastMCP("stock_fetcher")
+    mcp = MCPServer("stock_fetcher")
     tool = mcp.tool
 except ModuleNotFoundError:
     mcp = None
@@ -17,6 +17,7 @@ except ModuleNotFoundError:
         return decorator
 
 
+from ..base import mask_credentials
 from ..exceptions import ProviderNotFoundError, StockFetcherError
 from ..factory import ClientFactory
 
@@ -79,9 +80,7 @@ def search_images(
         return f"Provider error: {e}"
     except StockFetcherError as e:
         # Avoid leaking raw credentials in error responses
-        clean_msg = str(e)
-        if api_key and api_key in clean_msg:
-            clean_msg = clean_msg.replace(api_key, "***")
+        clean_msg = mask_credentials(e, api_key=api_key)
         return f"Error fetching images: {clean_msg}"
 
 

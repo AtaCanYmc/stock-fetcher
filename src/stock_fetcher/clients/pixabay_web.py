@@ -150,7 +150,9 @@ class PixabayWebClient(ProviderClient):
                     "Pixabay",
                 )
         except httpx.HTTPError as exc:
-            raise APIConnectionError(f"Pixabay web search failed: {exc}") from exc
+            raise APIConnectionError(
+                f"Pixabay web search failed: {self._mask_error(exc)}"
+            ) from exc
 
     async def _afetch(self, url: httpx.URL) -> httpx.Response:
         try:
@@ -175,7 +177,9 @@ class PixabayWebClient(ProviderClient):
                     "Pixabay",
                 )
         except httpx.HTTPError as exc:
-            raise APIConnectionError(f"Pixabay web search failed: {exc}") from exc
+            raise APIConnectionError(
+                f"Pixabay web search failed: {self._mask_error(exc)}"
+            ) from exc
 
     def fetch_page(self, query: SearchRequest) -> SearchPage:
         """Fetch and parse a Pixabay photo listing."""

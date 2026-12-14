@@ -1,4 +1,4 @@
-"""Verify MCP tool discovery and invocation from an installed wheel over stdio."""
+"""Verify MCP v2 tool schema and invocation from an installed wheel over stdio."""
 
 import asyncio
 import sys
@@ -17,17 +17,37 @@ async def check_stdio() -> None:
             await session.initialize()
 
             tools = await session.list_tools()
-            assert "search_images" in {tool.name for tool in tools.tools}
+            by_name = {tool.name: tool for tool in tools.tools}
+            assert "search_images" in by_name, tools
 
-            result = await session.call_tool(
+            search_tool = by_name["search_images"]
+            schema = search_tool.input_schema
+            assert set(schema.get("required", ())) >= {"provider", "term"}, schema
+            properties = schema.get("properties", {})
+            for field in ("provider", "term", "limit", "page", "cursor", "api_key"):
+                assert field in properties, schema
+            assert "copyright-free" not in (search_tool.description or "").lower()
+
+            empty_result = await session.call_tool(
                 "search_images", arguments={"provider": "wikimedia", "term": ""}
             )
-            assert not result.isError, result
+            assert not empty_result.is_error, empty_result
             assert any(
                 isinstance(item, TextContent)
                 and item.text == "Error: Search term cannot be empty."
-                for item in result.content
-            ), result
+                for item in empty_result.content
+            ), empty_result
+
+            unknown_result = await session.call_tool(
+                "search_images",
+                arguments={"provider": "nonexistent_provider", "term": "sky"},
+            )
+            assert not unknown_result.is_error, unknown_result
+            assert any(
+                isinstance(item, TextContent)
+                and item.text.startswith("Provider error:")
+                for item in unknown_result.content
+            ), unknown_result
 
 
 if __name__ == "__main__":

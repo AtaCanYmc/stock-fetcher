@@ -1,7 +1,10 @@
 import asyncio
+import hashlib
 import random
 import time
 from dataclasses import asdict, dataclass
+from datetime import timezone
+from email.utils import parsedate_to_datetime
 from typing import Any, Callable, Coroutine, Dict, Optional
 
 import httpx
@@ -16,22 +19,46 @@ class RateLimitInfo:
     remaining: Optional[int] = None
     limit: Optional[int] = None
     reset_seconds: Optional[float] = None
+    recorded_at: Optional[float] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
 
-def parse_rate_limit_headers(headers: Any) -> RateLimitInfo:
+def _parse_retry_after(raw_value: Any, current_time: float) -> Optional[float]:
+    """Parse a Retry-After header value in numeric seconds or HTTP-date format."""
+    text = str(raw_value).strip()
+    if not text:
+        return None
+    try:
+        return max(0.0, float(text))
+    except (ValueError, TypeError):
+        pass
+    try:
+        parsed_dt = parsedate_to_datetime(text)
+    except (ValueError, TypeError, IndexError):
+        return None
+    if parsed_dt is None:
+        return None
+    if parsed_dt.tzinfo is None:
+        parsed_dt = parsed_dt.replace(tzinfo=timezone.utc)
+    return max(0.0, parsed_dt.timestamp() - current_time)
+
+
+def parse_rate_limit_headers(
+    headers: Any, *, now: Optional[float] = None
+) -> RateLimitInfo:
     """Extract standard rate limit and backoff headers case-insensitively.
 
     Supports:
         - X-RateLimit-Remaining / X-Ratelimit-Remaining / RateLimit-Remaining
         - X-RateLimit-Limit / X-Ratelimit-Limit / RateLimit-Limit
-        - Retry-After (seconds or delta)
+        - Retry-After (numeric seconds or RFC 9110 / HTTP-date)
         - X-RateLimit-Reset / X-Ratelimit-Reset (seconds or epoch timestamp)
     """
+    current_time = time.time() if now is None else now
     if not headers or not hasattr(headers, "get"):
-        return RateLimitInfo()
+        return RateLimitInfo(recorded_at=current_time)
 
     def _get_val(*keys: str) -> Optional[Any]:
         for k in keys:
@@ -72,10 +99,7 @@ def parse_rate_limit_headers(headers: Any) -> RateLimitInfo:
     reset_seconds: Optional[float] = None
     raw_retry = _get_val("retry-after")
     if raw_retry is not None:
-        try:
-            reset_seconds = max(0.0, float(raw_retry))
-        except (ValueError, TypeError):
-            pass
+        reset_seconds = _parse_retry_after(raw_retry, current_time)
 
     if reset_seconds is None:
         raw_reset = _get_val(
@@ -88,7 +112,7 @@ def parse_rate_limit_headers(headers: Any) -> RateLimitInfo:
                 num = float(raw_reset)
                 # If Unix epoch timestamp (> 1e9), calculate delta from now
                 if num > 1_000_000_000:
-                    reset_seconds = max(0.0, num - time.time())
+                    reset_seconds = max(0.0, num - current_time)
                 else:
                     reset_seconds = max(0.0, num)
             except (ValueError, TypeError):
@@ -101,11 +125,12 @@ def parse_rate_limit_headers(headers: Any) -> RateLimitInfo:
         remaining=remaining,
         limit=limit,
         reset_seconds=reset_seconds,
+        recorded_at=current_time,
     )
 
 
 class AdaptiveRateLimiter:
-    """Manages adaptive throttling, rate limit header tracking, and exponential backoff."""
+    """Manages credential-scoped adaptive throttling, header tracking, and backoff."""
 
     def __init__(
         self,
@@ -118,24 +143,43 @@ class AdaptiveRateLimiter:
         self.max_retries = max_retries
         self._provider_limits: Dict[str, RateLimitInfo] = {}
 
-    def get_rate_limit(self, provider: str) -> Optional[RateLimitInfo]:
-        """Return the most recent rate limit information for a given provider."""
-        return self._provider_limits.get(provider.lower())
+    @staticmethod
+    def _scope_key(provider: str, credential: str = "") -> str:
+        base = provider.lower()
+        if not credential:
+            return base
+        digest = hashlib.sha256(credential.encode("utf-8")).hexdigest()[:16]
+        return f"{base}:{digest}"
 
-    def record_response(self, provider: str, response: httpx.Response) -> RateLimitInfo:
+    def get_rate_limit(
+        self, provider: str, *, credential: str = ""
+    ) -> Optional[RateLimitInfo]:
+        """Return the most recent rate limit information for a provider and credential scope."""
+        return self._provider_limits.get(self._scope_key(provider, credential))
+
+    def record_response(
+        self,
+        provider: str,
+        response: httpx.Response,
+        *,
+        credential: str = "",
+        now: Optional[float] = None,
+    ) -> RateLimitInfo:
         """Parse and store rate limit status from response headers."""
-        info = parse_rate_limit_headers(response.headers)
-        self._provider_limits[provider.lower()] = info
+        info = parse_rate_limit_headers(response.headers, now=now)
+        self._provider_limits[self._scope_key(provider, credential)] = info
         return info
 
     def calculate_backoff(
         self,
         attempt: int,
         response: Optional[httpx.Response] = None,
+        *,
+        now: Optional[float] = None,
     ) -> float:
         """Determine backoff duration in seconds using Retry-After header or exponential backoff with jitter."""
         if response is not None:
-            info = parse_rate_limit_headers(response.headers)
+            info = parse_rate_limit_headers(response.headers, now=now)
             if info.reset_seconds is not None and info.reset_seconds > 0:
                 return min(info.reset_seconds, self.max_delay)
 
@@ -144,16 +188,33 @@ class AdaptiveRateLimiter:
         backoff = self.base_delay * (2**attempt) + jitter
         return min(backoff, self.max_delay)
 
-    def get_pacing_delay(self, provider: str) -> float:
-        """Calculate a proactive pacing delay if the provider is nearing quota exhaustion (remaining <= 1)."""
-        info = self.get_rate_limit(provider)
+    def get_pacing_delay(
+        self,
+        provider: str,
+        *,
+        credential: str = "",
+        now: Optional[float] = None,
+    ) -> float:
+        """Calculate a proactive pacing delay accounting for elapsed time since the last response."""
+        info = self.get_rate_limit(provider, credential=credential)
         if not info:
             return 0.0
 
         if info.remaining is not None and info.remaining <= 1:
-            if info.reset_seconds is not None and 0.0 < info.reset_seconds <= 3.0:
-                return min(info.reset_seconds, 1.0)
-            return 0.5  # Safe pacing pause for burst protection
+            current_time = time.time() if now is None else now
+            elapsed = (
+                max(0.0, current_time - info.recorded_at)
+                if info.recorded_at is not None
+                else 0.0
+            )
+            if info.reset_seconds is not None:
+                remaining_reset = info.reset_seconds - elapsed
+                if remaining_reset <= 0.0:
+                    return 0.0
+                if remaining_reset <= 3.0:
+                    return min(remaining_reset, 1.0)
+                return 0.5
+            return max(0.0, 0.5 - elapsed)
         return 0.0
 
     def execute_sync(
@@ -161,9 +222,11 @@ class AdaptiveRateLimiter:
         fetch_func: Callable[[], httpx.Response],
         provider: str,
         mask_error_func: Optional[Callable[[Exception], str]] = None,
+        *,
+        credential: str = "",
     ) -> httpx.Response:
         """Execute a synchronous HTTP request with proactive pacing and exponential backoff on 429."""
-        pacing = self.get_pacing_delay(provider)
+        pacing = self.get_pacing_delay(provider, credential=credential)
         if pacing > 0:
             time.sleep(pacing)
 
@@ -172,7 +235,7 @@ class AdaptiveRateLimiter:
         for attempt in range(self.max_retries + 1):
             response = fetch_func()
             last_response = response
-            self.record_response(provider, response)
+            self.record_response(provider, response, credential=credential)
 
             # Retry on 429 (Too Many Requests) or transient 503 (Service Unavailable)
             if response.status_code in (429, 503):
@@ -181,7 +244,7 @@ class AdaptiveRateLimiter:
                     time.sleep(delay)
                     continue
                 else:
-                    info = self.get_rate_limit(provider)
+                    info = self.get_rate_limit(provider, credential=credential)
                     retry_sec = info.reset_seconds if info else None
                     msg = (
                         f"Rate limit exceeded for provider '{provider}' "
@@ -202,9 +265,11 @@ class AdaptiveRateLimiter:
         afetch_func: Callable[[], Coroutine[Any, Any, httpx.Response]],
         provider: str,
         mask_error_func: Optional[Callable[[Exception], str]] = None,
+        *,
+        credential: str = "",
     ) -> httpx.Response:
         """Execute an asynchronous HTTP request with proactive pacing and exponential backoff on 429."""
-        pacing = self.get_pacing_delay(provider)
+        pacing = self.get_pacing_delay(provider, credential=credential)
         if pacing > 0:
             await asyncio.sleep(pacing)
 
@@ -213,7 +278,7 @@ class AdaptiveRateLimiter:
         for attempt in range(self.max_retries + 1):
             response = await afetch_func()
             last_response = response
-            self.record_response(provider, response)
+            self.record_response(provider, response, credential=credential)
 
             if response.status_code in (429, 503):
                 if attempt < self.max_retries:
@@ -221,7 +286,7 @@ class AdaptiveRateLimiter:
                     await asyncio.sleep(delay)
                     continue
                 else:
-                    info = self.get_rate_limit(provider)
+                    info = self.get_rate_limit(provider, credential=credential)
                     retry_sec = info.reset_seconds if info else None
                     msg = (
                         f"Rate limit exceeded for provider '{provider}' "

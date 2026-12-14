@@ -426,6 +426,168 @@ class RateLimiterTest(unittest.TestCase):
         finally:
             loop.close()
 
+    def test_retry_after_http_date_and_seconds_parsing(self):
+        from email.utils import formatdate
+
+        now = 1_700_000_000.0
+        future_date = formatdate(now + 120.0, usegmt=True)
+        past_date = formatdate(now - 30.0, usegmt=True)
+
+        info_future = parse_rate_limit_headers({"Retry-After": future_date}, now=now)
+        self.assertAlmostEqual(info_future.reset_seconds, 120.0, delta=1.0)
+        self.assertEqual(info_future.recorded_at, now)
+
+        info_past = parse_rate_limit_headers({"Retry-After": past_date}, now=now)
+        self.assertEqual(info_past.reset_seconds, 0.0)
+
+        info_invalid = parse_rate_limit_headers({"Retry-After": "not-a-date"}, now=now)
+        self.assertIsNone(info_invalid.reset_seconds)
+
+        info_capped = parse_rate_limit_headers({"Retry-After": "999999"}, now=now)
+        self.assertEqual(info_capped.reset_seconds, 86400.0)
+
+    def test_credential_scoped_quota_isolation_and_elapsed_time_pacing(self):
+        limiter = AdaptiveRateLimiter()
+        t0 = 1_700_000_000.0
+
+        low_resp = MagicMock(spec=httpx.Response)
+        low_resp.headers = {
+            "X-RateLimit-Remaining": "1",
+            "X-RateLimit-Reset": "2.0",
+        }
+        high_resp = MagicMock(spec=httpx.Response)
+        high_resp.headers = {
+            "X-RateLimit-Remaining": "100",
+            "X-RateLimit-Reset": "60",
+        }
+
+        limiter.record_response("pexels", low_resp, credential="secret-key-a", now=t0)
+        limiter.record_response("pexels", high_resp, credential="secret-key-b", now=t0)
+
+        # Raw credentials must never appear in internal scope keys
+        for key in limiter._provider_limits:
+            self.assertNotIn("secret-key-a", key)
+            self.assertNotIn("secret-key-b", key)
+
+        # Credential A is paced; Credential B is unaffected
+        self.assertEqual(
+            limiter.get_pacing_delay("pexels", credential="secret-key-b", now=t0), 0.0
+        )
+        self.assertEqual(
+            limiter.get_pacing_delay("pexels", credential="secret-key-a", now=t0), 1.0
+        )
+        # After 1.5s elapsed, remaining reset is 0.5s
+        self.assertAlmostEqual(
+            limiter.get_pacing_delay("pexels", credential="secret-key-a", now=t0 + 1.5),
+            0.5,
+            delta=1e-6,
+        )
+        # After 2.5s elapsed, window has reset -> no pacing
+        self.assertEqual(
+            limiter.get_pacing_delay("pexels", credential="secret-key-a", now=t0 + 2.5),
+            0.0,
+        )
+
+        # Without reset_seconds, burst pause decays with elapsed time
+        no_reset_resp = MagicMock(spec=httpx.Response)
+        no_reset_resp.headers = {"X-RateLimit-Remaining": "0"}
+        limiter.record_response(
+            "unsplash", no_reset_resp, credential="secret-key-c", now=t0
+        )
+        self.assertAlmostEqual(
+            limiter.get_pacing_delay("unsplash", credential="secret-key-c", now=t0),
+            0.5,
+            delta=1e-6,
+        )
+        self.assertEqual(
+            limiter.get_pacing_delay(
+                "unsplash", credential="secret-key-c", now=t0 + 0.6
+            ),
+            0.0,
+        )
+
+    def test_sync_and_async_retry_after_http_date_and_error_masking(self):
+        from email.utils import formatdate
+        from unittest.mock import patch
+
+        from stock_fetcher.base import mask_credentials
+
+        limiter = AdaptiveRateLimiter(base_delay=0.01, max_delay=5.0, max_retries=1)
+        future_date = formatdate(time.time() + 2.0, usegmt=True)
+
+        # Sync with HTTP-date Retry-After
+        sync_sleeps = []
+        sync_calls = 0
+
+        def sync_fetch():
+            nonlocal sync_calls
+            sync_calls += 1
+            resp = MagicMock(spec=httpx.Response)
+            if sync_calls == 1:
+                resp.status_code = 429
+                resp.headers = {"Retry-After": future_date}
+                return resp
+            resp.status_code = 200
+            resp.headers = {"X-RateLimit-Remaining": "10"}
+            return resp
+
+        with patch(
+            "stock_fetcher.rate_limit.time.sleep", side_effect=sync_sleeps.append
+        ):
+            res = limiter.execute_sync(
+                sync_fetch, provider="pexels", credential="key-sync"
+            )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(len(sync_sleeps), 1)
+        self.assertGreater(sync_sleeps[0], 0.0)
+        self.assertLessEqual(sync_sleeps[0], 5.0)
+
+        # Async with HTTP-date Retry-After
+        async_sleeps = []
+        async_calls = 0
+
+        async def async_fetch():
+            nonlocal async_calls
+            async_calls += 1
+            resp = MagicMock(spec=httpx.Response)
+            if async_calls == 1:
+                resp.status_code = 429
+                resp.headers = {"Retry-After": future_date}
+                return resp
+            resp.status_code = 200
+            resp.headers = {"X-RateLimit-Remaining": "10"}
+            return resp
+
+        async def fake_asleep(delay):
+            async_sleeps.append(delay)
+
+        loop = asyncio.new_event_loop()
+        try:
+            with patch(
+                "stock_fetcher.rate_limit.asyncio.sleep", side_effect=fake_asleep
+            ):
+                ares = loop.run_until_complete(
+                    limiter.execute_async(
+                        async_fetch, provider="pexels", credential="key-async"
+                    )
+                )
+        finally:
+            loop.close()
+        self.assertEqual(ares.status_code, 200)
+        self.assertEqual(len(async_sleeps), 1)
+        self.assertGreater(async_sleeps[0], 0.0)
+
+        # Shared error-masking helper masks raw keys, query params, and Bearer tokens
+        masked = mask_credentials(
+            Exception(
+                "GET https://api.example.com?key=abc123&api_key=my_secret Bearer tok_999"
+            ),
+            api_key="my_secret",
+        )
+        self.assertNotIn("my_secret", masked)
+        self.assertNotIn("abc123", masked)
+        self.assertNotIn("tok_999", masked)
+
 
 if __name__ == "__main__":
     unittest.main()

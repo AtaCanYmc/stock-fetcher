@@ -163,7 +163,9 @@ class HTTPProviderClient(ProviderClient):
             with httpx.Client(
                 timeout=30.0, headers=self.client_headers(query)
             ) as client:
-                response = self._request_with_retry(client, "GET", url, **kwargs)
+                response = self._request_with_retry(
+                    client, "GET", url, api_key=query.api_key, **kwargs
+                )
                 return self._response_page(response, query)
         except httpx.HTTPError as exc:
             message = self._mask_error(exc, api_key=query.api_key)
@@ -178,7 +180,9 @@ class HTTPProviderClient(ProviderClient):
             async with httpx.AsyncClient(
                 timeout=30.0, headers=self.client_headers(query)
             ) as client:
-                response = await self._arequest_with_retry(client, "GET", url, **kwargs)
+                response = await self._arequest_with_retry(
+                    client, "GET", url, api_key=query.api_key, **kwargs
+                )
                 return self._response_page(response, query)
         except httpx.HTTPError as exc:
             message = self._mask_error(exc, api_key=query.api_key)

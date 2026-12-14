@@ -226,7 +226,9 @@ class PexelsWebClient(ProviderClient):
                     )
                 )
         except httpx.HTTPError as exc:
-            raise APIConnectionError(f"Pexels web search failed: {exc}") from exc
+            raise APIConnectionError(
+                f"Pexels web search failed: {self._mask_error(exc)}"
+            ) from exc
 
     async def _afetch(self, url: httpx.URL) -> httpx.Response:
         try:
@@ -249,7 +251,9 @@ class PexelsWebClient(ProviderClient):
                     )
                 )
         except httpx.HTTPError as exc:
-            raise APIConnectionError(f"Pexels web search failed: {exc}") from exc
+            raise APIConnectionError(
+                f"Pexels web search failed: {self._mask_error(exc)}"
+            ) from exc
 
     def fetch_page(self, query: SearchRequest) -> SearchPage:
         """Fetch and parse a Pexels photo listing."""

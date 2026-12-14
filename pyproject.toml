@@ -25,12 +25,12 @@ cli = [
     "rich"
 ]
 mcp = [
-    "mcp>=1.27,<2"
+    "mcp>=2,<3"
 ]
 all = [
     "typer",
     "rich",
-    "mcp>=1.27,<2"
+    "mcp>=2,<3"
 ]
 dev = [
     "pre-commit",
