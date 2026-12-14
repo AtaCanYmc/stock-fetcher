@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/AtaCanYmc/stock-fetcher/compare/stock-fetcher-v0.5.0...stock-fetcher-v0.6.0) (2026-12-14)
+
+
+### Features
+
+* prepare public interfaces and release checks for v1.0 ([0b735bd](https://github.com/AtaCanYmc/stock-fetcher/commit/0b735bde045faed3225d42af415139975025e188))
+
 ## [0.5.0](https://github.com/AtaCanYmc/stock-fetcher/compare/stock-fetcher-v0.4.0...stock-fetcher-v0.5.0) (2026-12-14)
 
 
