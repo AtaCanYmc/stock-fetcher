@@ -10,11 +10,13 @@ from .clients.wikimedia import WikimediaClient
 from .exceptions import (
     APIConnectionError,
     AuthenticationError,
+    MissingCredentialsError,
     ProviderNotFoundError,
     RateLimitExceededError,
     StockFetcherError,
+    WebSearchBlockedError,
 )
-from .factory import ClientFactory
+from .factory import ClientFactory, ProviderSearchOutcome, ProviderSearchStatus
 from .models import StockImage
 from .pagination import (
     PaginatedResult,
@@ -34,6 +36,8 @@ __all__ = [
     "StockImage",
     "BaseFetcher",
     "ClientFactory",
+    "ProviderSearchOutcome",
+    "ProviderSearchStatus",
     "FlickrClient",
     "OpenverseClient",
     "PexelsClient",
@@ -57,6 +61,8 @@ __all__ = [
     "APIConnectionError",
     "RateLimitExceededError",
     "AuthenticationError",
+    "MissingCredentialsError",
+    "WebSearchBlockedError",
     "ProviderNotFoundError",
     "__version__",
 ]

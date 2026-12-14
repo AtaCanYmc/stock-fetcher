@@ -4,7 +4,11 @@ import httpx
 
 from ..base import BaseFetcher
 from ..cache import BaseCache
-from ..exceptions import APIConnectionError, AuthenticationError
+from ..exceptions import (
+    APIConnectionError,
+    AuthenticationError,
+    MissingCredentialsError,
+)
 from ..models import StockImage
 
 
@@ -60,7 +64,7 @@ class PixabayClient(BaseFetcher):
     ) -> List[StockImage]:
         api_key = self.api_key
         if not api_key:
-            raise AuthenticationError("Pixabay requires an API key.")
+            raise MissingCredentialsError("Pixabay requires an API key.")
 
         clean_term, _ = self.sanitize_search_params(
             term, limit, max_limit=self._pagination_max_limit
@@ -117,7 +121,7 @@ class PixabayClient(BaseFetcher):
     ) -> List[StockImage]:
         api_key = self.api_key
         if not api_key:
-            raise AuthenticationError("Pixabay requires an API key.")
+            raise MissingCredentialsError("Pixabay requires an API key.")
 
         clean_term, _ = self.sanitize_search_params(
             term, limit, max_limit=self._pagination_max_limit

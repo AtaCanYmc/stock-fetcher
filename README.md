@@ -181,7 +181,7 @@ from stock_fetcher import ClientFactory
 
 
 async def fetch_all_sources():
-    # Concurrently dispatch requests across Flickr, Pixabay, Pexels, and Unsplash
+    # Concurrently search Flickr and Pixabay
     results = await ClientFactory.asearch_all(
         term="aurora borealis",
         limit=2,
@@ -196,6 +196,22 @@ async def fetch_all_sources():
 
 asyncio.run(fetch_all_sources())
 ```
+
+Use `ClientFactory.asearch_all_detailed()` when you need the status of every selected provider, including successful searches with zero images. It returns `ProviderSearchOutcome` objects keyed by normalized provider name. The original `asearch_all()` returns only providers with images.
+
+```python
+async def show_provider_outcomes():
+    outcomes = await ClientFactory.asearch_all_detailed(
+        "aurora borealis", providers=["wikimedia", "pexels", "pixabay"]
+    )
+    for provider, outcome in outcomes.items():
+        print(provider, outcome.status.value, len(outcome.images))
+
+
+asyncio.run(show_provider_outcomes())
+```
+
+The status is `success`, `empty`, `missing_credentials`, `authentication_failed`, `rate_limited`, `web_search_blocked`, `upstream_error`, `unknown_provider`, or `error` for an unexpected provider failure. Raw provider exceptions are omitted. `providers=None` selects all providers, `providers=[]` selects none, and repeated names trigger one request. A blank query raises `ValueError` before requests are sent.
 
 ---
 
@@ -324,6 +340,8 @@ Configure provider API credentials using standard environment variables:
 ### Pexels web search
 
 `PexelsClient` uses an explicit API key or `PEXELS_API_KEY` for photo search. Without a key, it uses `PexelsWebClient` and checks the search URL against `robots.txt`. Pexels currently disallows the `q=` photo and video search URLs, so these requests report an access error. [Pexels crawler rules](https://www.pexels.com/robots.txt)
+
+If a local checkout still prints `Pexels requires an API key`, check which executable the shell picked with `command -v stock-fetcher`. After `make install-dev`, run `source .venv/bin/activate` or invoke `.venv/bin/stock-fetcher search pexels "aurora borealis"` from the checkout.
 
 The Python SDK can also parse saved search HTML. Photos use `StockImage`, and `url_original` holds the best available rendition exposed by the listing. Video results use `PexelsVideo`, with a Pexels page URL and an optional video URL and poster.
 

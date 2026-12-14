@@ -100,6 +100,14 @@ Convenient shorthand equivalent to `stock-fetcher search all TERM`.
 stock-fetcher find "cyberpunk neon city" --limit 3 -f table
 ```
 
+`find` and `search all` write results to stdout and provider diagnostics to stderr. Diagnostics distinguish providers with no matches, missing credentials, rejected credentials, rate limits, blocked web search, and request failures. Download progress also goes to stderr, so redirected JSON, CSV, and URL output can be consumed directly.
+
+| Outcome | Exit code | Machine-readable stdout |
+| --- | --- | --- |
+| At least one provider returned images | `0` | Images from successful providers |
+| At least one provider completed, with no images across completed searches | `0` | `[]` for JSON, headers only for CSV, empty for URLs |
+| Every provider failed or the query was invalid | `1` | Empty |
+
 ---
 
 ## `download` Command

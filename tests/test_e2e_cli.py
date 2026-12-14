@@ -12,6 +12,7 @@ from typer.testing import CliRunner
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../src")))
 
 from stock_fetcher.cli.main import app
+from stock_fetcher.factory import ProviderSearchOutcome, ProviderSearchStatus
 from stock_fetcher.mcp.server import search_images
 from stock_fetcher.models import StockImage
 
@@ -162,8 +163,19 @@ class EndToEndCLITest(unittest.TestCase):
         )
 
         with patch(
-            "stock_fetcher.factory.ClientFactory.asearch_all",
-            return_value={"wikimedia": [sample_img]},
+            "stock_fetcher.factory.ClientFactory.asearch_all_detailed",
+            return_value={
+                "wikimedia": ProviderSearchOutcome(
+                    ProviderSearchStatus.SUCCESS, [sample_img]
+                ),
+                "pexels": ProviderSearchOutcome(
+                    ProviderSearchStatus.WEB_SEARCH_BLOCKED
+                ),
+                "pixabay": ProviderSearchOutcome(
+                    ProviderSearchStatus.MISSING_CREDENTIALS
+                ),
+                "openverse": ProviderSearchOutcome(ProviderSearchStatus.EMPTY),
+            },
         ):
             result = self.runner.invoke(
                 app, ["find", "matterhorn", "--limit", "1", "-f", "json"]
@@ -172,6 +184,9 @@ class EndToEndCLITest(unittest.TestCase):
             data = json.loads(result.stdout)
             self.assertEqual(len(data), 1)
             self.assertEqual(data[0]["id"], "404")
+            self.assertIn("pexels: Web search is disallowed", result.stderr)
+            self.assertIn("pixabay: API credentials are missing.", result.stderr)
+            self.assertIn("openverse: No matching images.", result.stderr)
 
     @patch("stock_fetcher.cli.main._validate_safe_public_host")
     def test_e2e_cli_download_command_and_traversal_defense(self, mock_val):

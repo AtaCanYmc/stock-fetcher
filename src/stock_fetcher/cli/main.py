@@ -35,7 +35,7 @@ except ModuleNotFoundError:
 from .. import __version__
 from ..cache import BaseCache, MemoryCache
 from ..exceptions import AuthenticationError, ProviderNotFoundError, StockFetcherError
-from ..factory import ClientFactory
+from ..factory import ClientFactory, ProviderSearchStatus
 from ..models import StockImage
 
 MAX_DOWNLOAD_SIZE_BYTES = 50 * 1024 * 1024  # 50 MB per image ceiling
@@ -56,6 +56,17 @@ PROVIDER_ENV_MAP: Dict[str, Optional[str]] = {
     "flickr": None,
     "wikimedia": None,
     "openverse": "OPENVERSE_API_KEY",
+}
+
+PROVIDER_DIAGNOSTICS = {
+    ProviderSearchStatus.EMPTY: "No matching images.",
+    ProviderSearchStatus.MISSING_CREDENTIALS: "API credentials are missing.",
+    ProviderSearchStatus.AUTHENTICATION_FAILED: "Authentication failed.",
+    ProviderSearchStatus.RATE_LIMITED: "Rate limit exceeded.",
+    ProviderSearchStatus.WEB_SEARCH_BLOCKED: "Web search is disallowed by the provider's robots.txt.",
+    ProviderSearchStatus.UPSTREAM_ERROR: "Upstream request failed.",
+    ProviderSearchStatus.UNKNOWN_PROVIDER: "Unknown provider.",
+    ProviderSearchStatus.ERROR: "Provider search failed unexpectedly.",
 }
 
 
@@ -329,10 +340,10 @@ def _batch_download(results: List[Any], output_dir: str) -> None:
         if item.get("url_original") and item.get("url_original") != "N/A"
     ]
     if not valid_items:
-        console.print("[yellow]No direct download URLs found in results.[/yellow]")
+        err_console.print("[yellow]No direct download URLs found in results.[/yellow]")
         return
 
-    console.print(
+    err_console.print(
         f"Downloading [bold cyan]{len(valid_items)}[/bold cyan] images to [bold]{output_dir}[/bold]..."
     )
 
@@ -342,7 +353,7 @@ def _batch_download(results: List[Any], output_dir: str) -> None:
         BarColumn(),
         TaskProgressColumn(),
         TimeRemainingColumn(),
-        console=console,
+        console=err_console,
     ) as progress:
         overall = progress.add_task("Total download progress", total=len(valid_items))
 
@@ -361,7 +372,7 @@ def _batch_download(results: List[Any], output_dir: str) -> None:
             finally:
                 progress.advance(overall)
 
-    console.print(
+    err_console.print(
         f"[green]Download completed. Files saved to [bold]{output_dir}[/bold][/green]"
     )
 
@@ -429,30 +440,46 @@ def search(
     """Search for copyright-free stock photos across providers."""
     provider_clean = provider.strip().lower()
     results: List[Any] = []
-    skipped_providers: List[str] = []
     cache_backend = MemoryCache(default_ttl=3600) if cache else None
 
     if provider_clean == "all":
-        # Concurrently query all providers via asyncio.gather
-        results_map = asyncio.run(
-            ClientFactory.asearch_all(
-                term=term,
-                limit=limit,
-                page=page,
-                cursor=cursor,
-                cache=cache_backend,
+        try:
+            outcomes = asyncio.run(
+                ClientFactory.asearch_all_detailed(
+                    term=term,
+                    limit=limit,
+                    page=page,
+                    cursor=cursor,
+                    cache=cache_backend,
+                )
             )
-        )
-        for p_name, p_images in results_map.items():
-            results.extend(p_images)
+        except ValueError as e:
+            err_console.print(f"Validation Error: {e}", style="red", markup=False)
+            raise typer.Exit(code=1)
 
-        if not results:
-            err_console.print(
-                f"[yellow]No images retrieved for '{term}' from any provider.[/yellow]"
-            )
-            raise typer.Exit(code=0)
+        any_success = False
+        for name, outcome in outcomes.items():
+            if outcome.status in {
+                ProviderSearchStatus.SUCCESS,
+                ProviderSearchStatus.EMPTY,
+            }:
+                any_success = True
+            results.extend(outcome.images)
+            diagnostic = PROVIDER_DIAGNOSTICS.get(outcome.status)
+            if diagnostic:
+                err_console.print(f"{name}: {diagnostic}", markup=False)
 
         label = "All Providers (Concurrent Async)"
+        if not any_success:
+            err_console.print("No provider completed the search.", style="red")
+            raise typer.Exit(code=1)
+        if not results:
+            err_console.print(
+                "No matching images from the providers that completed the search."
+            )
+            if format.lower() in {"json", "csv", "urls"}:
+                _render_output(results, format, term, label)
+            return
     else:
         try:
             results = _execute_search(
@@ -494,11 +521,6 @@ def search(
         return
 
     _render_output(results, format, term, label)
-
-    if skipped_providers and format == "table":
-        console.print(
-            f"[dim]Notice: Skipped providers: {', '.join(skipped_providers)}[/dim]\n"
-        )
 
     if download:
         _batch_download(results, output_dir)

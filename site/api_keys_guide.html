@@ -185,6 +185,7 @@
         Without a key, the Pexels client checks whether web search is permitted. Pexels currently excludes search URLs with a <code>q</code> query parameter, so the fallback reports an access error. For live image search without an API key, use Wikimedia Commons or Openverse.
         <a href="https://www.pexels.com/robots.txt">Pexels crawler rules</a>
       </p>
+      <p>If a local checkout prints <code>Pexels requires an API key</code>, run <code>command -v stock-fetcher</code> to check the executable. After <code>make install-dev</code>, activate <code>.venv</code> or use <code>.venv/bin/stock-fetcher</code> directly.</p>
       <pre><code>stock-fetcher search wikimedia "nature" --limit 5
 stock-fetcher search openverse "nature" --limit 5</code></pre>
 

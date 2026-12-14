@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup, Tag
 from protego import Protego
 
 from ..base import BaseFetcher
-from ..exceptions import APIConnectionError
+from ..exceptions import APIConnectionError, WebSearchBlockedError
 from ..models import StockImage
 from ..pagination import _clamp_limit
 
@@ -199,7 +199,9 @@ class PexelsWebClient(BaseFetcher):
                 "Pexels web search redirected outside its search pages."
             )
         if not robots.can_fetch(str(url), _USER_AGENT):
-            raise APIConnectionError("Pexels robots.txt disallows this web search URL.")
+            raise WebSearchBlockedError(
+                "Pexels robots.txt disallows this web search URL."
+            )
 
     @staticmethod
     def _check_html(response: httpx.Response) -> httpx.Response:

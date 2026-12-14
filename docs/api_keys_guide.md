@@ -309,6 +309,8 @@ stock-fetcher search unsplash "nature" --limit 1
 - **Cause**: The Pexels client selected web search because it had no API key, and the crawler rules excluded the search URL.
 - **Fix**: Export your existing `PEXELS_API_KEY` and run `stock-fetcher keys` to check whether the CLI detected it. If you do not have a key, use `stock-fetcher search wikimedia TERM` or `stock-fetcher search openverse TERM` for image search.
 
+If a local checkout prints `Pexels requires an API key`, run `command -v stock-fetcher` to identify the executable. Run `source .venv/bin/activate` after `make install-dev` or invoke `.venv/bin/stock-fetcher` directly to select the checkout's version, which attempts the web fallback when no key is configured.
+
 ### Issue 3: `APIConnectionError: Rate limit exceeded` (HTTP 429)
 
 - **Cause**: You exceeded the hourly or monthly quota of the provider free tier.

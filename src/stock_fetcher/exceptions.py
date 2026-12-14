@@ -33,6 +33,14 @@ class AuthenticationError(StockFetcherError):
     pass
 
 
+class MissingCredentialsError(AuthenticationError):
+    """Raised when a provider requires a credential that was not configured."""
+
+
+class WebSearchBlockedError(APIConnectionError):
+    """Raised when a provider's crawler rules disallow a web search."""
+
+
 class ProviderNotFoundError(StockFetcherError):
     """Raised when an unsupported provider is requested."""
 
