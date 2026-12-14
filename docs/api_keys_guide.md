@@ -43,15 +43,14 @@ This guide details how to obtain free API credentials for supported stock image 
 
 ### 1. Pexels
 
-Pexels provides immediate API access upon creating a developer application. Approval is automated and instantaneous.
+Pexels has paused issuing new API keys as of December 14, 2026. If you already have a valid key, set `PEXELS_API_KEY` to use it. Check the provider's notice for updates. [Pexels API key notice](https://help.pexels.com/hc/en-us/articles/900004904026-How-do-I-get-an-API-key)
 
-1. **Create an Account**: Visit [https://www.pexels.com/](https://www.pexels.com/) and register or sign in.
-2. **Access the Developer Portal**: Navigate to [https://www.pexels.com/api/](https://www.pexels.com/api/) and click **Get Started** (or navigate directly to [https://www.pexels.com/api/new/](https://www.pexels.com/api/new/)).
-3. **Submit Application Details**:
-   - Provide an application name (for example, `CLI Stock Fetcher`).
-   - Select your intended use case (e.g. `Personal / Hobby` or `Scripting`).
-   - Describe your planned workflow (e.g. `Local terminal queries for copyright-free reference images`).
-4. **Copy the API Key**: Once generated, your API key is displayed as a 56-character alphanumeric string.
+For image search without an API key, use Wikimedia Commons or Openverse. Pexels excludes search URLs with a `q` query parameter in its crawler rules and prohibits unauthorized automated collection in its terms. [Pexels crawler rules](https://www.pexels.com/robots.txt), [Pexels Terms of Service](https://www.pexels.com/terms-of-service/)
+
+```bash
+stock-fetcher search wikimedia "nature" --limit 5
+stock-fetcher search openverse "nature" --limit 5
+```
 
 > [!NOTE]
 > The Pexels free tier provides 200 requests per hour and 20,000 requests per month. If you exceed this rate, the API returns HTTP 429 Too Many Requests.
@@ -308,7 +307,7 @@ stock-fetcher search unsplash "nature" --limit 1
 ### Issue 2: `Missing API Key for Provider 'pexels'`
 
 - **Cause**: The CLI did not find `PEXELS_API_KEY` in the environment.
-- **Fix**: Ensure you ran `export PEXELS_API_KEY="..."` rather than a local subshell variable `PEXELS_API_KEY="..."` without `export`. Run `env | grep PEXELS` to confirm visibility.
+- **Fix**: Export your existing `PEXELS_API_KEY` and run `stock-fetcher keys` to check whether the CLI detected it. If you do not have a key, use `stock-fetcher search wikimedia TERM` or `stock-fetcher search openverse TERM` for image search.
 
 ### Issue 3: `APIConnectionError: Rate limit exceeded` (HTTP 429)
 

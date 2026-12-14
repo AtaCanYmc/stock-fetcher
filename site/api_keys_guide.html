@@ -178,14 +178,15 @@
 
       <h3>1. Pexels</h3>
       <p>
-        Pexels provides immediate API access upon creating a developer application. Approval is automated and instantaneous without credit card requirements.
+        Pexels has paused issuing new API keys as of December 14, 2026. Set <code>PEXELS_API_KEY</code> if you already have a valid key. Check the provider's notice for updates.
+        <a href="https://help.pexels.com/hc/en-us/articles/900004904026-How-do-I-get-an-API-key">Pexels API key notice</a>
       </p>
-      <ol>
-        <li><strong>Create an Account</strong>: Visit <a href="https://www.pexels.com/" target="_blank" rel="noopener noreferrer">pexels.com</a> and sign up or log in.</li>
-        <li><strong>Access Developer Portal</strong>: Open <a href="https://www.pexels.com/api/new/" target="_blank" rel="noopener noreferrer">pexels.com/api/new/</a>.</li>
-        <li><strong>Describe Your App</strong>: Fill in a title (e.g. <code>CLI Stock Fetcher</code>) and select personal scripting usage.</li>
-        <li><strong>Copy the Key</strong>: Your 56-character API token is generated immediately.</li>
-      </ol>
+      <p>
+        For image search without an API key, use Wikimedia Commons or Openverse. Pexels excludes search URLs with a <code>q</code> query parameter in its crawler rules and prohibits unauthorized automated collection in its terms.
+        <a href="https://www.pexels.com/robots.txt">Pexels crawler rules</a>, <a href="https://www.pexels.com/terms-of-service/">Pexels Terms of Service</a>
+      </p>
+      <pre><code>stock-fetcher search wikimedia "nature" --limit 5
+stock-fetcher search openverse "nature" --limit 5</code></pre>
 
       <div class="callout callout-note">
         <div class="callout-title">Quota &amp; Limits</div>
