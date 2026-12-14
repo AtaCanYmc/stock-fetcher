@@ -41,6 +41,19 @@ jobs:
           pip install build
           python -m build
 
+      - name: Test MCP stdio from the installed wheel
+        run: |
+          wheels=(dist/*.whl)
+          smoke_dir=$(mktemp -d)
+          trap 'rm -rf "$smoke_dir"' EXIT
+          for extra in mcp all; do
+            echo "Testing wheel with the [$extra] extra"
+            python -m venv "$smoke_dir/$extra"
+            smoke_python="$smoke_dir/$extra/bin/python"
+            "$smoke_python" -m pip install "${wheels[0]}[$extra]"
+            "$smoke_python" -I tests/mcp_stdio_smoke.py
+          done
+
       - name: Run Unit Tests
         run: python -m unittest discover -s tests -v
 
