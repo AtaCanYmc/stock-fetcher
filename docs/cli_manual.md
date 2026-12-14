@@ -85,11 +85,93 @@ stock-fetcher search [OPTIONS] PROVIDER TERM
 | `--format` | `-f` | `table` | Output format: `table`, `json`, `csv`, or `urls`. |
 | `--download` | `-d` | `false` | Automatically download fetched images to disk. |
 | `--output-dir` | `-o` | `./downloads` | Destination folder when downloading. |
+| `--cache` / `--no-cache` | | `true` | Enable or disable invocation-local response caching. |
 | `--include-license` | | `false` | Include `license`, `license_url`, and `attribution` columns in `table` and `csv` output (`json` always includes them). |
 
 Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.
 
 Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its `robots.txt`-compliant web fallback and returns live results when permitted, or reports an access error if blocked by `robots.txt` or an anti-bot challenge. [Keyless web search fallback](../README.md#keyless-web-search-fallback-unsplash-pixabay-pexels)
+
+### Complete `search` Examples (Every Combination)
+
+#### 1. By Provider (Keyless & Keyed)
+
+```bash
+# Built-in providers (keyless / public tier)
+stock-fetcher search pexels "aurora borealis" --limit 5
+stock-fetcher search pixabay "aurora borealis" --limit 5
+stock-fetcher search unsplash "aurora borealis" --limit 5
+stock-fetcher search flickr "aurora borealis" --limit 5
+stock-fetcher search wikimedia "aurora borealis" --limit 5
+stock-fetcher search openverse "aurora borealis" --limit 5
+
+# Concurrent search across all built-in + installed plugin providers
+stock-fetcher search all "aurora borealis" --limit 3
+
+# Explicit API key override (-k / --api-key)
+stock-fetcher search pexels "desert dunes" -l 10 -k "YOUR_PEXELS_KEY"
+stock-fetcher search pixabay "desert dunes" -l 10 --api-key "YOUR_PIXABAY_KEY"
+stock-fetcher search unsplash "desert dunes" -l 10 --api-key "YOUR_UNSPLASH_KEY"
+stock-fetcher search openverse "desert dunes" -l 10 --api-key "YOUR_OPENVERSE_TOKEN"
+
+# Third-party installed provider plugin
+stock-fetcher search my-gallery "sunset" --limit 5
+```
+
+#### 2. Output Formats & Opt-in License Metadata
+
+```bash
+# Rich table (default 5 columns)
+stock-fetcher search openverse "lake" -l 3 -f table
+
+# Rich table with opt-in License and Attribution columns
+stock-fetcher search openverse "lake" -l 3 -f table --include-license
+
+# CSV (default 5 columns: id,source,url_page,url_original,title)
+stock-fetcher search wikimedia "matterhorn" -l 3 -f csv
+
+# CSV with opt-in license columns (+ license,license_url,attribution)
+stock-fetcher search wikimedia "matterhorn" -l 3 -f csv --include-license
+
+# JSON (always includes license, license_url, attribution, and extra)
+stock-fetcher search openverse "lake" -l 3 -f json
+
+# Direct image URLs only (one per line)
+stock-fetcher search unsplash "minimal desk" -l 5 -f urls
+```
+
+#### 3. Pagination (`--page` & `--cursor`) and Caching (`--cache` / `--no-cache`)
+
+```bash
+# Page-based pagination
+stock-fetcher search pexels "ocean waves" -l 10 -p 2
+
+# Legacy cursor strings (overrides --page)
+stock-fetcher search pixabay "ocean waves" -l 10 --cursor "2"
+stock-fetcher search flickr "ocean waves" -l 10 --cursor "p3"
+
+# Opaque base64 cursor (page-based or Wikimedia offset-based)
+stock-fetcher search wikimedia "alps" -l 5 --cursor "eyJvZmZzZXQiOjUsInBhZ2UiOjJ9"
+
+# Disable response caching
+stock-fetcher search unsplash "forest" -l 5 --no-cache
+```
+
+#### 4. Search + Batch Download & Full Combined Invocation
+
+```bash
+# Search and download into a custom directory
+stock-fetcher search unsplash "mountain sunrise" -l 3 -d -o ./wallpapers
+
+# Download while emitting clean JSON on stdout (progress goes to stderr)
+stock-fetcher search wikimedia "glacier" -l 3 -f json -d -o ./glaciers > glaciers.json
+
+# Download while exporting attribution CSV
+stock-fetcher search openverse "lake" -l 3 -f csv --include-license -d -o ./lakes > lakes.csv
+
+# Full combined flags
+stock-fetcher search openverse "aurora borealis" -l 5 -p 2 -f csv --include-license --no-cache -d -o ./aurora_cc > aurora.csv
+```
 
 ---
 
@@ -98,7 +180,21 @@ Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is c
 Convenient shorthand equivalent to `stock-fetcher search all TERM`.
 
 ```bash
+# Default Rich table across all providers
 stock-fetcher find "cyberpunk neon city" --limit 3 -f table
+
+# Table with opt-in license & attribution columns
+stock-fetcher find "cyberpunk neon city" -l 2 --include-license
+
+# Page 2 or cursor pagination across all providers
+stock-fetcher find "mountain" -l 3 -p 2 -f json
+stock-fetcher find "mountain" -l 3 --cursor "p2" -f urls
+
+# CSV with license metadata + disabled cache
+stock-fetcher find "forest" -l 2 -f csv --include-license --no-cache
+
+# Concurrent search + batch download, separating stdout data from stderr diagnostics
+stock-fetcher find "aurora borealis" -l 2 -f json -d -o ./aurora > results.json 2> diagnostics.log
 ```
 
 `find` and `search all` write results to stdout and provider diagnostics to stderr. Diagnostics distinguish providers with no matches, missing credentials, rejected credentials, rate limits, blocked web search, and request failures. Download progress also goes to stderr, so redirected JSON, CSV, and URL output can be consumed directly.
@@ -118,6 +214,16 @@ Both commands include installed provider plugins. Install plugins in the environ
 Downloads a single file from a direct image URL with a real-time progress bar.
 
 ```bash
+# Default directory (./downloads) and inferred filename
+stock-fetcher download "https://images.pexels.com/photos/123/original.jpg"
+
+# Custom output directory only
+stock-fetcher download "https://images.pexels.com/photos/123/original.jpg" -o ./wallpapers
+
+# Custom filename only (saved in ./downloads)
+stock-fetcher download "https://images.pexels.com/photos/123/original.jpg" -n custom.jpg
+
+# Custom directory and custom filename
 stock-fetcher download "https://images.pexels.com/photos/123/original.jpg" -o ./wallpapers -n custom.jpg
 ```
 
@@ -189,7 +295,21 @@ stock-fetcher search flickr "vintage cars" -l 3 -f urls | xargs -n 1 curl -O
 stock-fetcher search pixabay "aurora borealis" -f json | jq '.[].url_original'
 ```
 
-### 3. Search and Download in One Command
+### 3. Filter JSON Results by License with `jq`
+
+```bash
+# Exclude non-commercial / no-derivatives licenses (e.g. Openverse by-nc-nd)
+stock-fetcher search openverse "lake" -l 10 -f json \
+  | jq '[.[] | select((.license // "") | test("nc|nd"; "i") | not)]'
+```
+
+### 4. Export Attribution CSV for Credits
+
+```bash
+stock-fetcher find "mountain lake" -l 3 -f csv --include-license > attributions.csv 2> provider_status.log
+```
+
+### 5. Search and Download in One Command
 
 ```bash
 stock-fetcher find "deep forest" -l 2 -d -o ./nature_photos

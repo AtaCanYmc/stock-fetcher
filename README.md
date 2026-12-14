@@ -289,17 +289,20 @@ When installed with the `[cli]` extra, the package provides the `stock-fetcher` 
 # Search Pixabay using an explicit API key flag
 stock-fetcher search pixabay "desert landscape" --limit 3 --api-key "YOUR_KEY"
 
-# Search Flickr using default environment configuration
-stock-fetcher search flickr "urban architecture" --limit 5
+# Keyless search with opt-in license and attribution columns
+stock-fetcher search openverse "lake" --limit 5 --include-license
+
+# Concurrent multi-provider search with JSON output and batch download
+stock-fetcher find "aurora borealis" -l 2 -f json -d -o ./aurora > results.json 2> run.log
 ```
 
-For full CLI options, refer to the [CLI Manual](docs/cli_manual.md).
+For full CLI options and every flag combination, refer to the [CLI Manual](docs/cli_manual.md).
 
 ---
 
 ## MCP Server for AI Agents
 
-When installed with the `[mcp]` extra, `stock-fetcher` runs as an MCP stdio server exposing the `search_images` tool to AI environments such as Claude Desktop and Google Antigravity.
+When installed with the `[mcp]` extra (`mcp>=2,<3`), `stock-fetcher` runs as an MCP v2 (`MCPServer`) stdio server exposing the `search_images` tool (returning structured JSON with `license`, `license_url`, `attribution`, and `extra` metadata) to AI environments such as Claude Desktop, Cursor, and Google Antigravity.
 
 Start the server process manually:
 
