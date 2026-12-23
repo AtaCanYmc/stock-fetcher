@@ -3,58 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4efe5">
-  <meta name="description" content="Search commands, output formats, and download examples.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Commands, flags, output formats, exit codes, and shell recipes.">
   <title>CLI manual | stock-fetcher</title>
   <link rel="canonical" href="https://atacanymc.github.io/stock-fetcher/cli_manual.html">
-  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
+  <meta property="og:site_name" content="stock-fetcher">
+  <meta property="og:title" content="CLI manual | stock-fetcher">
+  <meta property="og:description" content="Commands, flags, output formats, exit codes, and shell recipes.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://atacanymc.github.io/stock-fetcher/cli_manual.html">
+  <meta property="og:image" content="https://atacanymc.github.io/stock-fetcher/assets/social-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
-  <header class="header-nav">
-    <div class="nav-container">
-      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="index.html" class="brand"><img src="assets/icon.png" width="28" height="28" alt="">stock-fetcher</a>
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="index.html#capabilities">Providers</a>
-        <a href="index.html#gallery">Field example</a>
-        <a href="index.html#docs">Documentation</a>
+        <a href="index.html#providers">Providers</a>
+        <a href="index.html#interfaces">Interfaces</a>
+        <a href="index.html#docs">Docs</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
       </nav>
-      <div class="nav-actions">
-        <a class="nav-github" href="https://github.com/AtaCanYmc/stock-fetcher">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="button compact-button" href="index.html#install">Install <span aria-hidden="true">↗</span></a>
-        <details class="mobile-nav">
-          <summary>Menu</summary>
-          <nav aria-label="Mobile navigation">
-            <a href="index.html#capabilities">Providers</a>
-            <a href="index.html#gallery">Field example</a>
-            <a href="index.html#docs">Documentation</a>
-            <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
-          </nav>
-        </details>
-      </div>
+      <a class="button" href="index.html#install">Install</a>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation">
+          <a href="index.html#providers">Providers</a>
+          <a href="index.html#interfaces">Interfaces</a>
+          <a href="index.html#docs">Docs</a>
+          <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
+        </nav>
+      </details>
     </div>
   </header>
-  <main class="doc-page" id="content">
-    <nav class="doc-breadcrumbs" aria-label="Breadcrumbs">
-      <a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#docs">Documentation</a><span aria-hidden="true">/</span><span aria-current="page">CLI manual</span>
-    </nav>
-    <header class="doc-header">
-      <h1 class="doc-title">CLI manual</h1>
-      <p class="doc-lead">Search commands, output formats, and download examples.</p>
-    </header>
-    <div class="doc-layout">
-      <aside class="reference-nav">
-        <nav aria-label="Guides">
-          <h2>Guides</h2>
+  <div class="wrap doc-layout">
+    <aside class="doc-nav">
+      <nav aria-label="Guides">
+        <h2>Guides</h2>
+          <a href="python_sdk.html">Python SDK</a>
           <a href="cli_manual.html" aria-current="page">CLI manual</a>
-          <a href="api_keys_guide.html">Provider access</a>
+          <a href="api_keys_guide.html">API keys</a>
           <a href="mcp_manual.html">MCP manual</a>
           <a href="provider_plugins.html">Provider plugins</a>
           <a href="public_api.html">Public API and compatibility</a>
-        </nav>
-        <nav class="reference-sections" aria-label="On this page">
-          <h2>On this page</h2>
+      </nav>
+    </aside>
+    <main id="content">
+      <header class="doc-header">
+        <h1>CLI manual</h1>
+        <p>Commands, flags, output formats, exit codes, and shell recipes.</p>
+      </header>
+      <details class="doc-sections" open>
+        <summary>On this page</summary>
+        <nav aria-label="On this page">
           <a href="#installation">Installation</a>
           <a href="#command-overview">Command Overview</a>
           <a href="#search-command">search Command</a>
@@ -67,22 +72,22 @@
           <a href="#environment-configuration">Environment Configuration</a>
           <a href="#shell-pipeline-recipes">Shell Pipeline Recipes</a>
         </nav>
-      </aside>
+      </details>
       <article class="doc-content">
 <p>The <code>stock-fetcher</code> Command Line Interface provides direct terminal queries, output piping, batch downloads, and provider diagnostics rendered via Rich.</p>
 <hr />
 <h2 id="installation">Installation</h2>
 <h3 id="method-1-homebrew-recommended-on-macos--linux">Method 1: Homebrew (Recommended on macOS &amp; Linux)</h3>
 <p>Install the standalone executable via the official tap:</p>
-<pre tabindex="0"><code class="language-bash">brew tap AtaCanYmc/tap
-brew install stock-fetcher
+<pre tabindex="0"><code class="language-bash">brew<span class="w"> </span>tap<span class="w"> </span>AtaCanYmc/tap
+brew<span class="w"> </span>install<span class="w"> </span>stock-fetcher
 </code></pre>
 <p>Or install directly in one step:</p>
-<pre tabindex="0"><code class="language-bash">brew install AtaCanYmc/tap/stock-fetcher
+<pre tabindex="0"><code class="language-bash">brew<span class="w"> </span>install<span class="w"> </span>AtaCanYmc/tap/stock-fetcher
 </code></pre>
 <h3 id="method-2-pip-with-cli-extra">Method 2: Pip with CLI Extra</h3>
 <p>Install into your active Python environment:</p>
-<pre tabindex="0"><code class="language-bash">pip install &quot;stock-fetcher[cli]&quot;
+<pre tabindex="0"><code class="language-bash">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"stock-fetcher[cli]"</span>
 </code></pre>
 <hr />
 <h2 id="command-overview">Command Overview</h2>
@@ -122,7 +127,7 @@ brew install stock-fetcher
 </table></div>
 <hr />
 <h2 id="search-command"><code>search</code> Command</h2>
-<pre tabindex="0"><code class="language-bash">stock-fetcher search [OPTIONS] PROVIDER TERM
+<pre tabindex="0"><code class="language-bash">stock-fetcher<span class="w"> </span>search<span class="w"> </span><span class="o">[</span>OPTIONS<span class="o">]</span><span class="w"> </span>PROVIDER<span class="w"> </span>TERM
 </code></pre>
 <h3 id="arguments">Arguments</h3>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Reference table"><table class="doc-table">
@@ -214,74 +219,74 @@ brew install stock-fetcher
 </tbody>
 </table></div>
 <p>Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.</p>
-<p>Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its <code>robots.txt</code>-compliant web fallback and returns live results when permitted, or reports an access error if blocked by <code>robots.txt</code> or an anti-bot challenge. <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/README.md#keyless-web-search-fallback-unsplash-pixabay-pexels">Keyless web search fallback</a></p>
+<p>Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its <code>robots.txt</code>-compliant web fallback and returns live results when permitted, or reports an access error if blocked by <code>robots.txt</code> or an anti-bot challenge. <a href="python_sdk.html#keyless-web-search">Keyless web search fallback</a></p>
 <h3 id="complete-search-examples-every-combination">Complete <code>search</code> Examples (Every Combination)</h3>
 <h4 id="1-by-provider-keyless--keyed">1. By Provider (Keyless &amp; Keyed)</h4>
-<pre tabindex="0"><code class="language-bash"># Built-in providers (keyless / public tier)
-stock-fetcher search pexels &quot;aurora borealis&quot; --limit 5
-stock-fetcher search pixabay &quot;aurora borealis&quot; --limit 5
-stock-fetcher search unsplash &quot;aurora borealis&quot; --limit 5
-stock-fetcher search flickr &quot;aurora borealis&quot; --limit 5
-stock-fetcher search wikimedia &quot;aurora borealis&quot; --limit 5
-stock-fetcher search openverse &quot;aurora borealis&quot; --limit 5
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Built-in providers (keyless / public tier)</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>pexels<span class="w"> </span><span class="s2">"aurora borealis"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">5</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>pixabay<span class="w"> </span><span class="s2">"aurora borealis"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">5</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>unsplash<span class="w"> </span><span class="s2">"aurora borealis"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">5</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>flickr<span class="w"> </span><span class="s2">"aurora borealis"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">5</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>wikimedia<span class="w"> </span><span class="s2">"aurora borealis"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">5</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>openverse<span class="w"> </span><span class="s2">"aurora borealis"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">5</span>
 
-# Concurrent search across all built-in + installed plugin providers
-stock-fetcher search all &quot;aurora borealis&quot; --limit 3
+<span class="c1"># Concurrent search across all built-in + installed plugin providers</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>all<span class="w"> </span><span class="s2">"aurora borealis"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">3</span>
 
-# Explicit API key override (-k / --api-key)
-stock-fetcher search pexels &quot;desert dunes&quot; -l 10 -k &quot;YOUR_PEXELS_KEY&quot;
-stock-fetcher search pixabay &quot;desert dunes&quot; -l 10 --api-key &quot;YOUR_PIXABAY_KEY&quot;
-stock-fetcher search unsplash &quot;desert dunes&quot; -l 10 --api-key &quot;YOUR_UNSPLASH_KEY&quot;
-stock-fetcher search openverse &quot;desert dunes&quot; -l 10 --api-key &quot;YOUR_OPENVERSE_TOKEN&quot;
+<span class="c1"># Explicit API key override (-k / --api-key)</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>pexels<span class="w"> </span><span class="s2">"desert dunes"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">10</span><span class="w"> </span>-k<span class="w"> </span><span class="s2">"YOUR_PEXELS_KEY"</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>pixabay<span class="w"> </span><span class="s2">"desert dunes"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">10</span><span class="w"> </span>--api-key<span class="w"> </span><span class="s2">"YOUR_PIXABAY_KEY"</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>unsplash<span class="w"> </span><span class="s2">"desert dunes"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">10</span><span class="w"> </span>--api-key<span class="w"> </span><span class="s2">"YOUR_UNSPLASH_KEY"</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>openverse<span class="w"> </span><span class="s2">"desert dunes"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">10</span><span class="w"> </span>--api-key<span class="w"> </span><span class="s2">"YOUR_OPENVERSE_TOKEN"</span>
 
-# Third-party installed provider plugin
-stock-fetcher search my-gallery &quot;sunset&quot; --limit 5
+<span class="c1"># Third-party installed provider plugin</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>my-gallery<span class="w"> </span><span class="s2">"sunset"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">5</span>
 </code></pre>
 <h4 id="2-output-formats--opt-in-license-metadata">2. Output Formats &amp; Opt-in License Metadata</h4>
-<pre tabindex="0"><code class="language-bash"># Rich table (default 5 columns)
-stock-fetcher search openverse &quot;lake&quot; -l 3 -f table
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Rich table (default 5 columns)</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>openverse<span class="w"> </span><span class="s2">"lake"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">3</span><span class="w"> </span>-f<span class="w"> </span>table
 
-# Rich table with opt-in License and Attribution columns
-stock-fetcher search openverse &quot;lake&quot; -l 3 -f table --include-license
+<span class="c1"># Rich table with opt-in License and Attribution columns</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>openverse<span class="w"> </span><span class="s2">"lake"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">3</span><span class="w"> </span>-f<span class="w"> </span>table<span class="w"> </span>--include-license
 
-# CSV (default 5 columns: id,source,url_page,url_original,title)
-stock-fetcher search wikimedia &quot;matterhorn&quot; -l 3 -f csv
+<span class="c1"># CSV (default 5 columns: id,source,url_page,url_original,title)</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>wikimedia<span class="w"> </span><span class="s2">"matterhorn"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">3</span><span class="w"> </span>-f<span class="w"> </span>csv
 
-# CSV with opt-in license columns (+ license,license_url,attribution)
-stock-fetcher search wikimedia &quot;matterhorn&quot; -l 3 -f csv --include-license
+<span class="c1"># CSV with opt-in license columns (+ license,license_url,attribution)</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>wikimedia<span class="w"> </span><span class="s2">"matterhorn"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">3</span><span class="w"> </span>-f<span class="w"> </span>csv<span class="w"> </span>--include-license
 
-# JSON (always includes license, license_url, attribution, and extra)
-stock-fetcher search openverse &quot;lake&quot; -l 3 -f json
+<span class="c1"># JSON (always includes license, license_url, attribution, and extra)</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>openverse<span class="w"> </span><span class="s2">"lake"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">3</span><span class="w"> </span>-f<span class="w"> </span>json
 
-# Direct image URLs only (one per line)
-stock-fetcher search unsplash &quot;minimal desk&quot; -l 5 -f urls
+<span class="c1"># Direct image URLs only (one per line)</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>unsplash<span class="w"> </span><span class="s2">"minimal desk"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">5</span><span class="w"> </span>-f<span class="w"> </span>urls
 </code></pre>
 <h4 id="3-pagination---page----cursor-and-caching---cache----no-cache">3. Pagination (<code>--page</code> &amp; <code>--cursor</code>) and Caching (<code>--cache</code> / <code>--no-cache</code>)</h4>
-<pre tabindex="0"><code class="language-bash"># Page-based pagination
-stock-fetcher search pexels &quot;ocean waves&quot; -l 10 -p 2
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Page-based pagination</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>pexels<span class="w"> </span><span class="s2">"ocean waves"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">10</span><span class="w"> </span>-p<span class="w"> </span><span class="m">2</span>
 
-# Legacy cursor strings (overrides --page)
-stock-fetcher search pixabay &quot;ocean waves&quot; -l 10 --cursor &quot;2&quot;
-stock-fetcher search flickr &quot;ocean waves&quot; -l 10 --cursor &quot;p3&quot;
+<span class="c1"># Legacy cursor strings (overrides --page)</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>pixabay<span class="w"> </span><span class="s2">"ocean waves"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">10</span><span class="w"> </span>--cursor<span class="w"> </span><span class="s2">"2"</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>flickr<span class="w"> </span><span class="s2">"ocean waves"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">10</span><span class="w"> </span>--cursor<span class="w"> </span><span class="s2">"p3"</span>
 
-# Opaque base64 cursor (page-based or Wikimedia offset-based)
-stock-fetcher search wikimedia &quot;alps&quot; -l 5 --cursor &quot;eyJvZmZzZXQiOjUsInBhZ2UiOjJ9&quot;
+<span class="c1"># Opaque base64 cursor (page-based or Wikimedia offset-based)</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>wikimedia<span class="w"> </span><span class="s2">"alps"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">5</span><span class="w"> </span>--cursor<span class="w"> </span><span class="s2">"eyJvZmZzZXQiOjUsInBhZ2UiOjJ9"</span>
 
-# Disable response caching
-stock-fetcher search unsplash &quot;forest&quot; -l 5 --no-cache
+<span class="c1"># Disable response caching</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>unsplash<span class="w"> </span><span class="s2">"forest"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">5</span><span class="w"> </span>--no-cache
 </code></pre>
 <h4 id="4-search--batch-download--full-combined-invocation">4. Search + Batch Download &amp; Full Combined Invocation</h4>
-<pre tabindex="0"><code class="language-bash"># Search and download into a custom directory
-stock-fetcher search unsplash &quot;mountain sunrise&quot; -l 3 -d -o ./wallpapers
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Search and download into a custom directory</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>unsplash<span class="w"> </span><span class="s2">"mountain sunrise"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">3</span><span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>./wallpapers
 
-# Download while emitting clean JSON on stdout (progress goes to stderr)
-stock-fetcher search wikimedia &quot;glacier&quot; -l 3 -f json -d -o ./glaciers &gt; glaciers.json
+<span class="c1"># Download while emitting clean JSON on stdout (progress goes to stderr)</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>wikimedia<span class="w"> </span><span class="s2">"glacier"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">3</span><span class="w"> </span>-f<span class="w"> </span>json<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>./glaciers<span class="w"> </span>&gt;<span class="w"> </span>glaciers.json
 
-# Download while exporting attribution CSV
-stock-fetcher search openverse &quot;lake&quot; -l 3 -f csv --include-license -d -o ./lakes &gt; lakes.csv
+<span class="c1"># Download while exporting attribution CSV</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>openverse<span class="w"> </span><span class="s2">"lake"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">3</span><span class="w"> </span>-f<span class="w"> </span>csv<span class="w"> </span>--include-license<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>./lakes<span class="w"> </span>&gt;<span class="w"> </span>lakes.csv
 
-# Full combined flags
-stock-fetcher search openverse &quot;aurora borealis&quot; -l 5 -p 2 -f csv --include-license --no-cache -d -o ./aurora_cc &gt; aurora.csv
+<span class="c1"># Full combined flags</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>openverse<span class="w"> </span><span class="s2">"aurora borealis"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">5</span><span class="w"> </span>-p<span class="w"> </span><span class="m">2</span><span class="w"> </span>-f<span class="w"> </span>csv<span class="w"> </span>--include-license<span class="w"> </span>--no-cache<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>./aurora_cc<span class="w"> </span>&gt;<span class="w"> </span>aurora.csv
 </code></pre>
 <hr />
 <h2 id="machine-readable-output">Machine-readable output</h2>
@@ -316,21 +321,21 @@ stock-fetcher search openverse &quot;aurora borealis&quot; -l 5 -p 2 -f csv --in
 <hr />
 <h2 id="find-command"><code>find</code> Command</h2>
 <p>Convenient shorthand equivalent to <code>stock-fetcher search all TERM</code>.</p>
-<pre tabindex="0"><code class="language-bash"># Default Rich table across all providers
-stock-fetcher find &quot;cyberpunk neon city&quot; --limit 3 -f table
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Default Rich table across all providers</span>
+stock-fetcher<span class="w"> </span>find<span class="w"> </span><span class="s2">"cyberpunk neon city"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">3</span><span class="w"> </span>-f<span class="w"> </span>table
 
-# Table with opt-in license &amp; attribution columns
-stock-fetcher find &quot;cyberpunk neon city&quot; -l 2 --include-license
+<span class="c1"># Table with opt-in license &amp; attribution columns</span>
+stock-fetcher<span class="w"> </span>find<span class="w"> </span><span class="s2">"cyberpunk neon city"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">2</span><span class="w"> </span>--include-license
 
-# Page 2 or cursor pagination across all providers
-stock-fetcher find &quot;mountain&quot; -l 3 -p 2 -f json
-stock-fetcher find &quot;mountain&quot; -l 3 --cursor &quot;p2&quot; -f urls
+<span class="c1"># Page 2 or cursor pagination across all providers</span>
+stock-fetcher<span class="w"> </span>find<span class="w"> </span><span class="s2">"mountain"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">3</span><span class="w"> </span>-p<span class="w"> </span><span class="m">2</span><span class="w"> </span>-f<span class="w"> </span>json
+stock-fetcher<span class="w"> </span>find<span class="w"> </span><span class="s2">"mountain"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">3</span><span class="w"> </span>--cursor<span class="w"> </span><span class="s2">"p2"</span><span class="w"> </span>-f<span class="w"> </span>urls
 
-# CSV with license metadata + disabled cache
-stock-fetcher find &quot;forest&quot; -l 2 -f csv --include-license --no-cache
+<span class="c1"># CSV with license metadata + disabled cache</span>
+stock-fetcher<span class="w"> </span>find<span class="w"> </span><span class="s2">"forest"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">2</span><span class="w"> </span>-f<span class="w"> </span>csv<span class="w"> </span>--include-license<span class="w"> </span>--no-cache
 
-# Concurrent search + batch download, separating stdout data from stderr diagnostics
-stock-fetcher find &quot;aurora borealis&quot; -l 2 -f json -d -o ./aurora &gt; results.json 2&gt; diagnostics.log
+<span class="c1"># Concurrent search + batch download, separating stdout data from stderr diagnostics</span>
+stock-fetcher<span class="w"> </span>find<span class="w"> </span><span class="s2">"aurora borealis"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">2</span><span class="w"> </span>-f<span class="w"> </span>json<span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>./aurora<span class="w"> </span>&gt;<span class="w"> </span>results.json<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>diagnostics.log
 </code></pre>
 <p><code>find</code> and <code>search all</code> write results to stdout and provider diagnostics to stderr. Diagnostics distinguish providers with no matches, missing credentials, rejected credentials, rate limits, blocked web search, and request failures. Download progress also goes to stderr, so redirected JSON, CSV, and URL output can be consumed directly.</p>
 <p>Both commands include installed provider plugins. Install plugins in the environment that runs the CLI. <a href="provider_plugins.html">Provider plugin guide</a></p>
@@ -363,33 +368,33 @@ stock-fetcher find &quot;aurora borealis&quot; -l 2 -f json -d -o ./aurora &gt; 
 <hr />
 <h2 id="download-command"><code>download</code> Command</h2>
 <p>Downloads a single file from a direct image URL with a real-time progress bar.</p>
-<pre tabindex="0"><code class="language-bash"># Default directory (./downloads) and inferred filename
-stock-fetcher download &quot;https://images.pexels.com/photos/123/original.jpg&quot;
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Default directory (./downloads) and inferred filename</span>
+stock-fetcher<span class="w"> </span>download<span class="w"> </span><span class="s2">"https://images.pexels.com/photos/123/original.jpg"</span>
 
-# Custom output directory only
-stock-fetcher download &quot;https://images.pexels.com/photos/123/original.jpg&quot; -o ./wallpapers
+<span class="c1"># Custom output directory only</span>
+stock-fetcher<span class="w"> </span>download<span class="w"> </span><span class="s2">"https://images.pexels.com/photos/123/original.jpg"</span><span class="w"> </span>-o<span class="w"> </span>./wallpapers
 
-# Custom filename only (saved in ./downloads)
-stock-fetcher download &quot;https://images.pexels.com/photos/123/original.jpg&quot; -n custom.jpg
+<span class="c1"># Custom filename only (saved in ./downloads)</span>
+stock-fetcher<span class="w"> </span>download<span class="w"> </span><span class="s2">"https://images.pexels.com/photos/123/original.jpg"</span><span class="w"> </span>-n<span class="w"> </span>custom.jpg
 
-# Custom directory and custom filename
-stock-fetcher download &quot;https://images.pexels.com/photos/123/original.jpg&quot; -o ./wallpapers -n custom.jpg
+<span class="c1"># Custom directory and custom filename</span>
+stock-fetcher<span class="w"> </span>download<span class="w"> </span><span class="s2">"https://images.pexels.com/photos/123/original.jpg"</span><span class="w"> </span>-o<span class="w"> </span>./wallpapers<span class="w"> </span>-n<span class="w"> </span>custom.jpg
 </code></pre>
 <p>Both <code>download</code> and <code>search --download</code> stream into a temporary file in the destination directory. A completed download atomically replaces the destination filename. If the stream fails or you interrupt the command with Ctrl+C, the previous file is preserved and the temporary file is removed. An existing symlink that resolves inside the output directory is replaced as a directory entry, and its target is preserved. Destinations that resolve outside the output directory are rejected.</p>
 <p>Downloads are limited to 50 MiB, including the decoded bytes written to disk. Empty results, unsolicited partial HTTP responses, and body lengths that disagree with <code>Content-Length</code> for an unencoded response fail before publication. The CLI revalidates the destination host at each HTTP redirect and allows up to five requests per download.</p>
 <hr />
 <h2 id="providers-command"><code>providers</code> Command</h2>
 <p>Lists all available providers and their current readiness status:</p>
-<pre tabindex="0"><code class="language-bash">stock-fetcher providers
+<pre tabindex="0"><code class="language-bash">stock-fetcher<span class="w"> </span>providers
 </code></pre>
 <hr />
 <h2 id="keys-command"><code>keys</code> Command</h2>
-<p>Inspects API key presence in the environment (<code>PIXABAY_API_KEY</code>, <code>PEXELS_API_KEY</code>, <code>UNSPLASH_API_KEY</code>):</p>
-<pre tabindex="0"><code class="language-bash">stock-fetcher keys
+<p>Inspects API key presence in the environment (<code>PIXABAY_API_KEY</code>, <code>PEXELS_API_KEY</code>, <code>UNSPLASH_API_KEY</code>, <code>OPENVERSE_API_KEY</code>):</p>
+<pre tabindex="0"><code class="language-bash">stock-fetcher<span class="w"> </span>keys
 </code></pre>
 <hr />
 <h2 id="version-command"><code>version</code> Command</h2>
-<pre tabindex="0"><code class="language-bash">stock-fetcher version
+<pre tabindex="0"><code class="language-bash">stock-fetcher<span class="w"> </span>version
 </code></pre>
 <hr />
 <h2 id="environment-configuration">Environment Configuration</h2>
@@ -442,35 +447,42 @@ stock-fetcher download &quot;https://images.pexels.com/photos/123/original.jpg&q
 <hr />
 <h2 id="shell-pipeline-recipes">Shell Pipeline Recipes</h2>
 <h3 id="1-pipe-direct-urls-to-curl">1. Pipe Direct URLs to <code>curl</code></h3>
-<pre tabindex="0"><code class="language-bash">stock-fetcher search flickr &quot;vintage cars&quot; -l 3 -f urls | xargs -n 1 curl -O
+<pre tabindex="0"><code class="language-bash">stock-fetcher<span class="w"> </span>search<span class="w"> </span>flickr<span class="w"> </span><span class="s2">"vintage cars"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">3</span><span class="w"> </span>-f<span class="w"> </span>urls<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span><span class="w"> </span>curl<span class="w"> </span>-O
 </code></pre>
 <h3 id="2-parse-results-with-jq">2. Parse Results with <code>jq</code></h3>
-<pre tabindex="0"><code class="language-bash">stock-fetcher search pixabay &quot;aurora borealis&quot; -f json | jq '.[].url_original'
+<pre tabindex="0"><code class="language-bash">stock-fetcher<span class="w"> </span>search<span class="w"> </span>pixabay<span class="w"> </span><span class="s2">"aurora borealis"</span><span class="w"> </span>-f<span class="w"> </span>json<span class="w"> </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.[].url_original'</span>
 </code></pre>
 <h3 id="3-filter-json-results-by-license-with-jq">3. Filter JSON Results by License with <code>jq</code></h3>
-<pre tabindex="0"><code class="language-bash"># Exclude non-commercial / no-derivatives licenses (e.g. Openverse by-nc-nd)
-stock-fetcher search openverse &quot;lake&quot; -l 10 -f json \
-  | jq '[.[] | select((.license // &quot;&quot;) | test(&quot;nc|nd&quot;; &quot;i&quot;) | not)]'
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Exclude non-commercial / no-derivatives licenses (e.g. Openverse by-nc-nd)</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>openverse<span class="w"> </span><span class="s2">"lake"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">10</span><span class="w"> </span>-f<span class="w"> </span>json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'[.[] | select((.license // "") | test("nc|nd"; "i") | not)]'</span>
 </code></pre>
 <h3 id="4-export-attribution-csv-for-credits">4. Export Attribution CSV for Credits</h3>
-<pre tabindex="0"><code class="language-bash">stock-fetcher find &quot;mountain lake&quot; -l 3 -f csv --include-license &gt; attributions.csv 2&gt; provider_status.log
+<pre tabindex="0"><code class="language-bash">stock-fetcher<span class="w"> </span>find<span class="w"> </span><span class="s2">"mountain lake"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">3</span><span class="w"> </span>-f<span class="w"> </span>csv<span class="w"> </span>--include-license<span class="w"> </span>&gt;<span class="w"> </span>attributions.csv<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>provider_status.log
 </code></pre>
 <h3 id="5-search-and-download-in-one-command">5. Search and Download in One Command</h3>
-<pre tabindex="0"><code class="language-bash">stock-fetcher find &quot;deep forest&quot; -l 2 -d -o ./nature_photos
+<pre tabindex="0"><code class="language-bash">stock-fetcher<span class="w"> </span>find<span class="w"> </span><span class="s2">"deep forest"</span><span class="w"> </span>-l<span class="w"> </span><span class="m">2</span><span class="w"> </span>-d<span class="w"> </span>-o<span class="w"> </span>./nature_photos
 </code></pre>
       </article>
-    </div>
-  </main>
+      <nav class="doc-pager" aria-label="More guides">
+        <a href="python_sdk.html"><span>Previous</span>Python SDK</a>
+        <a href="api_keys_guide.html"><span>Next</span>API keys</a>
+      </nav>
+      <p class="doc-edit"><a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/docs/cli_manual.md">View this guide on GitHub</a></p>
+    </main>
+  </div>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+      <p>stock-fetcher is open source under Apache 2.0. Images keep their own licenses.</p>
       <nav aria-label="Footer navigation">
-        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code ↗</a>
-        <a href="https://pypi.org/project/stock-fetcher/">PyPI ↗</a>
-        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/LICENSE">Apache 2.0 ↗</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code</a>
+        <a href="https://pypi.org/project/stock-fetcher/">PyPI</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/releases">Releases</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/SECURITY.md">Security</a>
       </nav>
     </div>
   </footer>
+  <p id="copy-status" class="sr-only" role="status"></p>
   <script src="script.js" defer></script>
 </body>
 </html>

@@ -3,65 +3,70 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4efe5">
-  <meta name="description" content="Supported SDK interfaces, cursor behavior, and compatibility policy.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="The interfaces covered by the stability policy, and how they behave.">
   <title>Public API and compatibility | stock-fetcher</title>
   <link rel="canonical" href="https://atacanymc.github.io/stock-fetcher/public_api.html">
-  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
+  <meta property="og:site_name" content="stock-fetcher">
+  <meta property="og:title" content="Public API and compatibility | stock-fetcher">
+  <meta property="og:description" content="The interfaces covered by the stability policy, and how they behave.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://atacanymc.github.io/stock-fetcher/public_api.html">
+  <meta property="og:image" content="https://atacanymc.github.io/stock-fetcher/assets/social-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
-  <header class="header-nav">
-    <div class="nav-container">
-      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="index.html" class="brand"><img src="assets/icon.png" width="28" height="28" alt="">stock-fetcher</a>
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="index.html#capabilities">Providers</a>
-        <a href="index.html#gallery">Field example</a>
-        <a href="index.html#docs">Documentation</a>
+        <a href="index.html#providers">Providers</a>
+        <a href="index.html#interfaces">Interfaces</a>
+        <a href="index.html#docs">Docs</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
       </nav>
-      <div class="nav-actions">
-        <a class="nav-github" href="https://github.com/AtaCanYmc/stock-fetcher">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="button compact-button" href="index.html#install">Install <span aria-hidden="true">↗</span></a>
-        <details class="mobile-nav">
-          <summary>Menu</summary>
-          <nav aria-label="Mobile navigation">
-            <a href="index.html#capabilities">Providers</a>
-            <a href="index.html#gallery">Field example</a>
-            <a href="index.html#docs">Documentation</a>
-            <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
-          </nav>
-        </details>
-      </div>
+      <a class="button" href="index.html#install">Install</a>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation">
+          <a href="index.html#providers">Providers</a>
+          <a href="index.html#interfaces">Interfaces</a>
+          <a href="index.html#docs">Docs</a>
+          <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
+        </nav>
+      </details>
     </div>
   </header>
-  <main class="doc-page" id="content">
-    <nav class="doc-breadcrumbs" aria-label="Breadcrumbs">
-      <a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#docs">Documentation</a><span aria-hidden="true">/</span><span aria-current="page">Public API and compatibility</span>
-    </nav>
-    <header class="doc-header">
-      <h1 class="doc-title">Public API and compatibility</h1>
-      <p class="doc-lead">Supported SDK interfaces, cursor behavior, and compatibility policy.</p>
-    </header>
-    <div class="doc-layout">
-      <aside class="reference-nav">
-        <nav aria-label="Guides">
-          <h2>Guides</h2>
+  <div class="wrap doc-layout">
+    <aside class="doc-nav">
+      <nav aria-label="Guides">
+        <h2>Guides</h2>
+          <a href="python_sdk.html">Python SDK</a>
           <a href="cli_manual.html">CLI manual</a>
-          <a href="api_keys_guide.html">Provider access</a>
+          <a href="api_keys_guide.html">API keys</a>
           <a href="mcp_manual.html">MCP manual</a>
           <a href="provider_plugins.html">Provider plugins</a>
           <a href="public_api.html" aria-current="page">Public API and compatibility</a>
-        </nav>
-        <nav class="reference-sections" aria-label="On this page">
-          <h2>On this page</h2>
+      </nav>
+    </aside>
+    <main id="content">
+      <header class="doc-header">
+        <h1>Public API and compatibility</h1>
+        <p>The interfaces covered by the stability policy, and how they behave.</p>
+      </header>
+      <details class="doc-sections" open>
+        <summary>On this page</summary>
+        <nav aria-label="On this page">
           <a href="#python-sdk">Python SDK</a>
           <a href="#stockimage-compatibility">StockImage compatibility</a>
           <a href="#cursor-behavior">Cursor behavior</a>
           <a href="#cli-and-mcp">CLI and MCP</a>
           <a href="#stability-and-release-criteria">Stability and release criteria</a>
         </nav>
-      </aside>
+      </details>
       <article class="doc-content">
 <p>This guide defines the interfaces covered by the v1.0 readiness checks. The stability policy applies starting with the v1.0 release. Integrations can use the interfaces below in the current package.</p>
 <h2 id="python-sdk">Python SDK</h2>
@@ -105,7 +110,7 @@
 </tbody>
 </table></div>
 <p>Catch <code>StockFetcherError</code> when an operation fails. Use its documented subclasses to distinguish missing or rejected credentials (<code>MissingCredentialsError</code>, <code>AuthenticationError</code>), unknown or invalid plugins (<code>ProviderNotFoundError</code>, <code>ProviderPluginError</code>), blocking (<code>WebSearchBlockedError</code>), and HTTP or quota failures (<code>APIConnectionError</code>, <code>RateLimitExceededError</code>). Error messages may change. Detailed multi-provider outcomes provide status codes without exception messages. <a href="api_keys_guide.html">Provider authentication and access</a></p>
-<p><code>PexelsWebClient.search_videos()</code> and <code>asearch_videos()</code> return <code>list[PexelsVideo]</code>. Image search via SDK, CLI, and MCP returns images. <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/README.md#keyless-web-search-fallback-unsplash-pixabay-pexels">Pexels web search examples</a></p>
+<p><code>PexelsWebClient.search_videos()</code> and <code>asearch_videos()</code> return <code>list[PexelsVideo]</code>. Image search via SDK, CLI, and MCP returns images. <a href="python_sdk.html#keyless-web-search">Pexels web search examples</a></p>
 <h2 id="stockimage-compatibility">StockImage compatibility</h2>
 <p>Use attributes such as <code>image.url_page</code> and <code>image.license</code> in typed Python code. <code>image.to_dict()</code> returns a plain dictionary with the canonical field names.</p>
 <ul>
@@ -128,18 +133,24 @@
 <p>From v1.0, the documented SDK functions, canonical fields, cursor semantics, CLI output formats and statuses, and MCP tool arguments and result shapes follow semantic versioning. Consumers should accept additional JSON fields and outcome statuses introduced in minor releases. Upstream availability, provider-specific <code>extra</code> contents, and human-facing text can change. CSV column names and order are part of the machine-readable interface.</p>
 <p>Before marking the interfaces stable, CI must pass type checking, clean wheel and source installs, installed SDK, CLI and MCP tests, offline provider regressions, and release artifact validation on the Python 3.10–3.12 matrix. The publication workflow verifies the tagged artifacts again and uploads that verified pair. <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/CONTRIBUTING.md#release-verification">Release verification</a></p>
       </article>
-    </div>
-  </main>
+      <nav class="doc-pager" aria-label="More guides">
+        <a href="provider_plugins.html"><span>Previous</span>Provider plugins</a>
+      </nav>
+      <p class="doc-edit"><a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/docs/public_api.md">View this guide on GitHub</a></p>
+    </main>
+  </div>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+      <p>stock-fetcher is open source under Apache 2.0. Images keep their own licenses.</p>
       <nav aria-label="Footer navigation">
-        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code ↗</a>
-        <a href="https://pypi.org/project/stock-fetcher/">PyPI ↗</a>
-        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/LICENSE">Apache 2.0 ↗</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code</a>
+        <a href="https://pypi.org/project/stock-fetcher/">PyPI</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/releases">Releases</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/SECURITY.md">Security</a>
       </nav>
     </div>
   </footer>
+  <p id="copy-status" class="sr-only" role="status"></p>
   <script src="script.js" defer></script>
 </body>
 </html>

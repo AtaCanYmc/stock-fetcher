@@ -43,7 +43,7 @@ The Makefile uses your active virtual environment or creates `.venv` in the chec
 
 ### Documentation site
 
-GitHub Pages serves the checked-in `site/` directory. Edit reference content in `docs/`, then run `.venv/bin/python scripts/render_site_docs.py` after `make install-dev` and commit the refreshed HTML. Edit `site/index.html` directly for the homepage. To preview both, run `python -m http.server 8000 --directory site` and open [localhost:8000](http://localhost:8000/).
+GitHub Pages serves the checked-in `site/` directory. Edit reference content in `docs/`, then run `.venv/bin/python scripts/render_site_docs.py` after `make install-dev` and commit the refreshed HTML. Edit `site/index.html` directly for the homepage. The social preview is a 1280x640 screenshot of `assets/social-card.html`, saved to `site/assets/social-card.jpg`. To preview both, run `python -m http.server 8000 --directory site` and open [localhost:8000](http://localhost:8000/).
 
 ---
 

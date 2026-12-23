@@ -6,8 +6,8 @@ Only the current minor release series of `stock-fetcher` receives active securit
 
 | Version | Supported |
 | :--- | :--- |
-| 0.3.x / 0.4.x | Yes |
-| < 0.3.0 | No |
+| Latest minor release | Yes |
+| Older releases | No |
 
 ## Reporting a Vulnerability
 

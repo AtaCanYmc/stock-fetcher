@@ -3,58 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4efe5">
-  <meta name="description" content="Configure the stdio server and use structured image search.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Connect Claude Desktop, Cursor, or another client to the image search tool.">
   <title>MCP manual | stock-fetcher</title>
   <link rel="canonical" href="https://atacanymc.github.io/stock-fetcher/mcp_manual.html">
-  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
+  <meta property="og:site_name" content="stock-fetcher">
+  <meta property="og:title" content="MCP manual | stock-fetcher">
+  <meta property="og:description" content="Connect Claude Desktop, Cursor, or another client to the image search tool.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://atacanymc.github.io/stock-fetcher/mcp_manual.html">
+  <meta property="og:image" content="https://atacanymc.github.io/stock-fetcher/assets/social-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
-  <header class="header-nav">
-    <div class="nav-container">
-      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="index.html" class="brand"><img src="assets/icon.png" width="28" height="28" alt="">stock-fetcher</a>
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="index.html#capabilities">Providers</a>
-        <a href="index.html#gallery">Field example</a>
-        <a href="index.html#docs">Documentation</a>
+        <a href="index.html#providers">Providers</a>
+        <a href="index.html#interfaces">Interfaces</a>
+        <a href="index.html#docs">Docs</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
       </nav>
-      <div class="nav-actions">
-        <a class="nav-github" href="https://github.com/AtaCanYmc/stock-fetcher">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="button compact-button" href="index.html#install">Install <span aria-hidden="true">↗</span></a>
-        <details class="mobile-nav">
-          <summary>Menu</summary>
-          <nav aria-label="Mobile navigation">
-            <a href="index.html#capabilities">Providers</a>
-            <a href="index.html#gallery">Field example</a>
-            <a href="index.html#docs">Documentation</a>
-            <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
-          </nav>
-        </details>
-      </div>
+      <a class="button" href="index.html#install">Install</a>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation">
+          <a href="index.html#providers">Providers</a>
+          <a href="index.html#interfaces">Interfaces</a>
+          <a href="index.html#docs">Docs</a>
+          <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
+        </nav>
+      </details>
     </div>
   </header>
-  <main class="doc-page" id="content">
-    <nav class="doc-breadcrumbs" aria-label="Breadcrumbs">
-      <a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#docs">Documentation</a><span aria-hidden="true">/</span><span aria-current="page">MCP manual</span>
-    </nav>
-    <header class="doc-header">
-      <h1 class="doc-title">MCP manual</h1>
-      <p class="doc-lead">Configure the stdio server and use structured image search.</p>
-    </header>
-    <div class="doc-layout">
-      <aside class="reference-nav">
-        <nav aria-label="Guides">
-          <h2>Guides</h2>
+  <div class="wrap doc-layout">
+    <aside class="doc-nav">
+      <nav aria-label="Guides">
+        <h2>Guides</h2>
+          <a href="python_sdk.html">Python SDK</a>
           <a href="cli_manual.html">CLI manual</a>
-          <a href="api_keys_guide.html">Provider access</a>
+          <a href="api_keys_guide.html">API keys</a>
           <a href="mcp_manual.html" aria-current="page">MCP manual</a>
           <a href="provider_plugins.html">Provider plugins</a>
           <a href="public_api.html">Public API and compatibility</a>
-        </nav>
-        <nav class="reference-sections" aria-label="On this page">
-          <h2>On this page</h2>
+      </nav>
+    </aside>
+    <main id="content">
+      <header class="doc-header">
+        <h1>MCP manual</h1>
+        <p>Connect Claude Desktop, Cursor, or another client to the image search tool.</p>
+      </header>
+      <details class="doc-sections" open>
+        <summary>On this page</summary>
+        <nav aria-label="On this page">
           <a href="#installation">Installation</a>
           <a href="#protocol-specification">Protocol Specification</a>
           <a href="#tool-definitions">Tool Definitions</a>
@@ -66,13 +71,13 @@
           <a href="#programmatic-mcp-v2-client-example">Programmatic MCP v2 Client Example</a>
           <a href="#manual-server-execution">Manual Server Execution</a>
         </nav>
-      </aside>
+      </details>
       <article class="doc-content">
 <p>The Model Context Protocol (MCP) server enables AI agents to query <code>stock-fetcher</code> tools over standard input/output (stdio) streams.</p>
 <hr />
 <h2 id="installation">Installation</h2>
 <p>Install the package with the <code>mcp</code> optional extra:</p>
-<pre tabindex="0"><code class="language-bash">pip install &quot;stock-fetcher[mcp]&quot;
+<pre tabindex="0"><code class="language-bash">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"stock-fetcher[mcp]"</span>
 </code></pre>
 <hr />
 <h2 id="protocol-specification">Protocol Specification</h2>
@@ -138,109 +143,109 @@
 </tbody>
 </table></div>
 <p>Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page. The response contains image records, so use the SDK <a href="public_api.html#cursor-behavior">pagination wrappers</a> when you need next and previous cursors.</p>
-<p>Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its <code>robots.txt</code>-compliant web fallback and returns live results when permitted, or reports an access error if blocked by <code>robots.txt</code> or an anti-bot challenge. <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/README.md#keyless-web-search-fallback-unsplash-pixabay-pexels">Keyless web search fallback</a></p>
+<p>Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its <code>robots.txt</code>-compliant web fallback and returns live results when permitted, or reports an access error if blocked by <code>robots.txt</code> or an anti-bot challenge. <a href="python_sdk.html#keyless-web-search">Keyless web search fallback</a></p>
 <p>Install provider plugins in the same Python environment that launches the MCP server, then pass the registered name as <code>provider</code>. <a href="provider_plugins.html">Provider plugin guide</a></p>
 <hr />
 <h2 id="complete-search_images-examples-every-combination">Complete <code>search_images</code> Examples (Every Combination)</h2>
 <h3 id="1-minimal-required-arguments-all-6-built-in-providers--plugin">1. Minimal Required Arguments (All 6 Built-in Providers + Plugin)</h3>
-<pre tabindex="0"><code class="language-json">{&quot;provider&quot;: &quot;pexels&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
-{&quot;provider&quot;: &quot;pixabay&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
-{&quot;provider&quot;: &quot;unsplash&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
-{&quot;provider&quot;: &quot;flickr&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
-{&quot;provider&quot;: &quot;wikimedia&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
-{&quot;provider&quot;: &quot;openverse&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
-{&quot;provider&quot;: &quot;my-gallery&quot;, &quot;term&quot;: &quot;aurora borealis&quot;}
+<pre tabindex="0"><code class="language-json"><span class="p">{</span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pexels"</span><span class="p">,</span><span class="w"> </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"aurora borealis"</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pixabay"</span><span class="p">,</span><span class="w"> </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"aurora borealis"</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"unsplash"</span><span class="p">,</span><span class="w"> </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"aurora borealis"</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"flickr"</span><span class="p">,</span><span class="w"> </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"aurora borealis"</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"wikimedia"</span><span class="p">,</span><span class="w"> </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"aurora borealis"</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"openverse"</span><span class="p">,</span><span class="w"> </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"aurora borealis"</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"my-gallery"</span><span class="p">,</span><span class="w"> </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"aurora borealis"</span><span class="p">}</span>
 </code></pre>
 <h3 id="2-bounded-limit--page-pagination">2. Bounded <code>limit</code> + <code>page</code> Pagination</h3>
-<pre tabindex="0"><code class="language-json">{
-  &quot;provider&quot;: &quot;pexels&quot;,
-  &quot;term&quot;: &quot;ocean waves&quot;,
-  &quot;limit&quot;: 10,
-  &quot;page&quot;: 2
-}
+<pre tabindex="0"><code class="language-json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pexels"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ocean waves"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span>
+<span class="p">}</span>
 </code></pre>
 <blockquote>
 <p><strong>Note.</strong> <code>limit</code> is clamped between <code>1</code> and <code>30</code> by the MCP tool (for example, <code>limit: 50</code> becomes <code>30</code>, and <code>limit: 0</code> becomes <code>1</code>).</p>
 </blockquote>
 <h3 id="3-cursor-pagination-opaque-token--legacy-strings">3. Cursor Pagination (Opaque Token &amp; Legacy Strings)</h3>
-<pre tabindex="0"><code class="language-json">{
-  &quot;provider&quot;: &quot;wikimedia&quot;,
-  &quot;term&quot;: &quot;mountain&quot;,
-  &quot;limit&quot;: 5,
-  &quot;cursor&quot;: &quot;eyJvZmZzZXQiOjUsInBhZ2UiOjJ9&quot;
-}
+<pre tabindex="0"><code class="language-json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"wikimedia"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mountain"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"cursor"</span><span class="p">:</span><span class="w"> </span><span class="s2">"eyJvZmZzZXQiOjUsInBhZ2UiOjJ9"</span>
+<span class="p">}</span>
 </code></pre>
-<pre tabindex="0"><code class="language-json">{
-  &quot;provider&quot;: &quot;unsplash&quot;,
-  &quot;term&quot;: &quot;forest&quot;,
-  &quot;limit&quot;: 5,
-  &quot;cursor&quot;: &quot;p2&quot;
-}
+<pre tabindex="0"><code class="language-json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"unsplash"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"forest"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"cursor"</span><span class="p">:</span><span class="w"> </span><span class="s2">"p2"</span>
+<span class="p">}</span>
 </code></pre>
 <h3 id="4-explicit-api_key-override-vs-keyless-fallback">4. Explicit <code>api_key</code> Override vs Keyless Fallback</h3>
-<pre tabindex="0"><code class="language-json">{
-  &quot;provider&quot;: &quot;openverse&quot;,
-  &quot;term&quot;: &quot;lake&quot;,
-  &quot;limit&quot;: 5,
-  &quot;api_key&quot;: &quot;YOUR_OPENVERSE_BEARER_TOKEN&quot;
-}
+<pre tabindex="0"><code class="language-json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"openverse"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lake"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"api_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"YOUR_OPENVERSE_BEARER_TOKEN"</span>
+<span class="p">}</span>
 </code></pre>
-<pre tabindex="0"><code class="language-json">{
-  &quot;provider&quot;: &quot;unsplash&quot;,
-  &quot;term&quot;: &quot;minimal desk&quot;,
-  &quot;limit&quot;: 5,
-  &quot;api_key&quot;: &quot;&quot;
-}
+<pre tabindex="0"><code class="language-json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"unsplash"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"minimal desk"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"api_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span>
+<span class="p">}</span>
 </code></pre>
 <h3 id="5-all-parameters-combined">5. All Parameters Combined</h3>
-<pre tabindex="0"><code class="language-json">{
-  &quot;provider&quot;: &quot;pixabay&quot;,
-  &quot;term&quot;: &quot;alpine peaks&quot;,
-  &quot;limit&quot;: 10,
-  &quot;page&quot;: 1,
-  &quot;cursor&quot;: &quot;p2&quot;,
-  &quot;api_key&quot;: &quot;YOUR_PIXABAY_KEY&quot;
-}
+<pre tabindex="0"><code class="language-json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"pixabay"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"alpine peaks"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"page"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"cursor"</span><span class="p">:</span><span class="w"> </span><span class="s2">"p2"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"api_key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"YOUR_PIXABAY_KEY"</span>
+<span class="p">}</span>
 </code></pre>
 <hr />
 <h2 id="response--error-formats">Response &amp; Error Formats</h2>
 <h3 id="structured-json-success-response">Structured JSON Success Response</h3>
-<pre tabindex="0"><code class="language-json">{
-  &quot;provider&quot;: &quot;openverse&quot;,
-  &quot;term&quot;: &quot;lake&quot;,
-  &quot;count&quot;: 1,
-  &quot;results&quot;: [
-    {
-      &quot;id&quot;: &quot;09340fad-dbfb-431e-8c72-78bfe8e92169&quot;,
-      &quot;source&quot;: &quot;openverse&quot;,
-      &quot;url_page&quot;: &quot;https://www.flickr.com/photos/75487768@N04/6859140105&quot;,
-      &quot;url_original&quot;: &quot;https://live.staticflickr.com/7203/6859140105_5eb32202d9_b.jpg&quot;,
-      &quot;url_thumb&quot;: &quot;https://api.openverse.org/v1/images/09340fad-dbfb-431e-8c72-78bfe8e92169/thumb/&quot;,
-      &quot;title&quot;: &quot;lake&quot;,
-      &quot;author&quot;: &quot;barnyz&quot;,
-      &quot;width&quot;: 1024,
-      &quot;height&quot;: 681,
-      &quot;license&quot;: &quot;by-nc-nd 2.0&quot;,
-      &quot;license_url&quot;: &quot;https://creativecommons.org/licenses/by-nc-nd/2.0/&quot;,
-      &quot;attribution&quot;: &quot;\&quot;lake\&quot; by barnyz is licensed under CC BY-NC-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-nd/2.0/.&quot;,
-      &quot;extra&quot;: {
-        &quot;license&quot;: &quot;by-nc-nd&quot;,
-        &quot;license_version&quot;: &quot;2.0&quot;,
-        &quot;license_url&quot;: &quot;https://creativecommons.org/licenses/by-nc-nd/2.0/&quot;,
-        &quot;provider&quot;: &quot;flickr&quot;,
-        &quot;attribution&quot;: &quot;\&quot;lake\&quot; by barnyz is licensed under CC BY-NC-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-nd/2.0/.&quot;
-      }
-    }
-  ]
-}
+<pre tabindex="0"><code class="language-json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"openverse"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lake"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"count"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"results"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"09340fad-dbfb-431e-8c72-78bfe8e92169"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"openverse"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"url_page"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://www.flickr.com/photos/75487768@N04/6859140105"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"url_original"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://live.staticflickr.com/7203/6859140105_5eb32202d9_b.jpg"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"url_thumb"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://api.openverse.org/v1/images/09340fad-dbfb-431e-8c72-78bfe8e92169/thumb/"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"lake"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"author"</span><span class="p">:</span><span class="w"> </span><span class="s2">"barnyz"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"width"</span><span class="p">:</span><span class="w"> </span><span class="mi">1024</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"height"</span><span class="p">:</span><span class="w"> </span><span class="mi">681</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"license"</span><span class="p">:</span><span class="w"> </span><span class="s2">"by-nc-nd 2.0"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"license_url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://creativecommons.org/licenses/by-nc-nd/2.0/"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"attribution"</span><span class="p">:</span><span class="w"> </span><span class="s2">"\"lake\" by barnyz is licensed under CC BY-NC-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-nd/2.0/."</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"extra"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"license"</span><span class="p">:</span><span class="w"> </span><span class="s2">"by-nc-nd"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"license_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2.0"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"license_url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://creativecommons.org/licenses/by-nc-nd/2.0/"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"flickr"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"attribution"</span><span class="p">:</span><span class="w"> </span><span class="s2">"\"lake\" by barnyz is licensed under CC BY-NC-ND 2.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-nd/2.0/."</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">]</span>
+<span class="p">}</span>
 </code></pre>
 <h3 id="empty-match-response">Empty Match Response</h3>
-<pre tabindex="0"><code class="language-json">{
-  &quot;provider&quot;: &quot;wikimedia&quot;,
-  &quot;term&quot;: &quot;zzzzqqqqxxxx999999&quot;,
-  &quot;count&quot;: 0,
-  &quot;results&quot;: []
-}
+<pre tabindex="0"><code class="language-json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"wikimedia"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"term"</span><span class="p">:</span><span class="w"> </span><span class="s2">"zzzzqqqqxxxx999999"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"count"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"results"</span><span class="p">:</span><span class="w"> </span><span class="p">[]</span>
+<span class="p">}</span>
 </code></pre>
 <h3 id="error-responses">Error Responses</h3>
 <p>Application errors arrive as plain text content with <code>is_error</code> false. Check the text for the prefixes below before parsing JSON. Invalid argument types and other protocol errors are handled by the MCP runtime.</p>
@@ -258,113 +263,120 @@
 <li><strong>Linux</strong>: <code>~/.config/Claude/claude_desktop_config.json</code></li>
 </ul>
 <p>Add the server definition under <code>mcpServers</code>:</p>
-<pre tabindex="0"><code class="language-json">{
-  &quot;mcpServers&quot;: {
-    &quot;stock_fetcher&quot;: {
-      &quot;command&quot;: &quot;python&quot;,
-      &quot;args&quot;: [&quot;-m&quot;, &quot;stock_fetcher.mcp.server&quot;],
-      &quot;env&quot;: {
-        &quot;PEXELS_API_KEY&quot;: &quot;YOUR_PEXELS_KEY&quot;,
-        &quot;PIXABAY_API_KEY&quot;: &quot;YOUR_PIXABAY_KEY&quot;,
-        &quot;UNSPLASH_API_KEY&quot;: &quot;YOUR_UNSPLASH_KEY&quot;,
-        &quot;OPENVERSE_API_KEY&quot;: &quot;OPTIONAL_OPENVERSE_TOKEN&quot;
-      }
-    }
-  }
-}
+<pre tabindex="0"><code class="language-json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"stock_fetcher"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"python"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"-m"</span><span class="p">,</span><span class="w"> </span><span class="s2">"stock_fetcher.mcp.server"</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"PEXELS_API_KEY"</span><span class="p">:</span><span class="w"> </span><span class="s2">"YOUR_PEXELS_KEY"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"PIXABAY_API_KEY"</span><span class="p">:</span><span class="w"> </span><span class="s2">"YOUR_PIXABAY_KEY"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"UNSPLASH_API_KEY"</span><span class="p">:</span><span class="w"> </span><span class="s2">"YOUR_UNSPLASH_KEY"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"OPENVERSE_API_KEY"</span><span class="p">:</span><span class="w"> </span><span class="s2">"OPTIONAL_OPENVERSE_TOKEN"</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
 </code></pre>
 <p>For keyless operation (Wikimedia, Openverse public tier, Flickr, and <code>robots.txt</code>-permitted web fallbacks), omit the <code>&quot;env&quot;</code> block entirely.</p>
 <p>Restart Claude Desktop to activate tool registration.</p>
 <hr />
 <h2 id="cursor-integration">Cursor Integration</h2>
 <p>Add the server to <code>.cursor/mcp.json</code> (project-scoped) or <code>~/.cursor/mcp.json</code> (global):</p>
-<pre tabindex="0"><code class="language-json">{
-  &quot;mcpServers&quot;: {
-    &quot;stock_fetcher&quot;: {
-      &quot;command&quot;: &quot;python&quot;,
-      &quot;args&quot;: [&quot;-m&quot;, &quot;stock_fetcher.mcp.server&quot;]
-    }
-  }
-}
+<pre tabindex="0"><code class="language-json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"stock_fetcher"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"python"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"-m"</span><span class="p">,</span><span class="w"> </span><span class="s2">"stock_fetcher.mcp.server"</span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
 </code></pre>
 <hr />
 <h2 id="google-antigravity-integration">Google Antigravity Integration</h2>
 <p>Add the server block to your Antigravity MCP settings:</p>
-<pre tabindex="0"><code class="language-json">{
-  &quot;mcpServers&quot;: {
-    &quot;stock_fetcher&quot;: {
-      &quot;command&quot;: &quot;python&quot;,
-      &quot;args&quot;: [&quot;-m&quot;, &quot;stock_fetcher.mcp.server&quot;],
-      &quot;env&quot;: {
-        &quot;PEXELS_API_KEY&quot;: &quot;YOUR_PEXELS_KEY&quot;,
-        &quot;PIXABAY_API_KEY&quot;: &quot;YOUR_PIXABAY_KEY&quot;,
-        &quot;UNSPLASH_API_KEY&quot;: &quot;YOUR_UNSPLASH_KEY&quot;
-      }
-    }
-  }
-}
+<pre tabindex="0"><code class="language-json"><span class="p">{</span>
+<span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"stock_fetcher"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"python"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"-m"</span><span class="p">,</span><span class="w"> </span><span class="s2">"stock_fetcher.mcp.server"</span><span class="p">],</span>
+<span class="w">      </span><span class="nt">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="nt">"PEXELS_API_KEY"</span><span class="p">:</span><span class="w"> </span><span class="s2">"YOUR_PEXELS_KEY"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"PIXABAY_API_KEY"</span><span class="p">:</span><span class="w"> </span><span class="s2">"YOUR_PIXABAY_KEY"</span><span class="p">,</span>
+<span class="w">        </span><span class="nt">"UNSPLASH_API_KEY"</span><span class="p">:</span><span class="w"> </span><span class="s2">"YOUR_UNSPLASH_KEY"</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
 </code></pre>
 <hr />
 <h2 id="programmatic-mcp-v2-client-example">Programmatic MCP v2 Client Example</h2>
-<pre tabindex="0"><code class="language-python">import asyncio
-import json
-import sys
+<pre tabindex="0"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
-from mcp.types import TextContent
-
-
-async def main() -&gt; None:
-    server = StdioServerParameters(
-        command=sys.executable,
-        args=[&quot;-m&quot;, &quot;stock_fetcher.mcp.server&quot;],
-    )
-    async with stdio_client(server) as (read, write):
-        async with ClientSession(read, write) as session:
-            await session.initialize()
-
-            tools = await session.list_tools()
-            search_tool = next(t for t in tools.tools if t.name == &quot;search_images&quot;)
-            print(&quot;Schema properties:&quot;, list(search_tool.input_schema[&quot;properties&quot;]))
-
-            result = await session.call_tool(
-                &quot;search_images&quot;,
-                arguments={&quot;provider&quot;: &quot;wikimedia&quot;, &quot;term&quot;: &quot;matterhorn&quot;, &quot;limit&quot;: 2},
-            )
-            if result.is_error:
-                raise RuntimeError(f&quot;MCP call failed: {result.content}&quot;)
-            text = next(
-                item.text for item in result.content if isinstance(item, TextContent)
-            )
-            if text.startswith((&quot;Error:&quot;, &quot;Provider error:&quot;, &quot;Error fetching images:&quot;)):
-                raise RuntimeError(text)
-            payload = json.loads(text)
-            print(payload[&quot;count&quot;], [img[&quot;license&quot;] for img in payload[&quot;results&quot;]])
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientSession</span><span class="p">,</span> <span class="n">StdioServerParameters</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp.client.stdio</span><span class="w"> </span><span class="kn">import</span> <span class="n">stdio_client</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">mcp.types</span><span class="w"> </span><span class="kn">import</span> <span class="n">TextContent</span>
 
 
-if __name__ == &quot;__main__&quot;:
-    asyncio.run(main())
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">server</span> <span class="o">=</span> <span class="n">StdioServerParameters</span><span class="p">(</span>
+        <span class="n">command</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">executable</span><span class="p">,</span>
+        <span class="n">args</span><span class="o">=</span><span class="p">[</span><span class="s2">"-m"</span><span class="p">,</span> <span class="s2">"stock_fetcher.mcp.server"</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="n">stdio_client</span><span class="p">(</span><span class="n">server</span><span class="p">)</span> <span class="k">as</span> <span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">):</span>
+        <span class="k">async</span> <span class="k">with</span> <span class="n">ClientSession</span><span class="p">(</span><span class="n">read</span><span class="p">,</span> <span class="n">write</span><span class="p">)</span> <span class="k">as</span> <span class="n">session</span><span class="p">:</span>
+            <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
+
+            <span class="n">tools</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">list_tools</span><span class="p">()</span>
+            <span class="n">search_tool</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">t</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tools</span><span class="o">.</span><span class="n">tools</span> <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"search_images"</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">"Schema properties:"</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">search_tool</span><span class="o">.</span><span class="n">input_schema</span><span class="p">[</span><span class="s2">"properties"</span><span class="p">]))</span>
+
+            <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">call_tool</span><span class="p">(</span>
+                <span class="s2">"search_images"</span><span class="p">,</span>
+                <span class="n">arguments</span><span class="o">=</span><span class="p">{</span><span class="s2">"provider"</span><span class="p">:</span> <span class="s2">"wikimedia"</span><span class="p">,</span> <span class="s2">"term"</span><span class="p">:</span> <span class="s2">"matterhorn"</span><span class="p">,</span> <span class="s2">"limit"</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">is_error</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"MCP call failed: </span><span class="si">{</span><span class="n">result</span><span class="o">.</span><span class="n">content</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">text</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+                <span class="n">item</span><span class="o">.</span><span class="n">text</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">content</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">TextContent</span><span class="p">)</span>
+            <span class="p">)</span>
+            <span class="k">if</span> <span class="n">text</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s2">"Error:"</span><span class="p">,</span> <span class="s2">"Provider error:"</span><span class="p">,</span> <span class="s2">"Error fetching images:"</span><span class="p">)):</span>
+                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+            <span class="n">payload</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">payload</span><span class="p">[</span><span class="s2">"count"</span><span class="p">],</span> <span class="p">[</span><span class="n">img</span><span class="p">[</span><span class="s2">"license"</span><span class="p">]</span> <span class="k">for</span> <span class="n">img</span> <span class="ow">in</span> <span class="n">payload</span><span class="p">[</span><span class="s2">"results"</span><span class="p">]])</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">main</span><span class="p">())</span>
 </code></pre>
 <hr />
 <h2 id="manual-server-execution">Manual Server Execution</h2>
 <p>You can run the MCP server standalone to verify stdio initialization:</p>
-<pre tabindex="0"><code class="language-bash">python -m stock_fetcher.mcp.server
+<pre tabindex="0"><code class="language-bash">python<span class="w"> </span>-m<span class="w"> </span>stock_fetcher.mcp.server
 </code></pre>
 <p>The process will start and wait for standard JSON-RPC initialization payloads on <code>stdin</code>.</p>
       </article>
-    </div>
-  </main>
+      <nav class="doc-pager" aria-label="More guides">
+        <a href="api_keys_guide.html"><span>Previous</span>API keys</a>
+        <a href="provider_plugins.html"><span>Next</span>Provider plugins</a>
+      </nav>
+      <p class="doc-edit"><a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/docs/mcp_manual.md">View this guide on GitHub</a></p>
+    </main>
+  </div>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+      <p>stock-fetcher is open source under Apache 2.0. Images keep their own licenses.</p>
       <nav aria-label="Footer navigation">
-        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code ↗</a>
-        <a href="https://pypi.org/project/stock-fetcher/">PyPI ↗</a>
-        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/LICENSE">Apache 2.0 ↗</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code</a>
+        <a href="https://pypi.org/project/stock-fetcher/">PyPI</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/releases">Releases</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/SECURITY.md">Security</a>
       </nav>
     </div>
   </footer>
+  <p id="copy-status" class="sr-only" role="status"></p>
   <script src="script.js" defer></script>
 </body>
 </html>

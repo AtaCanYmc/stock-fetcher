@@ -1,8 +1,8 @@
-[← Back to Root Repository](../README.md) | [CLI Manual](cli_manual.md) | [MCP Manual](mcp_manual.md)
+[Documentation index](README.md) | [Project README](../README.md)
 
 # API Keys Guide
 
-This guide details how to obtain free API credentials for supported stock image providers and how to configure them for use with the `stock-fetcher` Command Line Interface (CLI).
+This guide details how to obtain free API credentials for supported stock image providers and how to configure them for the `stock-fetcher` CLI, Python SDK, and MCP server.
 
 ---
 
@@ -13,7 +13,8 @@ This guide details how to obtain free API credentials for supported stock image 
   - [Pexels](#1-pexels)
   - [Pixabay](#2-pixabay)
   - [Unsplash](#3-unsplash)
-  - [Flickr (No Key Required)](#4-flickr-no-key-required)
+  - [Openverse (Optional)](#4-openverse-optional)
+  - [Flickr and Wikimedia (No Key Required)](#5-flickr-and-wikimedia-no-key-required)
 - [Configuring Keys for the CLI](#configuring-keys-for-the-cli)
   - [Method 1: Persistent Shell Configuration (Recommended)](#method-1-persistent-shell-configuration-recommended)
   - [Method 2: Project-Level `.env` File](#method-2-project-level-env-file)
@@ -33,8 +34,8 @@ This guide details how to obtain free API credentials for supported stock image 
 | **Pexels** | `PEXELS_API_KEY` | For the API | 200 requests/hour (20,000/month) | [pexels.com/api](https://www.pexels.com/api/) |
 | **Pixabay** | `PIXABAY_API_KEY` | For the API | 100 requests/minute | [pixabay.com/api/docs](https://pixabay.com/api/docs/) |
 | **Unsplash** | `UNSPLASH_API_KEY` | For the API | 50 requests/hour (Demo tier) | [unsplash.com/developers](https://unsplash.com/developers) |
-| **Flickr** | None | No | Uncapped public scraping | Zero-configuration |
-| **Wikimedia** | None | No | Uncapped MediaWiki open access | Zero-configuration |
+| **Flickr** | None | No | No published quota | Zero-configuration |
+| **Wikimedia** | None | No | No published quota | Zero-configuration |
 | **Openverse** | `OPENVERSE_API_KEY` | Optional | Open public access (Token for higher limits) | [api.openverse.org](https://api.openverse.org/) |
 
 ---
@@ -45,7 +46,7 @@ This guide details how to obtain free API credentials for supported stock image 
 
 Pexels has paused issuing new API keys as of December 14, 2026. If you already have a valid key, set `PEXELS_API_KEY` to use it. Check the provider's notice for updates. [Pexels API key notice](https://help.pexels.com/hc/en-us/articles/900004904026-How-do-I-get-an-API-key)
 
-When no key is configured, `PexelsClient` delegates to `PexelsWebClient`, which checks `robots.txt` and fetches the permitted path routes (`/search/<term>/` for photos and `/search/videos/<term>/` for videos). Routes disallowed by `robots.txt` (such as `page=21..25`) or gated by an anti-bot challenge raise `WebSearchBlockedError`. To parse saved Pexels HTML offline, use the Python SDK. [Pexels crawler rules](https://www.pexels.com/robots.txt), [Keyless web search fallback](../README.md#keyless-web-search-fallback-unsplash-pixabay-pexels)
+When no key is configured, `PexelsClient` delegates to `PexelsWebClient`, which checks `robots.txt` and fetches the permitted path routes (`/search/<term>/` for photos and `/search/videos/<term>/` for videos). Routes disallowed by `robots.txt` (such as `page=21..25`) or gated by an anti-bot challenge raise `WebSearchBlockedError`. To parse saved Pexels HTML offline, use the Python SDK. [Pexels crawler rules](https://www.pexels.com/robots.txt), [Keyless web search fallback](python_sdk.md#keyless-web-search)
 
 ```bash
 stock-fetcher search wikimedia "nature" --limit 5
@@ -88,20 +89,22 @@ Unsplash requires registering an application under their developer program.
    - Copy the **Access Key** string.
 
 > [!IMPORTANT]
-> Always use the **Access Key**, never the **Secret Key**. `stock-fetcher` communicates with Unsplash via public client authentication headers (`Authorization: Client-ID <ACCESS_KEY>`).
+> Always use the **Access Key**, never the **Secret Key**. `stock-fetcher` sends it to Unsplash as the `client_id` query parameter.
 
 > [!NOTE]
 > Unsplash demo applications are limited to 50 requests per hour. You can apply for Production status (5,000 requests/hour) in the developer dashboard if higher throughput is required. Without `UNSPLASH_API_KEY`, `UnsplashClient` falls back to `UnsplashWebClient`, which fetches up to 20 free photos live from `https://unsplash.com/s/photos/<slug>?license=free` while respecting `robots.txt`.
 
 ---
 
-### 4. Flickr (No Key Required)
+### 4. Openverse (Optional)
 
-Flickr integration in `stock-fetcher` uses an integrated HTML scraper targeting Creative Commons licensed media.
+Openverse searches work without credentials. Set `OPENVERSE_API_KEY` to an OAuth bearer token when you need higher rate limits. See the [Openverse API documentation](https://api.openverse.org/) for registration.
 
-- **No API key is required.**
-- **No developer account registration is needed.**
-- Queries against Flickr work out of the box without configuring any environment variables or parameters.
+---
+
+### 5. Flickr and Wikimedia (No Key Required)
+
+Flickr searches parse the public search page, filtered to selected Creative Commons licenses. Wikimedia Commons searches use the open MediaWiki API. Neither needs an account, a key, or an environment variable.
 
 ---
 
@@ -239,18 +242,20 @@ Run `stock-fetcher keys` to review detected environment variables:
 stock-fetcher keys
 ```
 
-Expected output:
+Example output:
 
 ```text
-                           Environment API Key Status
-┏━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ Provider  ┃ Variable         ┃ Status                                 ┃
-┡━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ pixabay   │ PIXABAY_API_KEY  │ Configured (1234...ab)                 │
-│ pexels    │ PEXELS_API_KEY   │ Configured (56a1...8f)                 │
-│ unsplash  │ UNSPLASH_API_KEY │ Configured (gh78...z1)                 │
-│ flickr    │ -                │ Not Required                           │
-└───────────┴──────────────────┴────────────────────────────────────────┘
+                Environment API Key Status
+┏━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Provider  ┃ Variable          ┃ Status                  ┃
+┡━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ pexels    │ PEXELS_API_KEY    │ Web fallback if allowed │
+│ pixabay   │ PIXABAY_API_KEY   │ Configured (123...89)   │
+│ unsplash  │ UNSPLASH_API_KEY  │ Web fallback if allowed │
+│ flickr    │ -                 │ Not Required            │
+│ wikimedia │ -                 │ Not Required            │
+│ openverse │ OPENVERSE_API_KEY │ Ready (Public Tier)     │
+└───────────┴───────────────────┴─────────────────────────┘
 ```
 
 The CLI automatically masks sensitive keys, displaying only the leading and trailing characters.
@@ -263,18 +268,27 @@ Run `stock-fetcher providers` to inspect operating modes and readiness:
 stock-fetcher providers
 ```
 
-Expected output:
+Example output:
 
 ```text
-                                Supported Providers
-┏━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ Provider  ┃ Mode         ┃ Auth Required ┃ Env Variable     ┃ Status                   ┃
-┡━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ pixabay   │ REST API     │ Yes           │ PIXABAY_API_KEY  │ Ready                    │
-│ pexels    │ API / HTML   │ API only      │ PEXELS_API_KEY   │ Configured               │
-│ unsplash  │ REST API     │ Yes           │ UNSPLASH_API_KEY │ Ready                    │
-│ flickr    │ HTML Scraper │ No            │ None             │ Ready (No Key Required)  │
-└───────────┴──────────────┴───────────────┴━━━━━━━━━━━━━━━━━━┴━━━━━━━━━━━━━━━━━━━━━━━━━━┘
+                       Stock Fetcher Supported Providers
+┏━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┓
+┃           ┃             ┃          ┃ Environment        ┃                    ┃
+┃ Provider  ┃ Access Mode ┃ Auth     ┃ Variable           ┃ Status             ┃
+┡━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━┩
+│ pexels    │ API / HTML  │ API only │ PEXELS_API_KEY     │ Web fallback if    │
+│           │             │          │                    │ allowed            │
+│ pixabay   │ API / HTML  │ API only │ PIXABAY_API_KEY    │ Web fallback if    │
+│           │             │          │                    │ allowed            │
+│ unsplash  │ API / HTML  │ API only │ UNSPLASH_API_KEY   │ Web fallback if    │
+│           │             │          │                    │ allowed            │
+│ flickr    │ HTML        │ No       │ None               │ Ready (No Key      │
+│           │ Scraper     │          │                    │ Required)          │
+│ wikimedia │ MediaWiki   │ No       │ None               │ Ready (No Key      │
+│           │ API         │          │                    │ Required)          │
+│ openverse │ REST API    │ Optional │ OPENVERSE_API_KEY  │ Ready (Public      │
+│           │             │          │                    │ Tier)              │
+└───────────┴─────────────┴──────────┴────────────────────┴────────────────────┘
 ```
 
 ### 3. Run a Test Query

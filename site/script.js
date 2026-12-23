@@ -43,6 +43,20 @@ document.querySelectorAll("[data-tabs]").forEach((group) => {
   list.hidden = false;
 });
 
+document.querySelectorAll(".doc-content pre > code").forEach((code, index) => {
+  code.id = `snippet-${index}`;
+  const block = document.createElement("div");
+  block.className = "code";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy";
+  button.textContent = "Copy";
+  button.setAttribute("aria-label", "Copy code");
+  button.dataset.copyTarget = code.id;
+  code.parentElement.replaceWith(block);
+  block.append(code.parentElement, button);
+});
+
 const copyStatus = document.getElementById("copy-status");
 document.querySelectorAll("[data-copy-target]").forEach((button) => {
   const snippet = document.getElementById(button.dataset.copyTarget);
@@ -55,7 +69,7 @@ document.querySelectorAll("[data-copy-target]").forEach((button) => {
     try {
       await navigator.clipboard.writeText(snippet.textContent.trim());
       button.textContent = "Copied";
-      if (copyStatus) copyStatus.textContent = "Command copied to clipboard.";
+      if (copyStatus) copyStatus.textContent = "Copied to clipboard.";
     } catch {
       const selection = window.getSelection();
       const range = document.createRange();
@@ -63,7 +77,7 @@ document.querySelectorAll("[data-copy-target]").forEach((button) => {
       selection.removeAllRanges();
       selection.addRange(range);
       button.textContent = "Selected";
-      if (copyStatus) copyStatus.textContent = "Clipboard unavailable. The command is selected for manual copy.";
+      if (copyStatus) copyStatus.textContent = "Clipboard unavailable. The text is selected for manual copy.";
     }
     reset = setTimeout(() => {
       button.textContent = "Copy";

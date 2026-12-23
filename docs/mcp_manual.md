@@ -1,4 +1,4 @@
-[← Back to Root Repository](../README.md) | [CLI Manual](cli_manual.md) | [API Keys Guide](api_keys_guide.md)
+[Documentation index](README.md) | [Project README](../README.md)
 
 # stock-fetcher MCP Manual
 
@@ -56,7 +56,7 @@ Searches for stock and openly licensed images using one provider. The `provider`
 
 Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page. The response contains image records, so use the SDK [pagination wrappers](public_api.md#cursor-behavior) when you need next and previous cursors.
 
-Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its `robots.txt`-compliant web fallback and returns live results when permitted, or reports an access error if blocked by `robots.txt` or an anti-bot challenge. [Keyless web search fallback](../README.md#keyless-web-search-fallback-unsplash-pixabay-pexels)
+Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its `robots.txt`-compliant web fallback and returns live results when permitted, or reports an access error if blocked by `robots.txt` or an anti-bot challenge. [Keyless web search fallback](python_sdk.md#keyless-web-search)
 
 Install provider plugins in the same Python environment that launches the MCP server, then pass the registered name as `provider`. [Provider plugin guide](provider_plugins.md)
 
