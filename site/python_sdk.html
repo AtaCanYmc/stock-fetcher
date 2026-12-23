@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Search from Python, cache results, follow cursors, and handle errors.">
+  <title>Python SDK | stock-fetcher</title>
+  <link rel="canonical" href="https://atacanymc.github.io/stock-fetcher/python_sdk.html">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <meta property="og:site_name" content="stock-fetcher">
+  <meta property="og:title" content="Python SDK | stock-fetcher">
+  <meta property="og:description" content="Search from Python, cache results, follow cursors, and handle errors.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://atacanymc.github.io/stock-fetcher/python_sdk.html">
+  <meta property="og:image" content="https://atacanymc.github.io/stock-fetcher/assets/social-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="index.html" class="brand"><img src="assets/icon.png" width="28" height="28" alt="">stock-fetcher</a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="index.html#providers">Providers</a>
+        <a href="index.html#interfaces">Interfaces</a>
+        <a href="index.html#docs">Docs</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
+      </nav>
+      <a class="button" href="index.html#install">Install</a>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation">
+          <a href="index.html#providers">Providers</a>
+          <a href="index.html#interfaces">Interfaces</a>
+          <a href="index.html#docs">Docs</a>
+          <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+  <div class="wrap doc-layout">
+    <aside class="doc-nav">
+      <nav aria-label="Guides">
+        <h2>Guides</h2>
+          <a href="python_sdk.html" aria-current="page">Python SDK</a>
+          <a href="cli_manual.html">CLI manual</a>
+          <a href="api_keys_guide.html">API keys</a>
+          <a href="mcp_manual.html">MCP manual</a>
+          <a href="provider_plugins.html">Provider plugins</a>
+          <a href="public_api.html">Public API and compatibility</a>
+      </nav>
+    </aside>
+    <main id="content">
+      <header class="doc-header">
+        <h1>Python SDK</h1>
+        <p>Search from Python, cache results, follow cursors, and handle errors.</p>
+      </header>
+      <details class="doc-sections" open>
+        <summary>On this page</summary>
+        <nav aria-label="On this page">
+          <a href="#installation">Installation</a>
+          <a href="#search-one-provider">Search one provider</a>
+          <a href="#read-a-result">Read a result</a>
+          <a href="#search-several-providers">Search several providers</a>
+          <a href="#response-caching">Response caching</a>
+          <a href="#pagination-and-cursors">Pagination and cursors</a>
+          <a href="#rate-limiting-and-retries">Rate limiting and retries</a>
+          <a href="#keyless-web-search">Keyless web search</a>
+          <a href="#error-handling">Error handling</a>
+        </nav>
+      </details>
+      <article class="doc-content">
+<p>Search one provider or several from Python, cache the results, follow pagination, and handle failures. For exact signatures and compatibility guarantees, see the <a href="public_api.html">public API reference</a>.</p>
+<hr />
+<h2 id="installation">Installation</h2>
+<p>The base package contains the SDK and requires Python 3.10 or later.</p>
+<pre tabindex="0"><code class="language-bash">python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>stock-fetcher
+</code></pre>
+<hr />
+<h2 id="search-one-provider">Search one provider</h2>
+<p><code>ClientFactory.get</code> returns a client for a case-insensitive provider name. Every client has the same <code>search</code> and <code>asearch</code> methods. Openverse needs no key, so this example runs as is.</p>
+<pre tabindex="0"><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">stock_fetcher</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientFactory</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">ClientFactory</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"openverse"</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">image</span> <span class="ow">in</span> <span class="n">client</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"alpine mountains"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">title</span><span class="p">,</span> <span class="n">image</span><span class="o">.</span><span class="n">author</span><span class="p">,</span> <span class="n">image</span><span class="o">.</span><span class="n">license</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">image</span><span class="o">.</span><span class="n">url_original</span><span class="p">)</span>
+</code></pre>
+<p>Pass a credential with <code>api_key</code> for the providers that use one. See the <a href="api_keys_guide.html">API keys guide</a> for how to get each key.</p>
+<pre tabindex="0"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stock_fetcher</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientFactory</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">ClientFactory</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pixabay"</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"PIXABAY_API_KEY"</span><span class="p">])</span>
+<span class="n">images</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"alpine mountains"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</code></pre>
+<hr />
+<h2 id="read-a-result">Read a result</h2>
+<p>Searches return a list of <code>StockImage</code> models. An empty list means the search completed without matches.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Reference table"><table class="doc-table">
+<thead>
+<tr>
+<th style="text-align:left">Field</th>
+<th style="text-align:left">Type</th>
+<th style="text-align:left">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>id</code>, <code>source</code></td>
+<td style="text-align:left"><code>str</code></td>
+<td style="text-align:left">Provider's image ID and the provider name</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>url_page</code></td>
+<td style="text-align:left"><code>str</code></td>
+<td style="text-align:left">Source page to open and check</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>url_original</code></td>
+<td style="text-align:left"><code>str</code></td>
+<td style="text-align:left">Best direct image URL the provider exposes</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>url_thumb</code></td>
+<td style="text-align:left"><code>str</code> or <code>None</code></td>
+<td style="text-align:left">Preview image</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>title</code>, <code>author</code></td>
+<td style="text-align:left"><code>str</code> or <code>None</code></td>
+<td style="text-align:left">Title and creator</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>width</code>, <code>height</code></td>
+<td style="text-align:left"><code>int</code> or <code>None</code></td>
+<td style="text-align:left">Pixel dimensions</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>license</code>, <code>license_url</code></td>
+<td style="text-align:left"><code>str</code> or <code>None</code></td>
+<td style="text-align:left">License name and link</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>attribution</code></td>
+<td style="text-align:left"><code>str</code> or <code>None</code></td>
+<td style="text-align:left">Credit text from the provider</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>extra</code></td>
+<td style="text-align:left"><code>dict</code></td>
+<td style="text-align:left">Provider-specific values</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>None</code> in a license field means the provider did not supply it. It does not mean the image is free of restrictions. Open <code>url_page</code> to check. Use <code>image.to_dict()</code> when another library needs a mapping.</p>
+<hr />
+<h2 id="search-several-providers">Search several providers</h2>
+<p>All clients implement the non-blocking <code>asearch()</code> coroutine powered by <code>httpx</code>. Use <code>ClientFactory.asearch_all()</code> to query multiple providers in parallel via <code>asyncio.gather</code>:</p>
+<pre tabindex="0"><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stock_fetcher</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientFactory</span>
+
+
+<span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">fetch_all_sources</span><span class="p">():</span>
+    <span class="c1"># Concurrently search Flickr and Pixabay</span>
+    <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">ClientFactory</span><span class="o">.</span><span class="n">asearch_all</span><span class="p">(</span>
+        <span class="n">term</span><span class="o">=</span><span class="s2">"aurora borealis"</span><span class="p">,</span>
+        <span class="n">limit</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="n">providers</span><span class="o">=</span><span class="p">[</span><span class="s2">"flickr"</span><span class="p">,</span> <span class="s2">"pixabay"</span><span class="p">],</span>
+    <span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">provider</span><span class="p">,</span> <span class="n">photos</span> <span class="ow">in</span> <span class="n">results</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">--- </span><span class="si">{</span><span class="n">provider</span><span class="o">.</span><span class="n">capitalize</span><span class="p">()</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">photos</span><span class="p">)</span><span class="si">}</span><span class="s2"> photos) ---"</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">pic</span> <span class="ow">in</span> <span class="n">photos</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">pic</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">pic</span><span class="o">.</span><span class="n">title</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="s1">'Photo'</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">pic</span><span class="o">.</span><span class="n">url_original</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">fetch_all_sources</span><span class="p">())</span>
+</code></pre>
+<p>Use <code>ClientFactory.asearch_all_detailed()</code> when you need the status of every selected provider, including successful searches with zero images. It returns <code>ProviderSearchOutcome</code> objects keyed by normalized provider name. The original <code>asearch_all()</code> returns only providers with images.</p>
+<pre tabindex="0"><code class="language-python"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">show_provider_outcomes</span><span class="p">():</span>
+    <span class="n">outcomes</span> <span class="o">=</span> <span class="k">await</span> <span class="n">ClientFactory</span><span class="o">.</span><span class="n">asearch_all_detailed</span><span class="p">(</span>
+        <span class="s2">"aurora borealis"</span><span class="p">,</span> <span class="n">providers</span><span class="o">=</span><span class="p">[</span><span class="s2">"wikimedia"</span><span class="p">,</span> <span class="s2">"pexels"</span><span class="p">,</span> <span class="s2">"pixabay"</span><span class="p">]</span>
+    <span class="p">)</span>
+    <span class="k">for</span> <span class="n">provider</span><span class="p">,</span> <span class="n">outcome</span> <span class="ow">in</span> <span class="n">outcomes</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">provider</span><span class="p">,</span> <span class="n">outcome</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">outcome</span><span class="o">.</span><span class="n">images</span><span class="p">))</span>
+
+
+<span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">show_provider_outcomes</span><span class="p">())</span>
+</code></pre>
+<p>The status is <code>success</code>, <code>empty</code>, <code>missing_credentials</code>, <code>authentication_failed</code>, <code>rate_limited</code>, <code>web_search_blocked</code>, <code>upstream_error</code>, <code>unknown_provider</code>, or <code>error</code> for an unexpected provider failure. Raw provider exceptions are omitted. <code>providers=None</code> selects all providers, <code>providers=[]</code> selects none, and repeated names trigger one request. A blank query raises <code>ValueError</code> before requests are sent.</p>
+<hr />
+<h2 id="response-caching">Response caching</h2>
+<p>Attach a cache backend to avoid repeating the same upstream request:</p>
+<pre tabindex="0"><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">stock_fetcher</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientFactory</span><span class="p">,</span> <span class="n">MemoryCache</span><span class="p">,</span> <span class="n">DiskCache</span>
+
+<span class="c1"># In-memory caching with 1-hour default TTL</span>
+<span class="n">memory_cache</span> <span class="o">=</span> <span class="n">MemoryCache</span><span class="p">(</span><span class="n">default_ttl</span><span class="o">=</span><span class="mi">3600</span><span class="p">)</span>
+<span class="n">client</span> <span class="o">=</span> <span class="n">ClientFactory</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pixabay"</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="n">memory_cache</span><span class="p">)</span>
+
+<span class="c1"># Persistent disk caching (~/.cache/stock-fetcher)</span>
+<span class="n">disk_cache</span> <span class="o">=</span> <span class="n">DiskCache</span><span class="p">(</span><span class="n">cache_dir</span><span class="o">=</span><span class="s2">"./.custom_cache"</span><span class="p">,</span> <span class="n">default_ttl</span><span class="o">=</span><span class="mi">7200</span><span class="p">)</span>
+<span class="n">flickr</span> <span class="o">=</span> <span class="n">ClientFactory</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"flickr"</span><span class="p">,</span> <span class="n">cache</span><span class="o">=</span><span class="n">disk_cache</span><span class="p">)</span>
+</code></pre>
+<ul>
+<li><code>Cache-Control: max-age=N</code> sets the lifetime. A valid <code>Age</code> header reduces it by the number of seconds the response has already aged.</li>
+<li><code>no-store</code>, <code>no-cache</code>, an invalid or repeated <code>max-age</code>, and a lifetime of zero all skip cache writes. The search still returns the fetched images. With no supported lifetime directive, the client uses the backend's <code>default_ttl</code>.</li>
+</ul>
+<p>Search results are cached by provider, cleaned query (including case), limit, and effective page or Wikimedia offset. Authenticated searches use a credential-specific key without storing the raw credential in the key. After upgrading, search treats entries written under the previous key format as misses. Those files remain on disk until removed, for example by calling <code>DiskCache.clear()</code> to empty the cache directory.</p>
+<hr />
+<h2 id="pagination-and-cursors">Pagination and cursors</h2>
+<p><code>search_paginated</code> and <code>asearch_paginated</code> report the effective search limit, page, offset, and actual result count. Pexels caps the limit at 80, Unsplash at 30, Flickr at 50, and Pixabay, Wikimedia, and Openverse at 100. Flickr applies its limit to results parsed from each upstream page.</p>
+<ul>
+<li>A cursor takes precedence over <code>page</code>. Opaque cursors and legacy page strings such as <code>&quot;2&quot;</code> and <code>&quot;p2&quot;</code> are accepted. An invalid or oversized cursor falls back to the first page.</li>
+<li>For page-based providers, the offset is <code>(page - 1) * effective_limit</code>. Wikimedia uses the cursor's nonzero offset directly and derives the metadata page from that offset. Page-only cursors use the effective limit to calculate Wikimedia's offset.</li>
+<li>Reuse the same provider, query, and limit as you follow a cursor. A full result window yields a next cursor, and that next request can be empty. A short or empty result has <code>has_more=False</code> and <code>next_cursor=None</code>.</li>
+</ul>
+<pre tabindex="0"><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">stock_fetcher</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClientFactory</span>
+
+<span class="n">client</span> <span class="o">=</span> <span class="n">ClientFactory</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"wikimedia"</span><span class="p">)</span>
+
+<span class="c1"># 1. Page-based search</span>
+<span class="n">images</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"aurora"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">page</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+<span class="c1"># 2. Paginated result with deterministic next/prev cursors</span>
+<span class="n">page_data</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">search_paginated</span><span class="p">(</span><span class="s2">"aurora"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">page</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Has more: </span><span class="si">{</span><span class="n">page_data</span><span class="o">.</span><span class="n">pagination</span><span class="o">.</span><span class="n">has_more</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Next cursor token: </span><span class="si">{</span><span class="n">page_data</span><span class="o">.</span><span class="n">pagination</span><span class="o">.</span><span class="n">next_cursor</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># 3. Follow the cursor when a next window is available</span>
+<span class="k">if</span> <span class="n">page_data</span><span class="o">.</span><span class="n">pagination</span><span class="o">.</span><span class="n">next_cursor</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">next_page</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">search_paginated</span><span class="p">(</span>
+        <span class="s2">"aurora"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="n">page_data</span><span class="o">.</span><span class="n">pagination</span><span class="o">.</span><span class="n">next_cursor</span>
+    <span class="p">)</span>
+</code></pre>
+<hr />
+<h2 id="rate-limiting-and-retries">Rate limiting and retries</h2>
+<p>Clients read the quota headers a provider returns, such as <code>X-Ratelimit-Remaining</code> and <code>Retry-After</code>.</p>
+<ul>
+<li><strong>Pacing</strong>: when one request or fewer remains in the window, the client waits before sending the next one.</li>
+<li><strong>Retries</strong>: HTTP 429 and 503 responses are retried up to three times. The client honors <code>Retry-After</code> in seconds or as an HTTP date, and otherwise backs off exponentially with jitter.</li>
+<li><strong>Isolation</strong>: quota state is kept per provider and per credential. Credentials are hashed before they are used as a state key.</li>
+</ul>
+<p>After the last retry the client raises <code>RateLimitExceededError</code>, which carries <code>retry_after</code> and <code>provider</code>.</p>
+<hr />
+<h2 id="keyless-web-search">Keyless web search</h2>
+<p><code>UnsplashClient</code>, <code>PixabayClient</code>, and <code>PexelsClient</code> use their official REST APIs whenever an explicit <code>api_key</code> or provider environment variable (<code>UNSPLASH_API_KEY</code>, <code>PIXABAY_API_KEY</code>, <code>PEXELS_API_KEY</code>) is configured. When no key is configured, each client delegates to its <code>robots.txt</code>-compliant web fallback:</p>
+<ul>
+<li><strong>Unsplash (<code>UnsplashWebClient</code>)</strong>: Fetches <code>https://unsplash.com/s/photos/&lt;slug&gt;?license=free</code> after checking <code>robots.txt</code>, excludes paid Unsplash+ listings, and returns up to 20 free <code>StockImage</code> results live. Full multi-page pagination still requires <code>UNSPLASH_API_KEY</code>.</li>
+<li><strong>Pixabay (<code>PixabayWebClient</code>)</strong>: Checks <code>robots.txt</code> and fetches <code>https://pixabay.com/images/search/&lt;term&gt;/</code> live when permitted, returning <code>StockImage</code> results or raising <code>WebSearchBlockedError</code> if an anti-bot challenge is served. Saved Pixabay search HTML can also be parsed offline with <code>PixabayWebClient.parse_images(html)</code>.</li>
+<li><strong>Pexels (<code>PexelsWebClient</code>)</strong>: Checks <code>robots.txt</code> and fetches the permitted path routes <code>https://www.pexels.com/search/&lt;term&gt;/</code> (photos) and <code>https://www.pexels.com/search/videos/&lt;term&gt;/</code> (videos) live, enforcing crawler rules such as <code>page=21..25</code> and raising <code>WebSearchBlockedError</code> if a route is disallowed or challenged. <a href="https://www.pexels.com/robots.txt">Pexels crawler rules</a></li>
+</ul>
+<p>If a local checkout still prints <code>Pexels requires an API key</code>, check which executable the shell picked with <code>command -v stock-fetcher</code>. After <code>make install-dev</code>, run <code>source .venv/bin/activate</code> or invoke <code>.venv/bin/stock-fetcher search pexels &quot;aurora borealis&quot;</code> from the checkout.</p>
+<p>The Python SDK can also parse saved search HTML offline. Photos use <code>StockImage</code>, and <code>url_original</code> holds the best available rendition exposed by the listing. Pexels video results use <code>PexelsVideo</code>, with a Pexels page URL and an optional video URL and poster.</p>
+<pre tabindex="0"><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">stock_fetcher</span><span class="w"> </span><span class="kn">import</span> <span class="n">PexelsWebClient</span><span class="p">,</span> <span class="n">PixabayWebClient</span><span class="p">,</span> <span class="n">UnsplashWebClient</span>
+
+<span class="n">pexels_photos</span> <span class="o">=</span> <span class="n">PexelsWebClient</span><span class="o">.</span><span class="n">parse_images</span><span class="p">(</span>
+    <span class="n">Path</span><span class="p">(</span><span class="s2">"pexels_photos.html"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">pexels_videos</span> <span class="o">=</span> <span class="n">PexelsWebClient</span><span class="o">.</span><span class="n">parse_videos</span><span class="p">(</span>
+    <span class="n">Path</span><span class="p">(</span><span class="s2">"pexels_videos.html"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">unsplash_photos</span> <span class="o">=</span> <span class="n">UnsplashWebClient</span><span class="o">.</span><span class="n">parse_images</span><span class="p">(</span>
+    <span class="n">Path</span><span class="p">(</span><span class="s2">"unsplash.html"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="n">pixabay_photos</span> <span class="o">=</span> <span class="n">PixabayWebClient</span><span class="o">.</span><span class="n">parse_images</span><span class="p">(</span>
+    <span class="n">Path</span><span class="p">(</span><span class="s2">"pixabay.html"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+<span class="p">)</span>
+</code></pre>
+<p>Use <code>search</code> or <code>asearch</code> for photos and <code>search_videos</code> or <code>asearch_videos</code> for videos when the web search is accessible. The CLI and MCP search interfaces return images.</p>
+<hr />
+<h2 id="error-handling">Error handling</h2>
+<p>Every exception inherits from <code>StockFetcherError</code>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Reference table"><table class="doc-table">
+<thead>
+<tr>
+<th style="text-align:left">Exception</th>
+<th style="text-align:left">Parent</th>
+<th style="text-align:left">Raised when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>AuthenticationError</code></td>
+<td style="text-align:left"><code>StockFetcherError</code></td>
+<td style="text-align:left">The provider rejects a credential</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>MissingCredentialsError</code></td>
+<td style="text-align:left"><code>AuthenticationError</code></td>
+<td style="text-align:left">A required credential is not configured</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>APIConnectionError</code></td>
+<td style="text-align:left"><code>StockFetcherError</code></td>
+<td style="text-align:left">A request fails or times out</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>RateLimitExceededError</code></td>
+<td style="text-align:left"><code>APIConnectionError</code></td>
+<td style="text-align:left">Retries are exhausted after rate limiting</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>WebSearchBlockedError</code></td>
+<td style="text-align:left"><code>APIConnectionError</code></td>
+<td style="text-align:left">Crawler rules or an anti-bot challenge block web search</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>ProviderNotFoundError</code></td>
+<td style="text-align:left"><code>StockFetcherError</code></td>
+<td style="text-align:left">The provider name is unknown</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>ProviderPluginError</code></td>
+<td style="text-align:left"><code>StockFetcherError</code></td>
+<td style="text-align:left">An installed plugin is invalid or conflicts by name</td>
+</tr>
+</tbody>
+</table></div>
+<p>Catch subclasses before their parents.</p>
+<pre tabindex="0"><code class="language-python"><span class="kn">from</span><span class="w"> </span><span class="nn">stock_fetcher</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">APIConnectionError</span><span class="p">,</span>
+    <span class="n">AuthenticationError</span><span class="p">,</span>
+    <span class="n">ClientFactory</span><span class="p">,</span>
+    <span class="n">RateLimitExceededError</span><span class="p">,</span>
+    <span class="n">StockFetcherError</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">images</span> <span class="o">=</span> <span class="n">ClientFactory</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"wikimedia"</span><span class="p">)</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"forest"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">AuthenticationError</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"Check the API key."</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">RateLimitExceededError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Rate limited by </span><span class="si">{</span><span class="n">err</span><span class="o">.</span><span class="n">provider</span><span class="si">}</span><span class="s2">. Retry after </span><span class="si">{</span><span class="n">err</span><span class="o">.</span><span class="n">retry_after</span><span class="si">}</span><span class="s2"> seconds."</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">APIConnectionError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Request failed: </span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">except</span> <span class="n">StockFetcherError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Search failed: </span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre>
+<p>An empty search term raises <code>ValueError</code> before any request is sent.</p>
+      </article>
+      <nav class="doc-pager" aria-label="More guides">
+        <a href="cli_manual.html"><span>Next</span>CLI manual</a>
+      </nav>
+      <p class="doc-edit"><a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/docs/python_sdk.md">View this guide on GitHub</a></p>
+    </main>
+  </div>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p>stock-fetcher is open source under Apache 2.0. Images keep their own licenses.</p>
+      <nav aria-label="Footer navigation">
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code</a>
+        <a href="https://pypi.org/project/stock-fetcher/">PyPI</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/releases">Releases</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/SECURITY.md">Security</a>
+      </nav>
+    </div>
+  </footer>
+  <p id="copy-status" class="sr-only" role="status"></p>
+  <script src="script.js" defer></script>
+</body>
+</html>

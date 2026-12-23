@@ -3,140 +3,152 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4efe5">
-  <meta name="description" content="Package a scraper or API client as a stock-fetcher plugin.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Add your own image source to the SDK, CLI, and MCP server.">
   <title>Provider plugins | stock-fetcher</title>
   <link rel="canonical" href="https://atacanymc.github.io/stock-fetcher/provider_plugins.html">
-  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
+  <meta property="og:site_name" content="stock-fetcher">
+  <meta property="og:title" content="Provider plugins | stock-fetcher">
+  <meta property="og:description" content="Add your own image source to the SDK, CLI, and MCP server.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://atacanymc.github.io/stock-fetcher/provider_plugins.html">
+  <meta property="og:image" content="https://atacanymc.github.io/stock-fetcher/assets/social-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
-  <header class="header-nav">
-    <div class="nav-container">
-      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="index.html" class="brand"><img src="assets/icon.png" width="28" height="28" alt="">stock-fetcher</a>
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="index.html#capabilities">Providers</a>
-        <a href="index.html#gallery">Field example</a>
-        <a href="index.html#docs">Documentation</a>
+        <a href="index.html#providers">Providers</a>
+        <a href="index.html#interfaces">Interfaces</a>
+        <a href="index.html#docs">Docs</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
       </nav>
-      <div class="nav-actions">
-        <a class="nav-github" href="https://github.com/AtaCanYmc/stock-fetcher">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="button compact-button" href="index.html#install">Install <span aria-hidden="true">↗</span></a>
-        <details class="mobile-nav">
-          <summary>Menu</summary>
-          <nav aria-label="Mobile navigation">
-            <a href="index.html#capabilities">Providers</a>
-            <a href="index.html#gallery">Field example</a>
-            <a href="index.html#docs">Documentation</a>
-            <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
-          </nav>
-        </details>
-      </div>
+      <a class="button" href="index.html#install">Install</a>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation">
+          <a href="index.html#providers">Providers</a>
+          <a href="index.html#interfaces">Interfaces</a>
+          <a href="index.html#docs">Docs</a>
+          <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
+        </nav>
+      </details>
     </div>
   </header>
-  <main class="doc-page" id="content">
-    <nav class="doc-breadcrumbs" aria-label="Breadcrumbs">
-      <a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#docs">Documentation</a><span aria-hidden="true">/</span><span aria-current="page">Provider plugins</span>
-    </nav>
-    <header class="doc-header">
-      <h1 class="doc-title">Provider plugins</h1>
-      <p class="doc-lead">Package a scraper or API client as a stock-fetcher plugin.</p>
-    </header>
-    <div class="doc-layout">
-      <aside class="reference-nav">
-        <nav aria-label="Guides">
-          <h2>Guides</h2>
+  <div class="wrap doc-layout">
+    <aside class="doc-nav">
+      <nav aria-label="Guides">
+        <h2>Guides</h2>
+          <a href="python_sdk.html">Python SDK</a>
           <a href="cli_manual.html">CLI manual</a>
-          <a href="api_keys_guide.html">Provider access</a>
+          <a href="api_keys_guide.html">API keys</a>
           <a href="mcp_manual.html">MCP manual</a>
           <a href="provider_plugins.html" aria-current="page">Provider plugins</a>
           <a href="public_api.html">Public API and compatibility</a>
-        </nav>
-        <nav class="reference-sections" aria-label="On this page">
-          <h2>On this page</h2>
+      </nav>
+    </aside>
+    <main id="content">
+      <header class="doc-header">
+        <h1>Provider plugins</h1>
+        <p>Add your own image source to the SDK, CLI, and MCP server.</p>
+      </header>
+      <details class="doc-sections" open>
+        <summary>On this page</summary>
+        <nav aria-label="On this page">
           <a href="#write-a-scraper">Write a scraper</a>
           <a href="#install-or-register-the-provider">Install or register the provider</a>
         </nav>
-      </aside>
+      </details>
       <article class="doc-content">
 <p>Install a provider plugin in the same Python environment as <code>stock-fetcher</code>. The SDK, CLI, and MCP server resolve installed plugins by provider name. The six built-in providers use the same client template.</p>
 <h2 id="write-a-scraper">Write a scraper</h2>
 <p>Extend <code>HTTPProviderClient</code> for a search backed by a single GET request. Implement <code>build_request</code> and <code>parse_response</code>. The template provides synchronous and asynchronous HTTP requests, retries, query validation, pagination, and caching. Use a search URL that your integration is allowed to request.</p>
-<pre tabindex="0"><code class="language-python"># gallery_plugin.py
-from typing import Any
+<pre tabindex="0"><code class="language-python"><span class="c1"># gallery_plugin.py</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
-import httpx
-from bs4 import BeautifulSoup
+<span class="kn">import</span><span class="w"> </span><span class="nn">httpx</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">bs4</span><span class="w"> </span><span class="kn">import</span> <span class="n">BeautifulSoup</span>
 
-from stock_fetcher import HTTPProviderClient, SearchRequest, StockImage
+<span class="kn">from</span><span class="w"> </span><span class="nn">stock_fetcher</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTTPProviderClient</span><span class="p">,</span> <span class="n">SearchRequest</span><span class="p">,</span> <span class="n">StockImage</span>
 
 
-class GalleryClient(HTTPProviderClient):
-    name = &quot;example-gallery&quot;
-    access_mode = &quot;HTML Scraper&quot;
+<span class="k">class</span><span class="w"> </span><span class="nc">GalleryClient</span><span class="p">(</span><span class="n">HTTPProviderClient</span><span class="p">):</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="s2">"example-gallery"</span>
+    <span class="n">access_mode</span> <span class="o">=</span> <span class="s2">"HTML Scraper"</span>
 
-    def build_request(self, query: SearchRequest) -&gt; tuple[str, dict[str, Any]]:
-        return &quot;https://gallery.example/search&quot;, {
-            &quot;params&quot;: {&quot;q&quot;: query.term, &quot;page&quot;: query.page, &quot;limit&quot;: query.limit}
-        }
+    <span class="k">def</span><span class="w"> </span><span class="nf">build_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query</span><span class="p">:</span> <span class="n">SearchRequest</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+        <span class="k">return</span> <span class="s2">"https://gallery.example/search"</span><span class="p">,</span> <span class="p">{</span>
+            <span class="s2">"params"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"q"</span><span class="p">:</span> <span class="n">query</span><span class="o">.</span><span class="n">term</span><span class="p">,</span> <span class="s2">"page"</span><span class="p">:</span> <span class="n">query</span><span class="o">.</span><span class="n">page</span><span class="p">,</span> <span class="s2">"limit"</span><span class="p">:</span> <span class="n">query</span><span class="o">.</span><span class="n">limit</span><span class="p">}</span>
+        <span class="p">}</span>
 
-    def parse_response(
-        self, response: httpx.Response, query: SearchRequest
-    ) -&gt; list[StockImage]:
-        document = BeautifulSoup(response.text, &quot;html.parser&quot;)
-        return [
-            StockImage(
-                id=image[&quot;data-id&quot;],
-                source=self.name,
-                url_page=str(response.url),
-                url_original=image[&quot;src&quot;],
-                title=image.get(&quot;alt&quot;),
-            )
-            for image in document.select(&quot;img[data-id][src]&quot;, limit=query.limit)
-        ]
+    <span class="k">def</span><span class="w"> </span><span class="nf">parse_response</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">httpx</span><span class="o">.</span><span class="n">Response</span><span class="p">,</span> <span class="n">query</span><span class="p">:</span> <span class="n">SearchRequest</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">StockImage</span><span class="p">]:</span>
+        <span class="n">document</span> <span class="o">=</span> <span class="n">BeautifulSoup</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="s2">"html.parser"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[</span>
+            <span class="n">StockImage</span><span class="p">(</span>
+                <span class="nb">id</span><span class="o">=</span><span class="n">image</span><span class="p">[</span><span class="s2">"data-id"</span><span class="p">],</span>
+                <span class="n">source</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+                <span class="n">url_page</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">url</span><span class="p">),</span>
+                <span class="n">url_original</span><span class="o">=</span><span class="n">image</span><span class="p">[</span><span class="s2">"src"</span><span class="p">],</span>
+                <span class="n">title</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"alt"</span><span class="p">),</span>
+            <span class="p">)</span>
+            <span class="k">for</span> <span class="n">image</span> <span class="ow">in</span> <span class="n">document</span><span class="o">.</span><span class="n">select</span><span class="p">(</span><span class="s2">"img[data-id][src]"</span><span class="p">,</span> <span class="n">limit</span><span class="o">=</span><span class="n">query</span><span class="o">.</span><span class="n">limit</span><span class="p">)</span>
+        <span class="p">]</span>
 </code></pre>
 <p>Adapt the URL and selectors to your provider. Keep <code>source</code> set to the provider name and return <code>StockImage</code> instances with absolute URLs. Use <code>_pagination_max_limit</code> to declare a provider cap. For an offset-based provider, set <code>_pagination_uses_offset = True</code> and use <code>query.offset</code> in the request.</p>
 <p>Set <code>api_key_env = &quot;MY_GALLERY_TOKEN&quot;</code> and <code>auth = ProviderAuth.REQUIRED</code> or <code>ProviderAuth.OPTIONAL</code> when a provider uses a credential. The HTTP request builder reads the normalized credential from <code>query.api_key</code>. The CLI, MCP, and bulk SDK searches resolve the declared environment variable. For direct SDK calls, pass the credential to <code>ClientFactory.get</code> using <code>api_key=</code>.</p>
 <p>For scrapers that need multiple requests or a different transport, extend <code>ProviderClient</code> and implement <code>fetch_page</code> and <code>afetch_page</code>. Both hooks take a <code>SearchRequest</code> and return <code>SearchPage(images, headers)</code>. Set <code>headers</code> to the response headers to honor upstream cache policy. The async hook should use a non-blocking transport. The Pexels web backend uses these hooks for its crawler rules check and then fetches the search page.</p>
 <h2 id="install-or-register-the-provider">Install or register the provider</h2>
 <p>Publish a concrete provider class using an entry point in the plugin package's <code>pyproject.toml</code>. For the <code>gallery_plugin.py</code> example above, a minimal package configuration looks like this.</p>
-<pre tabindex="0"><code class="language-toml">[build-system]
-requires = [&quot;setuptools&gt;=61&quot;]
-build-backend = &quot;setuptools.build_meta&quot;
+<pre tabindex="0"><code class="language-toml"><span class="k">[build-system]</span>
+<span class="n">requires</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"setuptools&gt;=61"</span><span class="p">]</span>
+<span class="n">build-backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"setuptools.build_meta"</span>
 
-[project]
-name = &quot;stock-fetcher-example-gallery&quot;
-version = &quot;0.1.0&quot;
-dependencies = [&quot;stock-fetcher&quot;, &quot;beautifulsoup4&quot;, &quot;httpx&quot;]
+<span class="k">[project]</span>
+<span class="n">name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"stock-fetcher-example-gallery"</span>
+<span class="n">version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"0.1.0"</span>
+<span class="n">dependencies</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"stock-fetcher"</span><span class="p">,</span><span class="w"> </span><span class="s2">"beautifulsoup4"</span><span class="p">,</span><span class="w"> </span><span class="s2">"httpx"</span><span class="p">]</span>
 
-[project.entry-points.&quot;stock_fetcher.providers&quot;]
-example-gallery = &quot;gallery_plugin:GalleryClient&quot;
+<span class="k">[project.entry-points.</span><span class="s2">"stock_fetcher.providers"</span><span class="k">]</span>
+<span class="n">example-gallery</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"gallery_plugin:GalleryClient"</span>
 
-[tool.setuptools]
-py-modules = [&quot;gallery_plugin&quot;]
+<span class="k">[tool.setuptools]</span>
+<span class="n">py-modules</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"gallery_plugin"</span><span class="p">]</span>
 </code></pre>
 <p>The entry point name must match the class's <code>name</code>. Use lowercase letters or digits with optional hyphens or underscores between segments. The name <code>all</code> is reserved. Custom constructors must accept <code>api_key</code> and <code>cache</code> keyword arguments. Install packages you trust, since loading a plugin imports its Python code into the running process. <a href="https://docs.python.org/3.10/library/importlib.metadata.html#entry-points">Python entry-point documentation</a></p>
 <p>With the environment that runs <code>stock-fetcher</code> active, install the plugin directory and try its CLI search.</p>
-<pre tabindex="0"><code class="language-bash">python -m pip install ./path/to/gallery-plugin
-stock-fetcher providers
-stock-fetcher search example-gallery &quot;forest&quot; --format json
+<pre tabindex="0"><code class="language-bash">python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>./path/to/gallery-plugin
+stock-fetcher<span class="w"> </span>providers
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>example-gallery<span class="w"> </span><span class="s2">"forest"</span><span class="w"> </span>--format<span class="w"> </span>json
 </code></pre>
 <p>Use <code>ClientFactory.get(&quot;example-gallery&quot;)</code> in Python or pass <code>provider=&quot;example-gallery&quot;</code> to the MCP <code>search_images</code> tool. <code>search all</code>, <code>find</code>, and SDK bulk searches include installed providers by default. For SDK-only experiments, <code>ClientFactory.register(GalleryClient)</code> registers the class for the current Python process.</p>
 <p>Built-in names keep precedence. A duplicate third-party name or a broken plugin reports a <code>ProviderPluginError</code> when selected directly. Detailed bulk search reports the affected provider as <code>error</code> and preserves its peers' outcomes.</p>
       </article>
-    </div>
-  </main>
+      <nav class="doc-pager" aria-label="More guides">
+        <a href="mcp_manual.html"><span>Previous</span>MCP manual</a>
+        <a href="public_api.html"><span>Next</span>Public API and compatibility</a>
+      </nav>
+      <p class="doc-edit"><a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/docs/provider_plugins.md">View this guide on GitHub</a></p>
+    </main>
+  </div>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+      <p>stock-fetcher is open source under Apache 2.0. Images keep their own licenses.</p>
       <nav aria-label="Footer navigation">
-        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code ↗</a>
-        <a href="https://pypi.org/project/stock-fetcher/">PyPI ↗</a>
-        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/LICENSE">Apache 2.0 ↗</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code</a>
+        <a href="https://pypi.org/project/stock-fetcher/">PyPI</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/releases">Releases</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/SECURITY.md">Security</a>
       </nav>
     </div>
   </footer>
+  <p id="copy-status" class="sr-only" role="status"></p>
   <script src="script.js" defer></script>
 </body>
 </html>

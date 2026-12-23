@@ -3,58 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4efe5">
-  <meta name="description" content="Provider credentials, public access, and web fallback.">
-  <title>Provider access | stock-fetcher</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Get provider credentials, configure them, and see what works without one.">
+  <title>API keys | stock-fetcher</title>
   <link rel="canonical" href="https://atacanymc.github.io/stock-fetcher/api_keys_guide.html">
-  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="icon" type="image/png" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
+  <meta property="og:site_name" content="stock-fetcher">
+  <meta property="og:title" content="API keys | stock-fetcher">
+  <meta property="og:description" content="Get provider credentials, configure them, and see what works without one.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://atacanymc.github.io/stock-fetcher/api_keys_guide.html">
+  <meta property="og:image" content="https://atacanymc.github.io/stock-fetcher/assets/social-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
-  <header class="header-nav">
-    <div class="nav-container">
-      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="index.html" class="brand"><img src="assets/icon.png" width="28" height="28" alt="">stock-fetcher</a>
       <nav class="desktop-nav" aria-label="Main navigation">
-        <a href="index.html#capabilities">Providers</a>
-        <a href="index.html#gallery">Field example</a>
-        <a href="index.html#docs">Documentation</a>
+        <a href="index.html#providers">Providers</a>
+        <a href="index.html#interfaces">Interfaces</a>
+        <a href="index.html#docs">Docs</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
       </nav>
-      <div class="nav-actions">
-        <a class="nav-github" href="https://github.com/AtaCanYmc/stock-fetcher">GitHub <span aria-hidden="true">↗</span></a>
-        <a class="button compact-button" href="index.html#install">Install <span aria-hidden="true">↗</span></a>
-        <details class="mobile-nav">
-          <summary>Menu</summary>
-          <nav aria-label="Mobile navigation">
-            <a href="index.html#capabilities">Providers</a>
-            <a href="index.html#gallery">Field example</a>
-            <a href="index.html#docs">Documentation</a>
-            <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
-          </nav>
-        </details>
-      </div>
+      <a class="button" href="index.html#install">Install</a>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation">
+          <a href="index.html#providers">Providers</a>
+          <a href="index.html#interfaces">Interfaces</a>
+          <a href="index.html#docs">Docs</a>
+          <a href="https://github.com/AtaCanYmc/stock-fetcher">GitHub</a>
+        </nav>
+      </details>
     </div>
   </header>
-  <main class="doc-page" id="content">
-    <nav class="doc-breadcrumbs" aria-label="Breadcrumbs">
-      <a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html#docs">Documentation</a><span aria-hidden="true">/</span><span aria-current="page">Provider access</span>
-    </nav>
-    <header class="doc-header">
-      <h1 class="doc-title">Provider access</h1>
-      <p class="doc-lead">Provider credentials, public access, and web fallback.</p>
-    </header>
-    <div class="doc-layout">
-      <aside class="reference-nav">
-        <nav aria-label="Guides">
-          <h2>Guides</h2>
+  <div class="wrap doc-layout">
+    <aside class="doc-nav">
+      <nav aria-label="Guides">
+        <h2>Guides</h2>
+          <a href="python_sdk.html">Python SDK</a>
           <a href="cli_manual.html">CLI manual</a>
-          <a href="api_keys_guide.html" aria-current="page">Provider access</a>
+          <a href="api_keys_guide.html" aria-current="page">API keys</a>
           <a href="mcp_manual.html">MCP manual</a>
           <a href="provider_plugins.html">Provider plugins</a>
           <a href="public_api.html">Public API and compatibility</a>
-        </nav>
-        <nav class="reference-sections" aria-label="On this page">
-          <h2>On this page</h2>
+      </nav>
+    </aside>
+    <main id="content">
+      <header class="doc-header">
+        <h1>API keys</h1>
+        <p>Get provider credentials, configure them, and see what works without one.</p>
+      </header>
+      <details class="doc-sections" open>
+        <summary>On this page</summary>
+        <nav aria-label="On this page">
           <a href="#provider-authentication-matrix">Provider Authentication Matrix</a>
           <a href="#how-to-obtain-api-keys">How to Obtain API Keys</a>
           <a href="#configuring-keys-for-the-cli">Configuring Keys for the CLI</a>
@@ -62,9 +67,9 @@
           <a href="#troubleshooting--common-issues">Troubleshooting &amp; Common Issues</a>
           <a href="#security-best-practices">Security Best Practices</a>
         </nav>
-      </aside>
+      </details>
       <article class="doc-content">
-<p>This guide details how to obtain free API credentials for supported stock image providers and how to configure them for use with the <code>stock-fetcher</code> Command Line Interface (CLI).</p>
+<p>This guide details how to obtain free API credentials for supported stock image providers and how to configure them for the <code>stock-fetcher</code> CLI, Python SDK, and MCP server.</p>
 <hr />
 <h2 id="provider-authentication-matrix">Provider Authentication Matrix</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Reference table"><table class="doc-table">
@@ -103,14 +108,14 @@
 <td style="text-align:left"><strong>Flickr</strong></td>
 <td style="text-align:left">None</td>
 <td style="text-align:left">No</td>
-<td style="text-align:left">Uncapped public scraping</td>
+<td style="text-align:left">No published quota</td>
 <td style="text-align:left">Zero-configuration</td>
 </tr>
 <tr>
 <td style="text-align:left"><strong>Wikimedia</strong></td>
 <td style="text-align:left">None</td>
 <td style="text-align:left">No</td>
-<td style="text-align:left">Uncapped MediaWiki open access</td>
+<td style="text-align:left">No published quota</td>
 <td style="text-align:left">Zero-configuration</td>
 </tr>
 <tr>
@@ -126,9 +131,9 @@
 <h2 id="how-to-obtain-api-keys">How to Obtain API Keys</h2>
 <h3 id="1-pexels">1. Pexels</h3>
 <p>Pexels has paused issuing new API keys as of December 14, 2026. If you already have a valid key, set <code>PEXELS_API_KEY</code> to use it. Check the provider's notice for updates. <a href="https://help.pexels.com/hc/en-us/articles/900004904026-How-do-I-get-an-API-key">Pexels API key notice</a></p>
-<p>When no key is configured, <code>PexelsClient</code> delegates to <code>PexelsWebClient</code>, which checks <code>robots.txt</code> and fetches the permitted path routes (<code>/search/&lt;term&gt;/</code> for photos and <code>/search/videos/&lt;term&gt;/</code> for videos). Routes disallowed by <code>robots.txt</code> (such as <code>page=21..25</code>) or gated by an anti-bot challenge raise <code>WebSearchBlockedError</code>. To parse saved Pexels HTML offline, use the Python SDK. <a href="https://www.pexels.com/robots.txt">Pexels crawler rules</a>, <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/README.md#keyless-web-search-fallback-unsplash-pixabay-pexels">Keyless web search fallback</a></p>
-<pre tabindex="0"><code class="language-bash">stock-fetcher search wikimedia &quot;nature&quot; --limit 5
-stock-fetcher search openverse &quot;nature&quot; --limit 5
+<p>When no key is configured, <code>PexelsClient</code> delegates to <code>PexelsWebClient</code>, which checks <code>robots.txt</code> and fetches the permitted path routes (<code>/search/&lt;term&gt;/</code> for photos and <code>/search/videos/&lt;term&gt;/</code> for videos). Routes disallowed by <code>robots.txt</code> (such as <code>page=21..25</code>) or gated by an anti-bot challenge raise <code>WebSearchBlockedError</code>. To parse saved Pexels HTML offline, use the Python SDK. <a href="https://www.pexels.com/robots.txt">Pexels crawler rules</a>, <a href="python_sdk.html#keyless-web-search">Keyless web search fallback</a></p>
+<pre tabindex="0"><code class="language-bash">stock-fetcher<span class="w"> </span>search<span class="w"> </span>wikimedia<span class="w"> </span><span class="s2">"nature"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">5</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>openverse<span class="w"> </span><span class="s2">"nature"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">5</span>
 </code></pre>
 <blockquote>
 <p><strong>Note.</strong> The Pexels free tier provides 200 requests per hour and 20,000 requests per month. If you exceed this rate, the API returns HTTP 429 Too Many Requests.</p>
@@ -167,19 +172,17 @@ stock-fetcher search openverse &quot;nature&quot; --limit 5
 </li>
 </ol>
 <blockquote>
-<p><strong>Important.</strong> Always use the <strong>Access Key</strong>, never the <strong>Secret Key</strong>. <code>stock-fetcher</code> communicates with Unsplash via public client authentication headers (<code>Authorization: Client-ID &lt;ACCESS_KEY&gt;</code>).</p>
+<p><strong>Important.</strong> Always use the <strong>Access Key</strong>, never the <strong>Secret Key</strong>. <code>stock-fetcher</code> sends it to Unsplash as the <code>client_id</code> query parameter.</p>
 </blockquote>
 <blockquote>
 <p><strong>Note.</strong> Unsplash demo applications are limited to 50 requests per hour. You can apply for Production status (5,000 requests/hour) in the developer dashboard if higher throughput is required. Without <code>UNSPLASH_API_KEY</code>, <code>UnsplashClient</code> falls back to <code>UnsplashWebClient</code>, which fetches up to 20 free photos live from <code>https://unsplash.com/s/photos/&lt;slug&gt;?license=free</code> while respecting <code>robots.txt</code>.</p>
 </blockquote>
 <hr />
-<h3 id="4-flickr-no-key-required">4. Flickr (No Key Required)</h3>
-<p>Flickr integration in <code>stock-fetcher</code> uses an integrated HTML scraper targeting Creative Commons licensed media.</p>
-<ul>
-<li><strong>No API key is required.</strong></li>
-<li><strong>No developer account registration is needed.</strong></li>
-<li>Queries against Flickr work out of the box without configuring any environment variables or parameters.</li>
-</ul>
+<h3 id="4-openverse-optional">4. Openverse (Optional)</h3>
+<p>Openverse searches work without credentials. Set <code>OPENVERSE_API_KEY</code> to an OAuth bearer token when you need higher rate limits. See the <a href="https://api.openverse.org/">Openverse API documentation</a> for registration.</p>
+<hr />
+<h3 id="5-flickr-and-wikimedia-no-key-required">5. Flickr and Wikimedia (No Key Required)</h3>
+<p>Flickr searches parse the public search page, filtered to selected Creative Commons licenses. Wikimedia Commons searches use the open MediaWiki API. Neither needs an account, a key, or an environment variable.</p>
 <hr />
 <h2 id="configuring-keys-for-the-cli">Configuring Keys for the CLI</h2>
 <p><code>stock-fetcher</code> supports several methods for supplying API credentials. Choose the method best suited to your workflow.</p>
@@ -187,62 +190,62 @@ stock-fetcher search openverse &quot;nature&quot; --limit 5
 <p>Exporting variables in your shell profile ensures credentials remain accessible across all terminal sessions.</p>
 <h4 id="for-macos-and-linux-with-zsh-default-on-macos">For macOS and Linux with Zsh (Default on macOS)</h4>
 <p>Open <code>~/.zshrc</code> in your text editor:</p>
-<pre tabindex="0"><code class="language-bash">nano ~/.zshrc
+<pre tabindex="0"><code class="language-bash">nano<span class="w"> </span>~/.zshrc
 </code></pre>
 <p>Add your provider keys at the bottom of the file:</p>
-<pre tabindex="0"><code class="language-bash"># Stock Fetcher API Keys
-export PEXELS_API_KEY=&quot;your_pexels_key_here&quot;
-export PIXABAY_API_KEY=&quot;your_pixabay_key_here&quot;
-export UNSPLASH_API_KEY=&quot;your_unsplash_key_here&quot;
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Stock Fetcher API Keys</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PEXELS_API_KEY</span><span class="o">=</span><span class="s2">"your_pexels_key_here"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PIXABAY_API_KEY</span><span class="o">=</span><span class="s2">"your_pixabay_key_here"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">UNSPLASH_API_KEY</span><span class="o">=</span><span class="s2">"your_unsplash_key_here"</span>
 </code></pre>
 <p>Save the file and apply changes:</p>
-<pre tabindex="0"><code class="language-bash">source ~/.zshrc
+<pre tabindex="0"><code class="language-bash"><span class="nb">source</span><span class="w"> </span>~/.zshrc
 </code></pre>
 <h4 id="for-linux-or-bash-users">For Linux or Bash Users</h4>
 <p>Open <code>~/.bashrc</code>:</p>
-<pre tabindex="0"><code class="language-bash">nano ~/.bashrc
+<pre tabindex="0"><code class="language-bash">nano<span class="w"> </span>~/.bashrc
 </code></pre>
 <p>Append the export statements, save, and reload:</p>
-<pre tabindex="0"><code class="language-bash"># Stock Fetcher API Keys
-export PEXELS_API_KEY=&quot;your_pexels_key_here&quot;
-export PIXABAY_API_KEY=&quot;your_pixabay_key_here&quot;
-export UNSPLASH_API_KEY=&quot;your_unsplash_key_here&quot;
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Stock Fetcher API Keys</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PEXELS_API_KEY</span><span class="o">=</span><span class="s2">"your_pexels_key_here"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">PIXABAY_API_KEY</span><span class="o">=</span><span class="s2">"your_pixabay_key_here"</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">UNSPLASH_API_KEY</span><span class="o">=</span><span class="s2">"your_unsplash_key_here"</span>
 </code></pre>
-<pre tabindex="0"><code class="language-bash">source ~/.bashrc
+<pre tabindex="0"><code class="language-bash"><span class="nb">source</span><span class="w"> </span>~/.bashrc
 </code></pre>
 <hr />
 <h3 id="method-2-project-level-env-file">Method 2: Project-Level <code>.env</code> File</h3>
 <p>If you prefer keeping credentials scoped to a specific project folder, create a <code>.env</code> file in your workspace root:</p>
-<pre tabindex="0"><code class="language-ini"># .env
-PEXELS_API_KEY=your_pexels_key_here
-PIXABAY_API_KEY=your_pixabay_key_here
-UNSPLASH_API_KEY=your_unsplash_key_here
+<pre tabindex="0"><code class="language-ini"><span class="c1"># .env</span>
+<span class="na">PEXELS_API_KEY</span><span class="o">=</span><span class="s">your_pexels_key_here</span>
+<span class="na">PIXABAY_API_KEY</span><span class="o">=</span><span class="s">your_pixabay_key_here</span>
+<span class="na">UNSPLASH_API_KEY</span><span class="o">=</span><span class="s">your_unsplash_key_here</span>
 </code></pre>
 <p>Load the variables into your current shell before executing CLI commands:</p>
-<pre tabindex="0"><code class="language-bash"># Export all variables defined in .env
-export $(grep -v '^#' .env | xargs)
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Export all variables defined in .env</span>
+<span class="nb">export</span><span class="w"> </span><span class="k">$(</span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s1">'^#'</span><span class="w"> </span>.env<span class="w"> </span><span class="p">|</span><span class="w"> </span>xargs<span class="k">)</span>
 
-# Execute search
-stock-fetcher search pexels &quot;abstract architecture&quot;
+<span class="c1"># Execute search</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>pexels<span class="w"> </span><span class="s2">"abstract architecture"</span>
 </code></pre>
 <p>Alternatively, use tools such as <a href="https://direnv.net/">direnv</a> to automatically load and unload <code>.env</code> files upon entering the directory.</p>
 <hr />
 <h3 id="method-3-inline-environment-variables">Method 3: Inline Environment Variables</h3>
 <p>For single-command runs or temporary sessions, pass variables directly before the executable:</p>
-<pre tabindex="0"><code class="language-bash"># Query Pexels
-PEXELS_API_KEY=&quot;your_key&quot; stock-fetcher search pexels &quot;cyberpunk&quot;
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Query Pexels</span>
+<span class="nv">PEXELS_API_KEY</span><span class="o">=</span><span class="s2">"your_key"</span><span class="w"> </span>stock-fetcher<span class="w"> </span>search<span class="w"> </span>pexels<span class="w"> </span><span class="s2">"cyberpunk"</span>
 
-# Query all providers simultaneously
-PEXELS_API_KEY=&quot;key1&quot; PIXABAY_API_KEY=&quot;key2&quot; UNSPLASH_API_KEY=&quot;key3&quot; stock-fetcher find &quot;space nebula&quot;
+<span class="c1"># Query all providers simultaneously</span>
+<span class="nv">PEXELS_API_KEY</span><span class="o">=</span><span class="s2">"key1"</span><span class="w"> </span><span class="nv">PIXABAY_API_KEY</span><span class="o">=</span><span class="s2">"key2"</span><span class="w"> </span><span class="nv">UNSPLASH_API_KEY</span><span class="o">=</span><span class="s2">"key3"</span><span class="w"> </span>stock-fetcher<span class="w"> </span>find<span class="w"> </span><span class="s2">"space nebula"</span>
 </code></pre>
 <hr />
 <h3 id="method-4-direct-command-flag---api-key">Method 4: Direct Command Flag (<code>--api-key</code>)</h3>
 <p>You can supply an explicit API key using the <code>--api-key</code> (or <code>-k</code>) option:</p>
-<pre tabindex="0"><code class="language-bash"># Explicit Pexels key
-stock-fetcher search pexels &quot;mountain peak&quot; --api-key &quot;your_pexels_key_here&quot;
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Explicit Pexels key</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>pexels<span class="w"> </span><span class="s2">"mountain peak"</span><span class="w"> </span>--api-key<span class="w"> </span><span class="s2">"your_pexels_key_here"</span>
 
-# Shorthand -k flag
-stock-fetcher search pixabay &quot;forest path&quot; -k &quot;your_pixabay_key_here&quot;
+<span class="c1"># Shorthand -k flag</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>pixabay<span class="w"> </span><span class="s2">"forest path"</span><span class="w"> </span>-k<span class="w"> </span><span class="s2">"your_pixabay_key_here"</span>
 </code></pre>
 <blockquote>
 <p><strong>Note.</strong> The <code>--api-key</code> flag overrides any environment variable present in the active shell.</p>
@@ -250,7 +253,7 @@ stock-fetcher search pixabay &quot;forest path&quot; -k &quot;your_pixabay_key_h
 <hr />
 <h3 id="method-5-unified-global-fallback-variable">Method 5: Unified Global Fallback Variable</h3>
 <p>If you want a single fallback variable across environments or internal proxies, configure <code>STOCK_FETCHER_API_KEY</code>:</p>
-<pre tabindex="0"><code class="language-bash">export STOCK_FETCHER_API_KEY=&quot;your_universal_or_test_key&quot;
+<pre tabindex="0"><code class="language-bash"><span class="nb">export</span><span class="w"> </span><span class="nv">STOCK_FETCHER_API_KEY</span><span class="o">=</span><span class="s2">"your_universal_or_test_key"</span>
 </code></pre>
 <p>When a provider-specific variable such as <code>PEXELS_API_KEY</code> is unset, the CLI tries <code>STOCK_FETCHER_API_KEY</code> for single-provider searches.</p>
 <hr />
@@ -258,48 +261,59 @@ stock-fetcher search pixabay &quot;forest path&quot; -k &quot;your_pixabay_key_h
 <p><code>stock-fetcher</code> provides built-in diagnostic commands to verify credential status without making unnecessary network queries.</p>
 <h3 id="1-inspect-stored-keys">1. Inspect Stored Keys</h3>
 <p>Run <code>stock-fetcher keys</code> to review detected environment variables:</p>
-<pre tabindex="0"><code class="language-bash">stock-fetcher keys
+<pre tabindex="0"><code class="language-bash">stock-fetcher<span class="w"> </span>keys
 </code></pre>
-<p>Expected output:</p>
-<pre tabindex="0"><code class="language-text">                           Environment API Key Status
-┏━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ Provider  ┃ Variable         ┃ Status                                 ┃
-┡━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ pixabay   │ PIXABAY_API_KEY  │ Configured (1234...ab)                 │
-│ pexels    │ PEXELS_API_KEY   │ Configured (56a1...8f)                 │
-│ unsplash  │ UNSPLASH_API_KEY │ Configured (gh78...z1)                 │
-│ flickr    │ -                │ Not Required                           │
-└───────────┴──────────────────┴────────────────────────────────────────┘
+<p>Example output:</p>
+<pre tabindex="0"><code class="language-text">                Environment API Key Status
+┏━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Provider  ┃ Variable          ┃ Status                  ┃
+┡━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ pexels    │ PEXELS_API_KEY    │ Web fallback if allowed │
+│ pixabay   │ PIXABAY_API_KEY   │ Configured (123...89)   │
+│ unsplash  │ UNSPLASH_API_KEY  │ Web fallback if allowed │
+│ flickr    │ -                 │ Not Required            │
+│ wikimedia │ -                 │ Not Required            │
+│ openverse │ OPENVERSE_API_KEY │ Ready (Public Tier)     │
+└───────────┴───────────────────┴─────────────────────────┘
 </code></pre>
 <p>The CLI automatically masks sensitive keys, displaying only the leading and trailing characters.</p>
 <h3 id="2-check-provider-readiness">2. Check Provider Readiness</h3>
 <p>Run <code>stock-fetcher providers</code> to inspect operating modes and readiness:</p>
-<pre tabindex="0"><code class="language-bash">stock-fetcher providers
+<pre tabindex="0"><code class="language-bash">stock-fetcher<span class="w"> </span>providers
 </code></pre>
-<p>Expected output:</p>
-<pre tabindex="0"><code class="language-text">                                Supported Providers
-┏━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃ Provider  ┃ Mode         ┃ Auth Required ┃ Env Variable     ┃ Status                   ┃
-┡━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━┩
-│ pixabay   │ REST API     │ Yes           │ PIXABAY_API_KEY  │ Ready                    │
-│ pexels    │ API / HTML   │ API only      │ PEXELS_API_KEY   │ Configured               │
-│ unsplash  │ REST API     │ Yes           │ UNSPLASH_API_KEY │ Ready                    │
-│ flickr    │ HTML Scraper │ No            │ None             │ Ready (No Key Required)  │
-└───────────┴──────────────┴───────────────┴━━━━━━━━━━━━━━━━━━┴━━━━━━━━━━━━━━━━━━━━━━━━━━┘
+<p>Example output:</p>
+<pre tabindex="0"><code class="language-text">                       Stock Fetcher Supported Providers
+┏━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┓
+┃           ┃             ┃          ┃ Environment        ┃                    ┃
+┃ Provider  ┃ Access Mode ┃ Auth     ┃ Variable           ┃ Status             ┃
+┡━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━┩
+│ pexels    │ API / HTML  │ API only │ PEXELS_API_KEY     │ Web fallback if    │
+│           │             │          │                    │ allowed            │
+│ pixabay   │ API / HTML  │ API only │ PIXABAY_API_KEY    │ Web fallback if    │
+│           │             │          │                    │ allowed            │
+│ unsplash  │ API / HTML  │ API only │ UNSPLASH_API_KEY   │ Web fallback if    │
+│           │             │          │                    │ allowed            │
+│ flickr    │ HTML        │ No       │ None               │ Ready (No Key      │
+│           │ Scraper     │          │                    │ Required)          │
+│ wikimedia │ MediaWiki   │ No       │ None               │ Ready (No Key      │
+│           │ API         │          │                    │ Required)          │
+│ openverse │ REST API    │ Optional │ OPENVERSE_API_KEY  │ Ready (Public      │
+│           │             │          │                    │ Tier)              │
+└───────────┴─────────────┴──────────┴────────────────────┴────────────────────┘
 </code></pre>
 <h3 id="3-run-a-test-query">3. Run a Test Query</h3>
 <p>Execute a single-result search against each configured provider to confirm connectivity:</p>
-<pre tabindex="0"><code class="language-bash"># Test Flickr (requires no key)
-stock-fetcher search flickr &quot;nature&quot; --limit 1
+<pre tabindex="0"><code class="language-bash"><span class="c1"># Test Flickr (requires no key)</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>flickr<span class="w"> </span><span class="s2">"nature"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">1</span>
 
-# Test Pexels
-stock-fetcher search pexels &quot;nature&quot; --limit 1
+<span class="c1"># Test Pexels</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>pexels<span class="w"> </span><span class="s2">"nature"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">1</span>
 
-# Test Pixabay
-stock-fetcher search pixabay &quot;nature&quot; --limit 1
+<span class="c1"># Test Pixabay</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>pixabay<span class="w"> </span><span class="s2">"nature"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">1</span>
 
-# Test Unsplash
-stock-fetcher search unsplash &quot;nature&quot; --limit 1
+<span class="c1"># Test Unsplash</span>
+stock-fetcher<span class="w"> </span>search<span class="w"> </span>unsplash<span class="w"> </span><span class="s2">"nature"</span><span class="w"> </span>--limit<span class="w"> </span><span class="m">1</span>
 </code></pre>
 <hr />
 <h2 id="troubleshooting--common-issues">Troubleshooting &amp; Common Issues</h2>
@@ -323,26 +337,33 @@ stock-fetcher search unsplash &quot;nature&quot; --limit 1
 <h2 id="security-best-practices">Security Best Practices</h2>
 <ol>
 <li><strong>Never Commit API Keys</strong>: Never hardcode API keys in source files or commit <code>.env</code> files to git. Ensure <code>.env</code> is listed in <code>.gitignore</code>.</li>
-<li><strong>Restrict Shell File Permissions</strong>: Protect your shell profile containing credentials against unauthorized local access:<pre tabindex="0"><code class="language-bash">chmod 600 ~/.zshrc
-chmod 600 ~/.bashrc
+<li><strong>Restrict Shell File Permissions</strong>: Protect your shell profile containing credentials against unauthorized local access:<pre tabindex="0"><code class="language-bash">chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>~/.zshrc
+chmod<span class="w"> </span><span class="m">600</span><span class="w"> </span>~/.bashrc
 </code></pre>
 </li>
 <li><strong>Rotate Compromised Keys</strong>: If a key is accidentally exposed in a commit or public log, immediately revoke it in the respective provider dashboard and generate a replacement.</li>
 <li><strong>Prefer Environment Variables over Command Line Flags</strong>: Passing <code>-k &quot;key&quot;</code> exposes credentials in shell history (<code>~/.bash_history</code> or <code>~/.zsh_history</code>) and in system process tables (<code>ps aux</code>). Using environment variables avoids this exposure.</li>
 </ol>
       </article>
-    </div>
-  </main>
+      <nav class="doc-pager" aria-label="More guides">
+        <a href="cli_manual.html"><span>Previous</span>CLI manual</a>
+        <a href="mcp_manual.html"><span>Next</span>MCP manual</a>
+      </nav>
+      <p class="doc-edit"><a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/docs/api_keys_guide.md">View this guide on GitHub</a></p>
+    </main>
+  </div>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <a href="index.html" class="nav-brand"><span class="brand-mark" aria-hidden="true"></span>stock-fetcher<span class="brand-dot" aria-hidden="true">.</span></a>
+      <p>stock-fetcher is open source under Apache 2.0. Images keep their own licenses.</p>
       <nav aria-label="Footer navigation">
-        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code ↗</a>
-        <a href="https://pypi.org/project/stock-fetcher/">PyPI ↗</a>
-        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/LICENSE">Apache 2.0 ↗</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher">Source code</a>
+        <a href="https://pypi.org/project/stock-fetcher/">PyPI</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/releases">Releases</a>
+        <a href="https://github.com/AtaCanYmc/stock-fetcher/blob/main/SECURITY.md">Security</a>
       </nav>
     </div>
   </footer>
+  <p id="copy-status" class="sr-only" role="status"></p>
   <script src="script.js" defer></script>
 </body>
 </html>

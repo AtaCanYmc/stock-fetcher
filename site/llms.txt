@@ -21,6 +21,7 @@
 ## Documentation
 
 - [Project site](https://atacanymc.github.io/stock-fetcher/): Install commands, provider comparison, and an attributed Wikimedia result.
+- [Python SDK](https://atacanymc.github.io/stock-fetcher/python_sdk.html): Search, caching, pagination, retries, and exceptions.
 - [CLI manual](https://atacanymc.github.io/stock-fetcher/cli_manual.html): Search, output, and download workflows.
 - [Provider access](https://atacanymc.github.io/stock-fetcher/api_keys_guide.html): Credentials and web fallback.
 - [MCP manual](https://atacanymc.github.io/stock-fetcher/mcp_manual.html): Stdio setup and structured search results.

@@ -1,3 +1,5 @@
+[Documentation index](README.md) | [Project README](../README.md)
+
 # Provider plugins
 
 Install a provider plugin in the same Python environment as `stock-fetcher`. The SDK, CLI, and MCP server resolve installed plugins by provider name. The six built-in providers use the same client template.

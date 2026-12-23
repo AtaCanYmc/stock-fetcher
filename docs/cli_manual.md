@@ -1,4 +1,4 @@
-[← Back to Root Repository](../README.md) | [API Keys Guide](api_keys_guide.md) | [MCP Manual](mcp_manual.md)
+[Documentation index](README.md) | [Project README](../README.md)
 
 # stock-fetcher CLI Manual
 
@@ -91,7 +91,7 @@ stock-fetcher search [OPTIONS] PROVIDER TERM
 
 Reuse the same provider, query, and limit when following a cursor. Page-based providers use the cursor's page number. Wikimedia uses its nonzero offset when present. An invalid cursor falls back to the first page.
 
-Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its `robots.txt`-compliant web fallback and returns live results when permitted, or reports an access error if blocked by `robots.txt` or an anti-bot challenge. [Keyless web search fallback](../README.md#keyless-web-search-fallback-unsplash-pixabay-pexels)
+Pexels, Pixabay, and Unsplash photo searches use their REST APIs when a key is configured. Without a key, each delegates to its `robots.txt`-compliant web fallback and returns live results when permitted, or reports an access error if blocked by `robots.txt` or an anti-bot challenge. [Keyless web search fallback](python_sdk.md#keyless-web-search)
 
 ### Complete `search` Examples (Every Combination)
 
@@ -260,7 +260,7 @@ stock-fetcher providers
 
 ## `keys` Command
 
-Inspects API key presence in the environment (`PIXABAY_API_KEY`, `PEXELS_API_KEY`, `UNSPLASH_API_KEY`):
+Inspects API key presence in the environment (`PIXABAY_API_KEY`, `PEXELS_API_KEY`, `UNSPLASH_API_KEY`, `OPENVERSE_API_KEY`):
 
 ```bash
 stock-fetcher keys

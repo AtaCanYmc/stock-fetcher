@@ -1,3 +1,5 @@
+[Documentation index](README.md) | [Project README](../README.md)
+
 # Public API and Compatibility
 
 This guide defines the interfaces covered by the v1.0 readiness checks. The stability policy applies starting with the v1.0 release. Integrations can use the interfaces below in the current package.
@@ -18,7 +20,7 @@ Import public names from `stock_fetcher`. Python 3.10 or newer is required. The 
 
 Catch `StockFetcherError` when an operation fails. Use its documented subclasses to distinguish missing or rejected credentials (`MissingCredentialsError`, `AuthenticationError`), unknown or invalid plugins (`ProviderNotFoundError`, `ProviderPluginError`), blocking (`WebSearchBlockedError`), and HTTP or quota failures (`APIConnectionError`, `RateLimitExceededError`). Error messages may change. Detailed multi-provider outcomes provide status codes without exception messages. [Provider authentication and access](api_keys_guide.md)
 
-`PexelsWebClient.search_videos()` and `asearch_videos()` return `list[PexelsVideo]`. Image search via SDK, CLI, and MCP returns images. [Pexels web search examples](../README.md#keyless-web-search-fallback-unsplash-pixabay-pexels)
+`PexelsWebClient.search_videos()` and `asearch_videos()` return `list[PexelsVideo]`. Image search via SDK, CLI, and MCP returns images. [Pexels web search examples](python_sdk.md#keyless-web-search)
 
 ## StockImage compatibility
 
