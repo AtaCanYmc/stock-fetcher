@@ -12,7 +12,7 @@ from pygments.lexers import get_lexer_by_name
 from pygments.util import ClassNotFound
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE_URL = "https://atacanymc.github.io/stock-fetcher/"
+SITE_URL = "https://atacanymc.com.tr/stock-fetcher/"
 REPOSITORY = "https://github.com/AtaCanYmc/stock-fetcher"
 GUIDES = {
     "python_sdk": (

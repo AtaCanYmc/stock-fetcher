@@ -7,7 +7,7 @@ Search Pexels, Pixabay, Unsplash, Flickr, Wikimedia Commons, and Openverse from 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](https://github.com/AtaCanYmc/stock-fetcher/blob/main/LICENSE)
 
-[Website](https://atacanymc.github.io/stock-fetcher/) | [Python SDK](https://atacanymc.github.io/stock-fetcher/python_sdk.html) | [CLI](https://atacanymc.github.io/stock-fetcher/cli_manual.html) | [MCP](https://atacanymc.github.io/stock-fetcher/mcp_manual.html) | [API keys](https://atacanymc.github.io/stock-fetcher/api_keys_guide.html) | [Plugins](https://atacanymc.github.io/stock-fetcher/provider_plugins.html)
+[Website](https://atacanymc.com.tr/stock-fetcher/) | [Python SDK](https://atacanymc.com.tr/stock-fetcher/python_sdk.html) | [CLI](https://atacanymc.com.tr/stock-fetcher/cli_manual.html) | [MCP](https://atacanymc.com.tr/stock-fetcher/mcp_manual.html) | [API keys](https://atacanymc.com.tr/stock-fetcher/api_keys_guide.html) | [Plugins](https://atacanymc.com.tr/stock-fetcher/provider_plugins.html)
 
 ![A photograph of Ama Dablam beside the stock-fetcher record that describes it, including its author and CC BY 4.0 license](https://raw.githubusercontent.com/AtaCanYmc/stock-fetcher/main/site/assets/social-card.jpg)
 
