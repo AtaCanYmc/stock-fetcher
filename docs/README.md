@@ -1,6 +1,6 @@
 # Documentation
 
-These guides are also published on the [project site](https://atacanymc.github.io/stock-fetcher/).
+These guides are also published on the [project site](https://atacanymc.com.tr/stock-fetcher/).
 
 | Guide | Read it to |
 | :--- | :--- |

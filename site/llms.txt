@@ -20,13 +20,13 @@
 
 ## Documentation
 
-- [Project site](https://atacanymc.github.io/stock-fetcher/): Install commands, provider comparison, and an attributed Wikimedia result.
-- [Python SDK](https://atacanymc.github.io/stock-fetcher/python_sdk.html): Search, caching, pagination, retries, and exceptions.
-- [CLI manual](https://atacanymc.github.io/stock-fetcher/cli_manual.html): Search, output, and download workflows.
-- [Provider access](https://atacanymc.github.io/stock-fetcher/api_keys_guide.html): Credentials and web fallback.
-- [MCP manual](https://atacanymc.github.io/stock-fetcher/mcp_manual.html): Stdio setup and structured search results.
-- [Provider plugins](https://atacanymc.github.io/stock-fetcher/provider_plugins.html): Build and package an image provider.
-- [Public API and compatibility](https://atacanymc.github.io/stock-fetcher/public_api.html): SDK interfaces, cursor behavior, and machine-readable contracts.
+- [Project site](https://atacanymc.com.tr/stock-fetcher/): Install commands, provider comparison, and an attributed Wikimedia result.
+- [Python SDK](https://atacanymc.com.tr/stock-fetcher/python_sdk.html): Search, caching, pagination, retries, and exceptions.
+- [CLI manual](https://atacanymc.com.tr/stock-fetcher/cli_manual.html): Search, output, and download workflows.
+- [Provider access](https://atacanymc.com.tr/stock-fetcher/api_keys_guide.html): Credentials and web fallback.
+- [MCP manual](https://atacanymc.com.tr/stock-fetcher/mcp_manual.html): Stdio setup and structured search results.
+- [Provider plugins](https://atacanymc.com.tr/stock-fetcher/provider_plugins.html): Build and package an image provider.
+- [Public API and compatibility](https://atacanymc.com.tr/stock-fetcher/public_api.html): SDK interfaces, cursor behavior, and machine-readable contracts.
 - [Bruno API collection](https://github.com/AtaCanYmc/stock-fetcher/tree/main/bruno): Ready-to-run API and keyless web requests for all six providers.
 - [Agent skills](https://github.com/AtaCanYmc/stock-fetcher/tree/main/skills): Reusable SKILL.md guides for SDK, CLI, MCP, plugins, and repository workflows.
 - [Source code](https://github.com/AtaCanYmc/stock-fetcher): Apache 2.0 repository.

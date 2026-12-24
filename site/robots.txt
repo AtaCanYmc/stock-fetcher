@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://atacanymc.github.io/stock-fetcher/sitemap.xml
+Sitemap: https://atacanymc.com.tr/stock-fetcher/sitemap.xml
