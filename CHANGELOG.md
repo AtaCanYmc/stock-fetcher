@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.6.0](https://github.com/AtaCanYmc/stock-fetcher/compare/stock-fetcher-v0.5.0...stock-fetcher-v0.6.0) (2026-12-24)
+
+
+### Features
+
+* prepare public interfaces and release checks for v1.0 ([0b735bd](https://github.com/AtaCanYmc/stock-fetcher/commit/0b735bde045faed3225d42af415139975025e188))
+
+
+### Documentation
+
+* rewrite README, add SDK guide, and redesign project site ([#11](https://github.com/AtaCanYmc/stock-fetcher/issues/11)) ([09b462b](https://github.com/AtaCanYmc/stock-fetcher/commit/09b462bf720fd4ac97a44cf50cd336fb4a59d85c))
+* **site:** use the custom domain in canonical URLs ([#12](https://github.com/AtaCanYmc/stock-fetcher/issues/12)) ([c77b91a](https://github.com/AtaCanYmc/stock-fetcher/commit/c77b91a22973bacd2c9e706f05fa87bca416d1c7))
+
 ## [0.5.0](https://github.com/AtaCanYmc/stock-fetcher/compare/stock-fetcher-v0.4.0...stock-fetcher-v0.5.0) (2026-12-14)
 
 
