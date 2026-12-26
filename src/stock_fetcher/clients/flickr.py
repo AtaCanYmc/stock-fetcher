@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 from ..cache import BaseCache
 from ..models import StockImage
 from ..provider import HTTPProviderClient, SearchRequest
+from ._web import tag_str
 
 _FLICKR_LICENSES: Dict[int, Tuple[str, str]] = {
     1: ("CC BY-NC-SA 2.0", "https://creativecommons.org/licenses/by-nc-sa/2.0/"),
@@ -158,7 +159,7 @@ class FlickrClient(HTTPProviderClient):
         images: List[StockImage] = []
 
         for img in soup.find_all("img"):
-            src = img.get("src")
+            src = tag_str(img, "src")
             if not src:
                 continue
 
@@ -196,7 +197,9 @@ class FlickrClient(HTTPProviderClient):
                         url_page=f"https://www.flickr.com/photo.gne?id={img_id}",
                         url_original=hi_res,
                         url_thumb=normalized_src,
-                        title=(img.get("alt") or "").strip() or meta.get("title") or "",
+                        title=(tag_str(img, "alt") or "").strip()
+                        or meta.get("title")
+                        or "",
                         author=author,
                         license=license_name,
                         license_url=license_url,

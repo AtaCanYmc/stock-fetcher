@@ -15,6 +15,12 @@ _WIDTH_DESCRIPTOR = re.compile(r"([0-9]{1,6})w")
 _DENSITY_DESCRIPTOR = re.compile(r"([0-9]+(?:\.[0-9]+)?)x")
 
 
+def tag_str(tag: Tag, attr: str) -> Optional[str]:
+    """Return a BeautifulSoup tag attribute when it is a plain string."""
+    value = tag.get(attr)
+    return value if isinstance(value, str) else None
+
+
 def https_url(value: Optional[str], origin: str, *hosts: str) -> Optional[str]:
     """Return a normalized HTTPS URL on one of the allowed hosts, or None."""
     if not value or "\\" in value or any(ord(char) < 32 for char in value):
@@ -53,7 +59,10 @@ def is_cloudflare_challenge(response: httpx.Response) -> bool:
             return True
         for tag in soup.find_all(["script", "iframe"], src=True):
             try:
-                if urlsplit(tag.get("src", "")).hostname == "challenges.cloudflare.com":
+                if (
+                    urlsplit(tag_str(tag, "src") or "").hostname
+                    == "challenges.cloudflare.com"
+                ):
                     return True
             except ValueError:
                 continue
@@ -97,7 +106,7 @@ def best_srcset_urls(
     candidates: List[Tuple[int, str]] = []
     for tag in tags:
         for attr in ("srcset", "data-srcset", "data-lazy-srcset"):
-            raw = tag.get(attr)
+            raw = tag_str(tag, attr)
             if not raw:
                 continue
             for entry in raw.split(","):
@@ -107,7 +116,7 @@ def best_srcset_urls(
                 descriptor = parts[-1] if len(parts) >= 2 else ""
                 candidates.append((_descriptor_rank(descriptor), parts[0]))
         for attr in ("data-src", "data-lazy-src", "data-lazy", "src"):
-            val = tag.get(attr)
+            val = tag_str(tag, attr)
             if val:
                 candidates.append((0, val))
 

@@ -185,7 +185,7 @@ class AdaptiveRateLimiter:
 
         # Exponential backoff: base * 2^attempt + jitter
         jitter = random.uniform(0.05, 0.25)
-        backoff = self.base_delay * (2**attempt) + jitter
+        backoff = float(self.base_delay * (2**attempt) + jitter)
         return min(backoff, self.max_delay)
 
     def get_pacing_delay(
@@ -262,6 +262,8 @@ class AdaptiveRateLimiter:
 
             return response
 
+        if last_response is None:
+            raise RuntimeError("No HTTP request was executed.")
         return last_response  # Fallback
 
     async def execute_async(
@@ -307,6 +309,8 @@ class AdaptiveRateLimiter:
 
             return response
 
+        if last_response is None:
+            raise RuntimeError("No HTTP request was executed.")
         return last_response  # Fallback
 
 
