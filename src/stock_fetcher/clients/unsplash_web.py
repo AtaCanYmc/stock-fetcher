@@ -16,6 +16,7 @@ from ._web import (
     check_html_response,
     https_url,
     parse_robots,
+    tag_str,
 )
 
 _ORIGIN = "https://unsplash.com"
@@ -31,13 +32,13 @@ def _is_plus_figure(container: Tag) -> bool:
     for tag in container.find_all(["img", "source"]):
         candidates: List[str] = []
         for attr in ("srcset", "data-srcset"):
-            raw = tag.get(attr) or ""
+            raw = tag_str(tag, attr) or ""
             for entry in raw.split(","):
                 parts = entry.split()
                 if parts:
                     candidates.append(parts[0])
         for attr in ("src", "data-src"):
-            val = tag.get(attr)
+            val = tag_str(tag, attr)
             if val:
                 candidates.append(val)
         for candidate in candidates:
@@ -60,7 +61,7 @@ def _extract_photo_links(
     download_id: Optional[str] = None
 
     for anchor in container.find_all("a", href=True):
-        href = https_url(anchor.get("href"), _ORIGIN, *_HOSTS)
+        href = https_url(tag_str(anchor, "href"), _ORIGIN, *_HOSTS)
         if href is None:
             continue
         path = urlsplit(href).path
@@ -89,7 +90,7 @@ def _extract_photo_id(page_url: str, download_id: Optional[str]) -> str:
 
 def _extract_author(container: Tag) -> Optional[str]:
     for anchor in container.find_all("a", href=True):
-        href = https_url(anchor.get("href"), _ORIGIN, *_HOSTS)
+        href = https_url(tag_str(anchor, "href"), _ORIGIN, *_HOSTS)
         if href is None:
             continue
         match = _AUTHOR_PATH.fullmatch(urlsplit(href).path)
@@ -110,12 +111,12 @@ def _extract_title(container: Tag, page_anchor: Optional[Tag]) -> Optional[str]:
             )[0]
             is not None
         ):
-            alt = (img.get("alt") or "").strip()
+            alt = (tag_str(img, "alt") or "").strip()
             if alt:
                 return alt
     if page_anchor is not None:
         label = (
-            page_anchor.get("title") or page_anchor.get("aria-label") or ""
+            tag_str(page_anchor, "title") or tag_str(page_anchor, "aria-label") or ""
         ).strip()
         if label:
             return label
@@ -125,7 +126,7 @@ def _extract_title(container: Tag, page_anchor: Optional[Tag]) -> Optional[str]:
 def _verify_results(soup: BeautifulSoup, count: int) -> None:
     if count:
         return
-    nav_photos = soup.find(attrs={"data-testid": "search-nav-link-photos"})
+    nav_photos = soup.select_one('[data-testid="search-nav-link-photos"]')
     if nav_photos is not None and re.search(
         r"\b0\b", nav_photos.get_text(" ", strip=True)
     ):

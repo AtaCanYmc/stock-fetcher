@@ -16,6 +16,7 @@ from ._web import (
     check_html_response,
     https_url,
     parse_robots,
+    tag_str,
 )
 
 _ORIGIN = "https://pixabay.com"
@@ -30,7 +31,7 @@ _NO_RESULTS = re.compile(
 def _cards(soup: BeautifulSoup) -> Iterator[Tuple[str, str, Tag]]:
     root = soup.find("main") or soup
     for anchor in root.find_all("a", href=True):
-        href = https_url(anchor.get("href"), _ORIGIN, *_HOSTS)
+        href = https_url(tag_str(anchor, "href"), _ORIGIN, *_HOSTS)
         if href is None:
             continue
         path = urlsplit(href).path
@@ -49,9 +50,9 @@ def _valid_image_path(path: str) -> bool:
 def _title(card: Tag) -> Optional[str]:
     image = card.find("img")
     return (
-        card.get("aria-label")
-        or card.get("title")
-        or (image.get("alt") if image else None)
+        tag_str(card, "aria-label")
+        or tag_str(card, "title")
+        or (tag_str(image, "alt") if image else None)
     )
 
 

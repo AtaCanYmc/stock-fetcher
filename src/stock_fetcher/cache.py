@@ -110,7 +110,8 @@ class DiskCache(BaseCache):
                     except OSError:
                         pass
                     return None
-                return payload.get("data")
+                data = payload.get("data")
+                return data if isinstance(data, list) else None
             except (json.JSONDecodeError, OSError):
                 return None
 
