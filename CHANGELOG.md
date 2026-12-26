@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.6.0](https://github.com/AtaCanYmc/stock-fetcher/compare/stock-fetcher-v0.5.0...stock-fetcher-v0.6.0) (2026-12-26)
+
+
+### Features
+
+* prepare public interfaces and release checks for v1.0 ([0b735bd](https://github.com/AtaCanYmc/stock-fetcher/commit/0b735bde045faed3225d42af415139975025e188))
+
+
+### Bug Fixes
+
+* improve Wikimedia, Flickr, and Openverse client reliability ([#14](https://github.com/AtaCanYmc/stock-fetcher/issues/14)) ([148b53f](https://github.com/AtaCanYmc/stock-fetcher/commit/148b53f0c5b68093114b473eadd8f799a86f1f95))
+* **security:** use per-instance HMAC-SHA256 for rate limiter scope keys ([#18](https://github.com/AtaCanYmc/stock-fetcher/issues/18)) ([e648520](https://github.com/AtaCanYmc/stock-fetcher/commit/e6485208cc3de3df443d7d0f577413be5fabfc69))
+
+
+### Documentation
+
+* rebuild roadmap around open work ([#13](https://github.com/AtaCanYmc/stock-fetcher/issues/13)) ([883e3b7](https://github.com/AtaCanYmc/stock-fetcher/commit/883e3b713ad3b02ec7b675d9d5ff46347828cf64))
+* refresh docs, roadmap, and add agent marketplace configs ([#16](https://github.com/AtaCanYmc/stock-fetcher/issues/16)) ([304e133](https://github.com/AtaCanYmc/stock-fetcher/commit/304e133c8e69b28c4d1397aef390f8b622be6640))
+* rewrite README, add SDK guide, and redesign project site ([#11](https://github.com/AtaCanYmc/stock-fetcher/issues/11)) ([09b462b](https://github.com/AtaCanYmc/stock-fetcher/commit/09b462bf720fd4ac97a44cf50cd336fb4a59d85c))
+* **site:** use the custom domain in canonical URLs ([#12](https://github.com/AtaCanYmc/stock-fetcher/issues/12)) ([c77b91a](https://github.com/AtaCanYmc/stock-fetcher/commit/c77b91a22973bacd2c9e706f05fa87bca416d1c7))
+
 ## [0.5.0](https://github.com/AtaCanYmc/stock-fetcher/compare/stock-fetcher-v0.4.0...stock-fetcher-v0.5.0) (2026-12-14)
 
 
