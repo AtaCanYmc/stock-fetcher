@@ -21,15 +21,15 @@ v1.0 starts the [stability policy](docs/public_api.md#stability-and-release-crit
 - [x] Document the supported interfaces, cursor behavior, CLI output, and MCP schema.
 - [x] Test clean installs of the built wheel and source package on every supported Python version.
 - [x] Block releases that fail those tests.
-- [ ] Extend strict type checking to the cache, rate limiter, CLI, Flickr client, and web search clients. [Current coverage](pyproject.toml)
-- [ ] Add Python 3.13 and 3.14 to the [CI matrix](.github/workflows/ci.yml), which stops at 3.12.
+- [x] Extend strict type checking to the cache, rate limiter, CLI, Flickr client, and web search clients. [Current coverage](pyproject.toml)
+- [x] Add Python 3.13 and 3.14 to the [CI matrix](.github/workflows/ci.yml), which stops at 3.12.
 - [ ] Publish a release candidate, pass the required checks, and declare the interfaces stable.
 
 ## Repository upkeep
 
-- [ ] Repair or remove the [owner auto-merge workflow](.github/workflows/owner-auto-merge.yml). It fails at startup, and auto-merge is turned off for the repository.
-- [ ] Remove the [in-repository Homebrew formula](Formula/), or update it. It is pinned to v0.2.0, while the published tap is current.
-- [ ] Record a source and license for each photo in `site/assets/gallery/`, or delete them. The site does not use them.
+- [x] Repair or remove the `owner-auto-merge.yml` workflow. It fails at startup, and auto-merge is turned off for the repository.
+- [x] Remove the in-repository Homebrew formula (`Formula/`), or update it. It is pinned to v0.2.0, while the published tap is current.
+- [x] Record a source and license for each photo in `site/assets/gallery/`, or delete them. The site does not use them.
 
 ## Under consideration
 
