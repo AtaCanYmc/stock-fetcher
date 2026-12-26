@@ -1,0 +1,18 @@
+{
+  "name": "stock-fetcher",
+  "displayName": "Stock Fetcher",
+  "version": "0.5.0",
+  "description": "Search stock and openly licensed images across Pexels, Pixabay, Unsplash, Flickr, Wikimedia Commons, and Openverse via SDK, CLI, and MCP.",
+  "logo": "site/assets/icon.png",
+  "author": {
+    "name": "AtaCanYmc",
+    "url": "https://github.com/AtaCanYmc"
+  },
+  "homepage": "https://atacanymc.com.tr/stock-fetcher/",
+  "repository": "https://github.com/AtaCanYmc/stock-fetcher",
+  "suggestedPrompts": [
+    "Search Wikimedia Commons and Openverse for high-resolution mountain photos with licenses",
+    "Find Creative Commons images of aurora borealis on Flickr with attribution",
+    "Write a Python script using stock-fetcher to search multiple providers concurrently"
+  ]
+}

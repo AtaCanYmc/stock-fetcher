@@ -182,7 +182,7 @@ stock-fetcher<span class="w"> </span>search<span class="w"> </span>openverse<spa
 <p>Openverse searches work without credentials. Set <code>OPENVERSE_API_KEY</code> to an OAuth bearer token when you need higher rate limits. See the <a href="https://api.openverse.org/">Openverse API documentation</a> for registration.</p>
 <hr />
 <h3 id="5-flickr-and-wikimedia-no-key-required">5. Flickr and Wikimedia (No Key Required)</h3>
-<p>Flickr searches parse the public search page, filtered to selected Creative Commons licenses. Wikimedia Commons searches use the open MediaWiki API. Neither needs an account, a key, or an environment variable.</p>
+<p>Flickr searches parse the public search page, filtered to selected Creative Commons licenses, and read per-photo license and author metadata from embedded page data when available (leaving fields <code>None</code> when omitted). Wikimedia Commons searches use the open MediaWiki API with relevance ordering, MIME metadata (<code>extra[&quot;mime&quot;]</code>), and automatic retry on transient <code>cirrussearch-too-busy-error</code> responses. Neither needs an account, a key, or an environment variable.</p>
 <hr />
 <h2 id="configuring-keys-for-the-cli">Configuring Keys for the CLI</h2>
 <p><code>stock-fetcher</code> supports several methods for supplying API credentials. Choose the method best suited to your workflow.</p>

@@ -28,7 +28,7 @@ Requirements:
 - Python 3.10 or higher.
 - `git`.
 
-CI tests Python 3.10, 3.11, and 3.12. On each version it installs the built wheel in separate environments and checks the base SDK, the CLI with `[cli]` and `[all]`, and MCP stdio with `[mcp]` and `[all]`. It also checks a base sdist install and runs the offline test suite against the installed `[all]` wheel from outside the checkout.
+CI tests Python 3.10 through 3.14. On each version it installs the built wheel in separate environments and checks the base SDK, the CLI with `[cli]` and `[all]`, and MCP stdio with `[mcp]` and `[all]`. It also checks a base sdist install and runs the offline test suite against the installed `[all]` wheel from outside the checkout.
 
 Clone the repository and install all development dependencies:
 
@@ -113,7 +113,7 @@ make lint
 # 2. Run Ruff format check
 make format-check
 
-# 3. Check the models, public SDK and MCP boundaries, and the REST provider clients
+# 3. Run strict mypy type checks across the package and public API
 make type-check
 
 # 4. Run full unit and integration test suite

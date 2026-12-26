@@ -74,6 +74,8 @@ Searches return a list of `StockImage` models. An empty list means the search co
 
 `None` in a license field means the provider did not supply it. It does not mean the image is free of restrictions. Open `url_page` to check. Use `image.to_dict()` when another library needs a mapping.
 
+Wikimedia Commons results are ordered by MediaWiki search rank (`index`) and include the file type in `extra["mime"]`. Flickr results include `license`, `license_url`, `author`, and `attribution` when embedded in the search page, and leave them `None` when omitted.
+
 ---
 
 ## Search several providers
@@ -178,7 +180,7 @@ if page_data.pagination.next_cursor is not None:
 Clients read the quota headers a provider returns, such as `X-Ratelimit-Remaining` and `Retry-After`.
 
 - **Pacing**: when one request or fewer remains in the window, the client waits before sending the next one.
-- **Retries**: HTTP 429 and 503 responses are retried up to three times. The client honors `Retry-After` in seconds or as an HTTP date, and otherwise backs off exponentially with jitter.
+- **Retries**: HTTP 429 and 503 responses are retried up to three times. Providers can also retry provider-specific transient responses (for example, Wikimedia Commons retries HTTP 200 `cirrussearch-too-busy-error` responses). The client honors `Retry-After` in seconds or as an HTTP date, and otherwise backs off exponentially with jitter.
 - **Isolation**: quota state is kept per provider and per credential. Credentials are hashed before they are used as a state key.
 
 After the last retry the client raises `RateLimitExceededError`, which carries `retry_after` and `provider`.

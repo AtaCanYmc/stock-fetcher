@@ -104,7 +104,7 @@ Openverse searches work without credentials. Set `OPENVERSE_API_KEY` to an OAuth
 
 ### 5. Flickr and Wikimedia (No Key Required)
 
-Flickr searches parse the public search page, filtered to selected Creative Commons licenses. Wikimedia Commons searches use the open MediaWiki API. Neither needs an account, a key, or an environment variable.
+Flickr searches parse the public search page, filtered to selected Creative Commons licenses, and read per-photo license and author metadata from embedded page data when available (leaving fields `None` when omitted). Wikimedia Commons searches use the open MediaWiki API with relevance ordering, MIME metadata (`extra["mime"]`), and automatic retry on transient `cirrussearch-too-busy-error` responses. Neither needs an account, a key, or an environment variable.
 
 ---
 
