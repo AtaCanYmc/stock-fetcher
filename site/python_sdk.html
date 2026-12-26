@@ -156,6 +156,7 @@
 </tbody>
 </table></div>
 <p><code>None</code> in a license field means the provider did not supply it. It does not mean the image is free of restrictions. Open <code>url_page</code> to check. Use <code>image.to_dict()</code> when another library needs a mapping.</p>
+<p>Wikimedia Commons results are ordered by MediaWiki search rank (<code>index</code>) and include the file type in <code>extra[&quot;mime&quot;]</code>. Flickr results include <code>license</code>, <code>license_url</code>, <code>author</code>, and <code>attribution</code> when embedded in the search page, and leave them <code>None</code> when omitted.</p>
 <hr />
 <h2 id="search-several-providers">Search several providers</h2>
 <p>All clients implement the non-blocking <code>asearch()</code> coroutine powered by <code>httpx</code>. Use <code>ClientFactory.asearch_all()</code> to query multiple providers in parallel via <code>asyncio.gather</code>:</p>
@@ -240,7 +241,7 @@
 <p>Clients read the quota headers a provider returns, such as <code>X-Ratelimit-Remaining</code> and <code>Retry-After</code>.</p>
 <ul>
 <li><strong>Pacing</strong>: when one request or fewer remains in the window, the client waits before sending the next one.</li>
-<li><strong>Retries</strong>: HTTP 429 and 503 responses are retried up to three times. The client honors <code>Retry-After</code> in seconds or as an HTTP date, and otherwise backs off exponentially with jitter.</li>
+<li><strong>Retries</strong>: HTTP 429 and 503 responses are retried up to three times. Providers can also retry provider-specific transient responses (for example, Wikimedia Commons retries HTTP 200 <code>cirrussearch-too-busy-error</code> responses). The client honors <code>Retry-After</code> in seconds or as an HTTP date, and otherwise backs off exponentially with jitter.</li>
 <li><strong>Isolation</strong>: quota state is kept per provider and per credential. Credentials are hashed before they are used as a state key.</li>
 </ul>
 <p>After the last retry the client raises <code>RateLimitExceededError</code>, which carries <code>retry_after</code> and <code>provider</code>.</p>

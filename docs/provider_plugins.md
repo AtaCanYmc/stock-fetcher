@@ -43,7 +43,7 @@ class GalleryClient(HTTPProviderClient):
         ]
 ```
 
-Adapt the URL and selectors to your provider. Keep `source` set to the provider name and return `StockImage` instances with absolute URLs. Use `_pagination_max_limit` to declare a provider cap. For an offset-based provider, set `_pagination_uses_offset = True` and use `query.offset` in the request.
+Adapt the URL and selectors to your provider. Keep `source` set to the provider name and return `StockImage` instances with absolute URLs. Use `_pagination_max_limit` to declare a provider cap. For an offset-based provider, set `_pagination_uses_offset = True` and use `query.offset` in the request. Override `should_retry_response(self, response: httpx.Response) -> bool` when a provider reports transient overload inside a non-429/503 HTTP response (such as an HTTP 200 JSON error) and should reuse the shared backoff.
 
 Set `api_key_env = "MY_GALLERY_TOKEN"` and `auth = ProviderAuth.REQUIRED` or `ProviderAuth.OPTIONAL` when a provider uses a credential. The HTTP request builder reads the normalized credential from `query.api_key`. The CLI, MCP, and bulk SDK searches resolve the declared environment variable. For direct SDK calls, pass the credential to `ClientFactory.get` using `api_key=`.
 

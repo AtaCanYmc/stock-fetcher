@@ -18,3 +18,11 @@ Reusable agent skills for working with and contributing to `stock-fetcher` (Pyth
 
 - **Workspace discovery**: Copy any skill folder into `.agents/skills/` (project-scoped) or `~/.gemini/config/skills/` (machine-local).
 - **Skills CLI**: `npx skills add AtaCanYmc/stock-fetcher`
+
+## Agent & Marketplace Configs
+
+| Platform | Files |
+| :--- | :--- |
+| **Claude Code** | [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json), [`.claude-plugin/plugin.json`](../.claude-plugin/plugin.json), [`.mcp.json`](../.mcp.json) |
+| **Google Antigravity** | [`plugin.json`](../plugin.json), [`mcp_config.json`](../mcp_config.json), [`.agents/skills.json`](../.agents/skills.json) |
+| **ChatGPT / Codex** | [`.agents/plugins/marketplace.json`](../.agents/plugins/marketplace.json), [`.codex-plugin/plugin.json`](../.codex-plugin/plugin.json), [`.mcp.json`](../.mcp.json) |

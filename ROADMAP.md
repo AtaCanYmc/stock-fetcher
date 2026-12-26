@@ -2,19 +2,9 @@
 
 This page lists what is planned for `stock-fetcher`, in priority order. It has no dates. Items move when they are ready, and anything can change until it ships. For what has already been released, read the [changelog](CHANGELOG.md).
 
-**Where the project is now:** six providers work through the Python SDK, CLI, and MCP server. The interfaces planned for v1.0 are [documented](docs/public_api.md), and CI tests the built packages before each release.
+**Where the project is now:** six providers work through the Python SDK, CLI, and MCP server, with agent plugin and marketplace configs for Claude Code, Google Antigravity, and ChatGPT/Codex. The interfaces planned for v1.0 are [documented](docs/public_api.md), provider reliability fixes are complete, and CI tests the built packages before each release.
 
-## Next: provider reliability
-
-These are known problems in the current code. Fix them before v1.0.
-
-- [x] **Retry Wikimedia when search is busy.** Wikimedia reports `cirrussearch-too-busy-error` with HTTP 200, so the retry logic, which looks for 429 and 503, never runs and the search fails at once. *Done when* the client retries this error with the existing backoff, in sync and async searches, with offline tests. [Client](src/stock_fetcher/clients/wikimedia.py), [rate limiter](src/stock_fetcher/rate_limit.py)
-- [x] **Return Wikimedia results in relevance order.** Each result carries a search rank in `index`, which the client ignores. *Done when* results are sorted by that rank.
-- [x] **Fill in the Wikimedia file type.** `extra["mime"]` is always `None` because the request does not ask for it. *Done when* the field holds the file type.
-- [x] **Report what is known about Flickr licenses.** Searches are filtered to selected Creative Commons licenses, but results leave `license`, `license_url`, and `author` empty. *Done when* results include these details where the search page exposes them, or the docs state plainly that they cannot be read from it. [Client](src/stock_fetcher/clients/flickr.py)
-- [x] **Send the real version in the user agent.** The Wikimedia, Openverse, and Flickr clients still identify themselves as version 0.3.0. *Done when* they use the package version.
-
-## Then: v1.0
+## Next: v1.0
 
 v1.0 starts the [stability policy](docs/public_api.md#stability-and-release-criteria) for the SDK, CLI output, and MCP tool.
 
@@ -49,7 +39,7 @@ These need a design or a clear use case first. Open an [issue](https://github.co
 
 | Release | Highlights |
 | :--- | :--- |
-| Next release | Documented v1.0 interfaces, release checks on built packages, Python SDK guide, new website |
+| Next release | Documented v1.0 interfaces, release checks on built packages, Python SDK guide, new website, Wikimedia busy retry/relevance/MIME fixes, Flickr embedded license/author metadata, real package User-Agent version, agent plugin and marketplace configs (Claude Code, Antigravity, ChatGPT/Codex) |
 | 0.5.0 | Provider plugins, keyless web search for Pexels, Pixabay, and Unsplash, license fields, per-provider search outcomes, safer downloads, MCP v2 |
 | 0.4.0 | Wikimedia Commons and Openverse, cursor pagination, automatic retries |
 | 0.3.0 | Async search and response caching |

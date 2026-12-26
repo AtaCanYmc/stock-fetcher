@@ -1,0 +1,21 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/marketplace.schema.json",
+  "name": "stock-fetcher-marketplace",
+  "interface": {
+    "displayName": "Stock Fetcher"
+  },
+  "plugins": [
+    {
+      "name": "stock-fetcher",
+      "category": "Media",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      }
+    }
+  ]
+}

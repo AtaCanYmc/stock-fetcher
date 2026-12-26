@@ -10,7 +10,7 @@
 - The CLI supports table, JSON, CSV, and URL output. Include license fields in text tables and CSV with --include-license. JSON includes them by default.
 - Installed provider plugins can participate in SDK, CLI, and MCP searches.
 - The MCP server uses the MCP v2 Python SDK (`MCPServer`, `mcp>=2,<3`) over stdio and returns structured JSON with license, attribution, and provider `extra` metadata.
-- Adaptive rate limiting scopes quota state per hashed credential, parses both numeric seconds and HTTP-date `Retry-After` headers, and accounts for elapsed time before pacing.
+- Adaptive rate limiting scopes quota state per hashed credential, parses both numeric seconds and HTTP-date `Retry-After` headers, accounts for elapsed time before pacing, and supports provider-specific transient retries (such as Wikimedia `cirrussearch-too-busy-error`).
 
 ## Installation
 
