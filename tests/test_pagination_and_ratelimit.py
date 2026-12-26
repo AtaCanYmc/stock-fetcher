@@ -469,6 +469,17 @@ class RateLimiterTest(unittest.TestCase):
             self.assertNotIn("secret-key-a", key)
             self.assertNotIn("secret-key-b", key)
 
+        # Separate limiter instances derive distinct keyed scope hashes
+        other_limiter = AdaptiveRateLimiter()
+        self.assertNotEqual(
+            limiter._scope_key("pexels", "secret-key-a"),
+            other_limiter._scope_key("pexels", "secret-key-a"),
+        )
+        self.assertEqual(
+            limiter._scope_key("pexels", "secret-key-a"),
+            limiter._scope_key("pexels", "secret-key-a"),
+        )
+
         # Credential A is paced; Credential B is unaffected
         self.assertEqual(
             limiter.get_pacing_delay("pexels", credential="secret-key-b", now=t0), 0.0

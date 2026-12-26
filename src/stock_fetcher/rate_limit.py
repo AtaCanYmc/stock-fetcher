@@ -1,6 +1,8 @@
 import asyncio
 import hashlib
+import hmac
 import random
+import secrets
 import time
 from dataclasses import asdict, dataclass
 from datetime import timezone
@@ -141,14 +143,16 @@ class AdaptiveRateLimiter:
         self.base_delay = base_delay
         self.max_delay = max_delay
         self.max_retries = max_retries
+        self._scope_secret: bytes = secrets.token_bytes(32)
         self._provider_limits: Dict[str, RateLimitInfo] = {}
 
-    @staticmethod
-    def _scope_key(provider: str, credential: str = "") -> str:
+    def _scope_key(self, provider: str, credential: str = "") -> str:
         base = provider.lower()
         if not credential:
             return base
-        digest = hashlib.sha256(credential.encode("utf-8")).hexdigest()[:16]
+        digest = hmac.new(
+            self._scope_secret, credential.encode("utf-8"), hashlib.sha256
+        ).hexdigest()[:16]
         return f"{base}:{digest}"
 
     def get_rate_limit(
