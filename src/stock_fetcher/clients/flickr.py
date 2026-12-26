@@ -1,3 +1,4 @@
+import json
 import re
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
@@ -8,6 +9,117 @@ from bs4 import BeautifulSoup
 from ..cache import BaseCache
 from ..models import StockImage
 from ..provider import HTTPProviderClient, SearchRequest
+
+_FLICKR_LICENSES: Dict[int, Tuple[str, str]] = {
+    1: ("CC BY-NC-SA 2.0", "https://creativecommons.org/licenses/by-nc-sa/2.0/"),
+    2: ("CC BY-NC 2.0", "https://creativecommons.org/licenses/by-nc/2.0/"),
+    3: ("CC BY-NC-ND 2.0", "https://creativecommons.org/licenses/by-nc-nd/2.0/"),
+    4: ("CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/"),
+    5: ("CC BY-SA 2.0", "https://creativecommons.org/licenses/by-sa/2.0/"),
+    6: ("CC BY-ND 2.0", "https://creativecommons.org/licenses/by-nd/2.0/"),
+    7: ("No known copyright restrictions", "https://www.flickr.com/commons/usage/"),
+    8: ("United States Government Work", "https://www.usa.gov/government-copyright"),
+    9: ("CC0 1.0", "https://creativecommons.org/publicdomain/zero/1.0/"),
+    10: (
+        "Public Domain Mark 1.0",
+        "https://creativecommons.org/publicdomain/mark/1.0/",
+    ),
+    11: ("CC BY 4.0", "https://creativecommons.org/licenses/by/4.0/"),
+    12: ("CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"),
+    13: ("CC BY-ND 4.0", "https://creativecommons.org/licenses/by-nd/4.0/"),
+    14: ("CC BY-NC 4.0", "https://creativecommons.org/licenses/by-nc/4.0/"),
+    15: ("CC BY-NC-SA 4.0", "https://creativecommons.org/licenses/by-nc-sa/4.0/"),
+    16: ("CC BY-NC-ND 4.0", "https://creativecommons.org/licenses/by-nc-nd/4.0/"),
+}
+
+
+def _extract_model_export_metadata(html_text: str) -> Dict[str, Dict[str, Any]]:
+    """Extract per-photo license and author metadata from Flickr's embedded modelExport JSON."""
+    match = re.search(r"modelExport\s*:\s*\{", html_text)
+    if not match:
+        return {}
+
+    start = match.end() - 1
+    try:
+        payload, _ = json.JSONDecoder().raw_decode(html_text, start)
+    except ValueError:
+        return {}
+
+    if not isinstance(payload, dict):
+        return {}
+
+    main = payload.get("main")
+    if not isinstance(main, dict):
+        return {}
+
+    models = main.get("search-photos-lite-models")
+    if not isinstance(models, list):
+        return {}
+
+    metadata: Dict[str, Dict[str, Any]] = {}
+    for entry in models:
+        if not isinstance(entry, dict):
+            continue
+        model_data = entry.get("data", entry)
+        if not isinstance(model_data, dict):
+            continue
+        photos = model_data.get("photos")
+        if not isinstance(photos, dict):
+            continue
+        photos_data = photos.get("data", photos)
+        if not isinstance(photos_data, dict):
+            continue
+        items = photos_data.get("_data")
+        if not isinstance(items, list):
+            continue
+
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            photo = item.get("data", item)
+            if not isinstance(photo, dict):
+                continue
+            raw_id = photo.get("id")
+            if raw_id is None:
+                continue
+            photo_id = str(raw_id)
+
+            raw_license = photo.get("license")
+            license_id: Optional[int] = None
+            if isinstance(raw_license, int) and not isinstance(raw_license, bool):
+                license_id = raw_license
+            elif isinstance(raw_license, str) and raw_license.isdigit():
+                license_id = int(raw_license)
+
+            license_name, license_url = (
+                _FLICKR_LICENSES.get(license_id, (None, None))
+                if license_id is not None
+                else (None, None)
+            )
+
+            realname = photo.get("realname")
+            username = photo.get("username")
+            author = (
+                realname.strip()
+                if isinstance(realname, str) and realname.strip()
+                else None
+            ) or (
+                username.strip()
+                if isinstance(username, str) and username.strip()
+                else None
+            )
+            title = photo.get("title")
+            clean_title = title.strip() if isinstance(title, str) else ""
+
+            metadata[photo_id] = {
+                "license_id": license_id,
+                "license": license_name,
+                "license_url": license_url,
+                "author": author,
+                "title": clean_title,
+            }
+
+    return metadata
 
 
 def _normalize_flickr_url(raw_url: str) -> str:
@@ -33,11 +145,16 @@ class FlickrClient(HTTPProviderClient):
 
     def __init__(self, api_key: str = "", cache: Optional[BaseCache] = None):
         super().__init__(api_key=api_key, cache=cache)
+        from .. import __version__
+
         self.base_url = "https://www.flickr.com/search/"
-        self.headers = {"User-Agent": "Mozilla/5.0 (compatible; StockFetcher/0.3.0)"}
+        self.headers = {
+            "User-Agent": f"Mozilla/5.0 (compatible; StockFetcher/{__version__})"
+        }
 
     def _parse_html(self, html_text: str, limit: int) -> List[StockImage]:
         soup = BeautifulSoup(html_text, "html.parser")
+        metadata_by_id = _extract_model_export_metadata(html_text)
         images: List[StockImage] = []
 
         for img in soup.find_all("img"):
@@ -55,6 +172,23 @@ class FlickrClient(HTTPProviderClient):
                 if any(existing.id == img_id for existing in images):
                     continue
 
+                meta = metadata_by_id.get(img_id, {})
+                author = meta.get("author")
+                license_name = meta.get("license")
+                license_url = meta.get("license_url")
+                if author and license_name:
+                    attribution: Optional[str] = (
+                        f"Photo by {author} on Flickr ({license_name})"
+                    )
+                elif author:
+                    attribution = f"Photo by {author} on Flickr"
+                else:
+                    attribution = None
+
+                extra: Dict[str, Any] = {}
+                if meta.get("license_id") is not None:
+                    extra["license_id"] = meta["license_id"]
+
                 images.append(
                     StockImage(
                         id=img_id,
@@ -62,7 +196,12 @@ class FlickrClient(HTTPProviderClient):
                         url_page=f"https://www.flickr.com/photo.gne?id={img_id}",
                         url_original=hi_res,
                         url_thumb=normalized_src,
-                        title=img.get("alt") or "",
+                        title=(img.get("alt") or "").strip() or meta.get("title") or "",
+                        author=author,
+                        license=license_name,
+                        license_url=license_url,
+                        attribution=attribution,
+                        extra=extra,
                     )
                 )
 

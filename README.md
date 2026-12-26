@@ -121,7 +121,7 @@ The three interfaces share one client factory and one search lifecycle for valid
 > `stock-fetcher` reports license details. It does not grant rights to an image. Verify the terms on the source page (`url_page`) before you use one.
 
 - **Pexels, Pixabay, and Unsplash** apply their own platform licenses, which restrict uses such as reselling unaltered copies or building a competing service.
-- **Flickr** searches are filtered to selected Creative Commons licenses, but terms differ per photo.
+- **Flickr** searches are filtered to selected Creative Commons licenses, and per-photo license and author metadata are read from the search page when embedded. Terms still differ per photo.
 - **Wikimedia Commons and Openverse** return a license per image. Many require attribution, and some Openverse results prohibit commercial use or derivatives.
 
 A `license` value of `None` means the provider did not supply one.

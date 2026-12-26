@@ -224,6 +224,7 @@ class AdaptiveRateLimiter:
         mask_error_func: Optional[Callable[[Exception], str]] = None,
         *,
         credential: str = "",
+        should_retry: Optional[Callable[[httpx.Response], bool]] = None,
     ) -> httpx.Response:
         """Execute a synchronous HTTP request with proactive pacing and exponential backoff on 429."""
         pacing = self.get_pacing_delay(provider, credential=credential)
@@ -237,8 +238,11 @@ class AdaptiveRateLimiter:
             last_response = response
             self.record_response(provider, response, credential=credential)
 
-            # Retry on 429 (Too Many Requests) or transient 503 (Service Unavailable)
-            if response.status_code in (429, 503):
+            # Retry on 429 (Too Many Requests), transient 503 (Service Unavailable),
+            # or provider-specific transient responses.
+            if response.status_code in (429, 503) or (
+                should_retry is not None and should_retry(response)
+            ):
                 if attempt < self.max_retries:
                     delay = self.calculate_backoff(attempt, response)
                     time.sleep(delay)
@@ -267,6 +271,7 @@ class AdaptiveRateLimiter:
         mask_error_func: Optional[Callable[[Exception], str]] = None,
         *,
         credential: str = "",
+        should_retry: Optional[Callable[[httpx.Response], bool]] = None,
     ) -> httpx.Response:
         """Execute an asynchronous HTTP request with proactive pacing and exponential backoff on 429."""
         pacing = self.get_pacing_delay(provider, credential=credential)
@@ -280,7 +285,9 @@ class AdaptiveRateLimiter:
             last_response = response
             self.record_response(provider, response, credential=credential)
 
-            if response.status_code in (429, 503):
+            if response.status_code in (429, 503) or (
+                should_retry is not None and should_retry(response)
+            ):
                 if attempt < self.max_retries:
                     delay = self.calculate_backoff(attempt, response)
                     await asyncio.sleep(delay)

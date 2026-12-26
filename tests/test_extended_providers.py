@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 import sys
 import unittest
@@ -27,7 +28,16 @@ for mod in (
         except ModuleNotFoundError:
             sys.modules[mod] = MagicMock()
 
-from stock_fetcher import ClientFactory, MemoryCache, StockImage
+from stock_fetcher import (
+    AdaptiveRateLimiter,
+    APIConnectionError,
+    ClientFactory,
+    MemoryCache,
+    RateLimitExceededError,
+    StockImage,
+    __version__,
+)
+from stock_fetcher.clients.flickr import FlickrClient
 from stock_fetcher.clients.openverse import OpenverseClient
 from stock_fetcher.clients.wikimedia import WikimediaClient
 
@@ -92,6 +102,7 @@ class ExtendedProvidersTest(unittest.TestCase):
         self.assertEqual(img.width, 4000)
         self.assertEqual(img.height, 2500)
         self.assertEqual(img.extra.get("license"), "CC BY-SA 4.0")
+        self.assertEqual(img.extra.get("mime"), "image/jpeg")
         self.assertEqual(
             img.url_original,
             "https://upload.wikimedia.org/wikipedia/commons/a/a1/Matterhorn.jpg",
@@ -243,6 +254,268 @@ class ExtendedProvidersTest(unittest.TestCase):
                 self.assertEqual(ov_res[0].id, "async-ov-202")
 
         asyncio.run(run_test())
+
+    def test_wikimedia_sorts_results_by_index_rank(self):
+        """Verify Wikimedia results are ordered by MediaWiki search index rank."""
+        payload = {
+            "query": {
+                "pages": [
+                    {
+                        "pageid": 30,
+                        "index": 3,
+                        "title": "File:Third.jpg",
+                        "imageinfo": [{"url": "https://upload.wikimedia.org/3.jpg"}],
+                    },
+                    {
+                        "pageid": 99,
+                        "title": "File:Unranked.jpg",
+                        "imageinfo": [{"url": "https://upload.wikimedia.org/99.jpg"}],
+                    },
+                    {
+                        "pageid": 10,
+                        "index": 1,
+                        "title": "File:First.jpg",
+                        "imageinfo": [{"url": "https://upload.wikimedia.org/1.jpg"}],
+                    },
+                    {
+                        "pageid": 20,
+                        "index": 2,
+                        "title": "File:Second.jpg",
+                        "imageinfo": [{"url": "https://upload.wikimedia.org/2.jpg"}],
+                    },
+                ]
+            }
+        }
+        images = self.wiki_client._parse_payload(payload)
+        self.assertEqual([img.id for img in images], ["10", "20", "30", "99"])
+
+    def test_wikimedia_requests_mime_iiprop(self):
+        """Verify Wikimedia build_request asks for mime in iiprop."""
+        from stock_fetcher.provider import SearchRequest
+
+        _, kwargs = self.wiki_client.build_request(
+            SearchRequest(term="alps", limit=5, page=1, offset=0, api_key="")
+        )
+        iiprop = kwargs["params"]["iiprop"].split("|")
+        self.assertIn("mime", iiprop)
+
+    @patch("httpx.Client.get")
+    def test_wikimedia_sync_retries_cirrussearch_busy(self, mock_get):
+        """Verify sync Wikimedia search retries HTTP 200 cirrussearch-too-busy-error."""
+        busy_resp = MagicMock()
+        busy_resp.status_code = 200
+        busy_resp.headers = {}
+        busy_resp.json.return_value = {
+            "error": {
+                "code": "cirrussearch-too-busy-error",
+                "info": "Search is currently too busy. Please try again later.",
+            }
+        }
+        ok_resp = MagicMock()
+        ok_resp.status_code = 200
+        ok_resp.headers = {}
+        ok_resp.json.return_value = {
+            "query": {
+                "pages": [
+                    {
+                        "pageid": 77,
+                        "index": 1,
+                        "title": "File:Recovered.jpg",
+                        "imageinfo": [
+                            {
+                                "url": "https://upload.wikimedia.org/recovered.jpg",
+                                "mime": "image/jpeg",
+                            }
+                        ],
+                    }
+                ]
+            }
+        }
+        mock_get.side_effect = [busy_resp, ok_resp]
+
+        client = WikimediaClient()
+        client.rate_limiter = AdaptiveRateLimiter(
+            base_delay=0.0, max_delay=0.0, max_retries=2
+        )
+        results = client.search("alps", limit=1)
+        self.assertEqual(mock_get.call_count, 2)
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0].id, "77")
+
+    @patch("httpx.Client.get")
+    def test_wikimedia_sync_busy_exhausted_and_non_busy_not_retried(self, mock_get):
+        """Verify persistent busy error raises RateLimitExceededError and other errors do not retry."""
+        busy_resp = MagicMock()
+        busy_resp.status_code = 200
+        busy_resp.headers = {}
+        busy_resp.json.return_value = {
+            "error": {"code": "cirrussearch-too-busy-error", "info": "Too busy"}
+        }
+        mock_get.return_value = busy_resp
+
+        client = WikimediaClient()
+        client.rate_limiter = AdaptiveRateLimiter(
+            base_delay=0.0, max_delay=0.0, max_retries=2
+        )
+        with self.assertRaises(RateLimitExceededError):
+            client.search("alps", limit=1)
+        self.assertEqual(mock_get.call_count, 3)
+
+        mock_get.reset_mock()
+        other_err = MagicMock()
+        other_err.status_code = 200
+        other_err.headers = {}
+        other_err.json.return_value = {
+            "error": {"code": "badtitle", "info": "Invalid title"}
+        }
+        mock_get.return_value = other_err
+
+        with self.assertRaises(APIConnectionError):
+            client.search("alps", limit=1)
+        self.assertEqual(mock_get.call_count, 1)
+
+    def test_wikimedia_async_retries_cirrussearch_busy(self):
+        """Verify async Wikimedia search retries HTTP 200 cirrussearch-too-busy-error."""
+
+        async def run_test():
+            busy_resp = MagicMock()
+            busy_resp.status_code = 200
+            busy_resp.headers = {}
+            busy_resp.json.return_value = {
+                "error": {"code": "cirrussearch-too-busy-error", "info": "Too busy"}
+            }
+            ok_resp = MagicMock()
+            ok_resp.status_code = 200
+            ok_resp.headers = {}
+            ok_resp.json.return_value = {
+                "query": {
+                    "pages": [
+                        {
+                            "pageid": 88,
+                            "index": 1,
+                            "title": "File:AsyncRecovered.jpg",
+                            "imageinfo": [
+                                {"url": "https://upload.wikimedia.org/async.jpg"}
+                            ],
+                        }
+                    ]
+                }
+            }
+
+            client = WikimediaClient()
+            client.rate_limiter = AdaptiveRateLimiter(
+                base_delay=0.0, max_delay=0.0, max_retries=2
+            )
+            with patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get:
+                mock_get.side_effect = [busy_resp, ok_resp]
+                results = await client.asearch("alps", limit=1)
+                self.assertEqual(mock_get.call_count, 2)
+                self.assertEqual(len(results), 1)
+                self.assertEqual(results[0].id, "88")
+
+                mock_get.reset_mock()
+                mock_get.side_effect = None
+                mock_get.return_value = busy_resp
+                with self.assertRaises(RateLimitExceededError):
+                    await client.asearch("alps", limit=1)
+                self.assertEqual(mock_get.call_count, 3)
+
+        asyncio.run(run_test())
+
+    def test_flickr_extracts_license_and_author_from_model_export(self):
+        """Verify FlickrClient reads license, license_url, author, and attribution from modelExport."""
+        model_export = {
+            "main": {
+                "search-photos-lite-models": [
+                    {
+                        "data": {
+                            "photos": {
+                                "data": {
+                                    "_data": [
+                                        {
+                                            "data": {
+                                                "id": "16518562101",
+                                                "title": "Alps Morning",
+                                                "license": 4,
+                                                "realname": "Breton Marie",
+                                                "username": "bretonne0071",
+                                            }
+                                        },
+                                        {
+                                            "data": {
+                                                "id": "4302804298",
+                                                "title": "Alpine Ridge",
+                                                "license": 9,
+                                                "realname": None,
+                                                "username": "jo.sau",
+                                            }
+                                        },
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+        html = (
+            "<html><head><script>"
+            f"root.YUI_config.flickr.appContext = {{ modelExport: {json.dumps(model_export)},\n }};"
+            "</script></head><body>"
+            '<img src="//live.staticflickr.com/7450/16518562101_077cb9e2cf_n.jpg" alt="Alps" />'
+            '<img src="//live.staticflickr.com/2619/4302804298_abcdef1234_n.jpg" alt="" />'
+            "</body></html>"
+        )
+        client = FlickrClient()
+        results = client._parse_html(html, limit=5)
+        self.assertEqual(len(results), 2)
+
+        first = results[0]
+        self.assertEqual(first.id, "16518562101")
+        self.assertEqual(first.author, "Breton Marie")
+        self.assertEqual(first.license, "CC BY 2.0")
+        self.assertEqual(
+            first.license_url, "https://creativecommons.org/licenses/by/2.0/"
+        )
+        self.assertEqual(
+            first.attribution, "Photo by Breton Marie on Flickr (CC BY 2.0)"
+        )
+        self.assertEqual(first.extra.get("license_id"), 4)
+
+        second = results[1]
+        self.assertEqual(second.id, "4302804298")
+        self.assertEqual(second.title, "Alpine Ridge")
+        self.assertEqual(second.author, "jo.sau")
+        self.assertEqual(second.license, "CC0 1.0")
+        self.assertEqual(
+            second.license_url, "https://creativecommons.org/publicdomain/zero/1.0/"
+        )
+        self.assertEqual(second.attribution, "Photo by jo.sau on Flickr (CC0 1.0)")
+        self.assertEqual(second.extra.get("license_id"), 9)
+
+    def test_flickr_handles_malformed_model_export_gracefully(self):
+        """Verify FlickrClient falls back to None metadata when modelExport is invalid."""
+        html = (
+            "<html><head><script>modelExport: {not valid json</script></head><body>"
+            '<img src="//live.staticflickr.com/65535/5123456789_abcdef1234_m.jpg" alt="Alps" />'
+            "</body></html>"
+        )
+        results = FlickrClient()._parse_html(html, limit=5)
+        self.assertEqual(len(results), 1)
+        self.assertIsNone(results[0].author)
+        self.assertIsNone(results[0].license)
+        self.assertIsNone(results[0].license_url)
+        self.assertIsNone(results[0].attribution)
+
+    def test_clients_use_package_version_in_user_agent(self):
+        """Verify Wikimedia, Openverse, and Flickr User-Agent headers use __version__."""
+        wiki_ua = WikimediaClient().headers["User-Agent"]
+        ov_ua = OpenverseClient()._get_headers()["User-Agent"]
+        flickr_ua = FlickrClient().headers["User-Agent"]
+
+        for ua in (wiki_ua, ov_ua, flickr_ua):
+            self.assertIn(__version__, ua)
+            self.assertNotIn("0.3.0", ua)
 
 
 if __name__ == "__main__":

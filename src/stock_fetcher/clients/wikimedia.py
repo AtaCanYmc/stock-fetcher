@@ -29,10 +29,28 @@ class WikimediaClient(HTTPProviderClient):
 
     def __init__(self, api_key: str = "", cache: Optional[BaseCache] = None):
         super().__init__(api_key=api_key, cache=cache)
+        from .. import __version__
+
         self.base_url = "https://commons.wikimedia.org/w/api.php"
         self.headers = {
-            "User-Agent": "stock-fetcher/0.3.0 (https://github.com/AtaCanYmc/stock-fetcher)"
+            "User-Agent": f"stock-fetcher/{__version__} (https://github.com/AtaCanYmc/stock-fetcher)"
         }
+
+    def should_retry_response(self, response: httpx.Response) -> bool:
+        """Retry MediaWiki HTTP 200 responses reporting transient CirrusSearch overload."""
+        if response.status_code != 200:
+            return False
+        try:
+            data = response.json()
+        except ValueError:
+            return False
+        if not isinstance(data, dict):
+            return False
+        error = data.get("error")
+        return (
+            isinstance(error, dict)
+            and error.get("code") == "cirrussearch-too-busy-error"
+        )
 
     def _parse_payload(self, data: Dict[str, Any]) -> List[StockImage]:
         if "error" in data:
@@ -41,7 +59,18 @@ class WikimediaClient(HTTPProviderClient):
 
         results: List[StockImage] = []
         pages = data.get("query", {}).get("pages", [])
-        for page in pages:
+
+        def _page_sort_key(item: Tuple[int, Dict[str, Any]]) -> Tuple[int, int, int]:
+            pos, page = item
+            idx = page.get("index")
+            if isinstance(idx, int) and not isinstance(idx, bool):
+                return (0, idx, pos)
+            return (1, 0, pos)
+
+        ordered_pages = [
+            page for _, page in sorted(enumerate(pages), key=_page_sort_key)
+        ]
+        for page in ordered_pages:
             # Skip missing pages
             if page.get("missing"):
                 continue
@@ -98,7 +127,7 @@ class WikimediaClient(HTTPProviderClient):
             "gsrlimit": query.limit,
             "gsroffset": query.offset,
             "prop": "imageinfo",
-            "iiprop": "url|size|extmetadata",
+            "iiprop": "url|size|mime|extmetadata",
             "iiurlwidth": "400",
             "format": "json",
             "formatversion": "2",

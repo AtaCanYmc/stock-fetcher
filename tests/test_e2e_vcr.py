@@ -135,6 +135,7 @@ class VCRNetworkFixturesEndToEndTest(unittest.TestCase):
                 )
                 self.assertIn("Vyacheslav Argenberg", img.attribution)
                 self.assertEqual(img.extra.get("license"), "CC BY 4.0")
+                self.assertEqual(img.extra.get("mime"), "image/jpeg")
 
     def test_e2e_openverse_cassette(self):
         with recorder.use_cassette("openverse_search.yaml"):
