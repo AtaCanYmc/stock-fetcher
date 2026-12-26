@@ -145,6 +145,6 @@ make install-dev
 make check
 ```
 
-Read the [contribution guide](CONTRIBUTING.md) before opening a pull request, and see the [roadmap](ROADMAP.md) for planned work. Report vulnerabilities through the [security policy](SECURITY.md).
+Read the [contribution guide](CONTRIBUTING.md) before opening a pull request, and pick an open item from the [roadmap](ROADMAP.md) if you want a place to start. Report vulnerabilities through the [security policy](SECURITY.md).
 
 The code is licensed under [Apache 2.0](LICENSE). Images you find with it keep their own licenses.
