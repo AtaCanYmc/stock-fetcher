@@ -1,35 +1,59 @@
-# Project Roadmap
+# Roadmap
 
-`stock-fetcher` ships a Python SDK, CLI, and MCP stdio server backed by six providers. Earlier releases added async search and caching in v0.3.0, then Wikimedia, Openverse, cursor pagination, and adaptive retries in v0.4.0. The test suite covers all six providers with offline VCR cassettes, exercises CLI commands with Typer's runner, and checks MCP tool calls both directly and over stdio from an installed wheel.
+This page lists what is planned for `stock-fetcher`, in priority order. It has no dates. Items move when they are ready, and anything can change until it ships. For what has already been released, read the [changelog](CHANGELOG.md).
 
-## Next maintenance cycle
+**Where the project is now:** six providers work through the Python SDK, CLI, and MCP server. The interfaces planned for v1.0 are [documented](docs/public_api.md), and CI tests the built packages before each release.
 
-- [x] **Restore MCP startup after a fresh install.**
-  - [x] Constrain the SDK to `mcp>=1.27,<2` in both `[mcp]` and `[all]`. [Package metadata](pyproject.toml).
-  - [x] Add an offline CI test that installs each extra from the wheel, initializes the server over stdio, discovers `search_images`, and checks the empty-query response. [CI workflow](.github/workflows/ci.yml), [stdio test](tests/mcp_stdio_smoke.py).
-  - [x] Verify both wheel extras locally on Python 3.10, 3.11, and 3.12. Verify the MCP 1.27.0 minimum on Python 3.12 and pass all 55 tests in `make check`.
-- [x] **Honor cache lifetimes.**
-  - [x] Skip writes for `no-store`, `no-cache`, invalid or repeated `max-age`, and zero remaining freshness. Use the backend default when no supported lifetime directive is present. [Cache policy](src/stock_fetcher/cache.py), [shared write path](src/stock_fetcher/base.py).
-  - [x] Scope entries by the effective page or Wikimedia offset and applicable credentials. Treat old disk keys as misses and keep raw credentials out of persisted keys. [Wikimedia client](src/stock_fetcher/clients/wikimedia.py), [cache documentation](docs/python_sdk.md#response-caching).
-  - [x] Verify both cache backends with sync and async searches, expiration boundaries, legacy disk entries, and credential changes during a request. [Cache tests](tests/test_cache.py).
-- [x] **Align pagination with the provider request.** Share the effective limit and position between provider requests and SDK metadata. Preserve Wikimedia offsets and legacy cursor formats, and stop emitting next cursors for short or empty result windows. Verify sync and async behavior across all six providers. [SDK wrappers](src/stock_fetcher/base.py), [pagination tests](tests/test_pagination_and_ratelimit.py), [pagination documentation](docs/python_sdk.md#pagination-and-cursors).
-- [x] **Expose multi-provider search outcomes.** `asearch_all_detailed` returns a status and images per provider. `find` and `search all` keep results on stdout, report provider diagnostics on stderr, and fail when every provider fails. Offline tests cover partial success, empty success, total failure, and blocked Pexels web search. [Client factory](src/stock_fetcher/factory.py), [CLI manual](docs/cli_manual.md#find-command), [outcome tests](tests/test_search_outcomes.py).
-- [x] **Make downloads resilient to interruption.** Stage downloads beside the destination, close every HTTP response, and replace the target filename atomically on success. Failed transfers preserve any existing destination and remove their temporary files. [CLI download documentation](docs/cli_manual.md#download-command), [download regression tests](tests/test_downloads.py).
-- [x] **Align Python support and exercise installed entry points.** Set the package minimum to Python 3.10. Verify the base SDK, CLI, and MCP from clean wheel installations in the Python 3.10–3.12 CI matrix. [Package metadata](pyproject.toml), [CI matrix](.github/workflows/ci.yml).
+## Next: provider reliability
 
-## Next feature cycle
+These are known problems in the current code. Fix them before v1.0.
 
-- [x] **Redesign the project website and publish the full reference.** Add a responsive homepage with real source and license information, working workflow examples, and a hosted plugin guide. Render the published guides from the repository Markdown. [Website](https://atacanymc.com.tr/stock-fetcher/), [documentation workflow](CONTRIBUTING.md#documentation-site).
-- [x] **Share a provider template and support installed plugins.** Built-ins and third-party providers share the search lifecycle. SDK, CLI, and MCP recognize installed provider entry points. [Provider plugin guide](docs/provider_plugins.md), [plugin tests](tests/test_provider_plugins.py).
-- [x] **Implement the Pexels web scraper and keyless fallback.** Parse photo and video search HTML, expose video listings separately in the SDK, and verify sync and async routing with offline tests. [Pexels web client](src/stock_fetcher/clients/pexels_web.py), [web search docs](docs/python_sdk.md#keyless-web-search), [tests](tests/test_pexels_web.py).
-- [x] **Verify live keyless Pexels results when an approved search route is available.** Switched `PexelsWebClient` from the disallowed `?q=` route to Pexels's `robots.txt`-permitted `/search/<term>/` and `/search/videos/<term>/` path routes, verified live keyless photo and video results, and kept `robots.txt` (`page=21..25`, wildcard rules) and Cloudflare challenge enforcement in place. [Pexels crawler rules](https://www.pexels.com/robots.txt), [Pexels Terms of Service](https://www.pexels.com/terms-of-service/).
-- [x] **Surface license and attribution metadata.** Replaced the blanket “copyright-free” wording in the README, CLI/MCP manuals, tool description, package metadata, and site. Added optional normalized `license`, `license_url`, and `attribution` fields to `StockImage` while preserving provider-specific `extra` data, added opt-in `--include-license` CLI output, and updated the MCP `search_images` tool to return structured JSON. [README](README.md), [MCP manual](docs/mcp_manual.md), [site copy](site/llms.txt), [Openverse cassette](tests/fixtures/vcr_cassettes/openverse_search.yaml), [MCP tool](src/stock_fetcher/mcp/server.py).
-- [x] **Keep quota state relevant to the request.** Scoped rate-limit state across hashed credentials, accounted for elapsed time before pacing, added both numeric seconds and HTTP-date `Retry-After` parsing with sync and async tests, and reused the shared `mask_credentials` path across providers and MCP. [Rate limiter](src/stock_fetcher/rate_limit.py), [shared error masking](src/stock_fetcher/base.py).
-- [x] **Migrate to the MCP v2 server API.** Upgraded `[mcp]` and `[all]` to `mcp>=2,<3`, migrated `stock_fetcher.mcp.server` from `FastMCP` to `MCPServer`, and verified the published tool schema and response behavior with the installed-wheel stdio test. [MCP server](src/stock_fetcher/mcp/server.py), [stdio test](tests/mcp_stdio_smoke.py).
+- [ ] **Retry Wikimedia when search is busy.** Wikimedia reports `cirrussearch-too-busy-error` with HTTP 200, so the retry logic, which looks for 429 and 503, never runs and the search fails at once. *Done when* the client retries this error with the existing backoff, in sync and async searches, with offline tests. [Client](src/stock_fetcher/clients/wikimedia.py), [rate limiter](src/stock_fetcher/rate_limit.py)
+- [ ] **Return Wikimedia results in relevance order.** Each result carries a search rank in `index`, which the client ignores. *Done when* results are sorted by that rank.
+- [ ] **Fill in the Wikimedia file type.** `extra["mime"]` is always `None` because the request does not ask for it. *Done when* the field holds the file type.
+- [ ] **Report what is known about Flickr licenses.** Searches are filtered to selected Creative Commons licenses, but results leave `license`, `license_url`, and `author` empty. *Done when* results include these details where the search page exposes them, or the docs state plainly that they cannot be read from it. [Client](src/stock_fetcher/clients/flickr.py)
+- [ ] **Send the real version in the user agent.** The Wikimedia, Openverse, and Flickr clients still identify themselves as version 0.3.0. *Done when* they use the package version.
 
-## v1.0 readiness
+## Then: v1.0
 
-- [x] Document the supported SDK interfaces, cursor behavior, machine-readable CLI output, and MCP schema. Keep `StockImage` dictionary-style access and its `url` alias supported in v1.0, with an attribute-based migration path. [Public API and compatibility](docs/public_api.md)
-- [x] Run strict type checking at the model, SDK, and MCP boundaries and across the Openverse, Pexels, Pixabay, Unsplash, and Wikimedia provider clients. Include the typing marker in installed distributions. [Type checking configuration](pyproject.toml)
-- [x] Gate Release Please and PyPI publication on distribution checks, clean installs, entry point smoke tests, and offline provider regressions. [CI workflow](.github/workflows/ci.yml), [PyPI workflow](.github/workflows/cd.yml)
-- [ ] Declare the public interfaces stable once the v1.0 release candidate passes the required checks.
+v1.0 starts the [stability policy](docs/public_api.md#stability-and-release-criteria) for the SDK, CLI output, and MCP tool.
+
+- [x] Document the supported interfaces, cursor behavior, CLI output, and MCP schema.
+- [x] Test clean installs of the built wheel and source package on every supported Python version.
+- [x] Block releases that fail those tests.
+- [ ] Extend strict type checking to the cache, rate limiter, CLI, Flickr client, and web search clients. [Current coverage](pyproject.toml)
+- [ ] Add Python 3.13 and 3.14 to the [CI matrix](.github/workflows/ci.yml), which stops at 3.12.
+- [ ] Publish a release candidate, pass the required checks, and declare the interfaces stable.
+
+## Repository upkeep
+
+- [ ] Repair or remove the [owner auto-merge workflow](.github/workflows/owner-auto-merge.yml). It fails at startup, and auto-merge is turned off for the repository.
+- [ ] Remove the [in-repository Homebrew formula](Formula/), or update it. It is pinned to v0.2.0, while the published tap is current.
+- [ ] Record a source and license for each photo in `site/assets/gallery/`, or delete them. The site does not use them.
+
+## Under consideration
+
+These need a design or a clear use case first. Open an [issue](https://github.com/AtaCanYmc/stock-fetcher/issues) if one matters to you.
+
+- **Search every provider from MCP.** `search_images` takes one provider per call, while the SDK and CLI can search all of them.
+- **Return cursors from the CLI and MCP.** Both accept a cursor, but only the SDK returns the next one.
+- **Filter by license.** Let a search ask for images that allow commercial use or changes. Providers describe licenses differently, so this needs a shared vocabulary.
+- **Write credits next to downloads.** Save the author, license, and source page with each downloaded image.
+
+## Not planned
+
+- **Getting around access controls.** Keyless web search follows `robots.txt` and stops at anti-bot challenges.
+- **Deciding whether you may use an image.** The project reports license details from the provider. Checking them stays with you.
+
+## Shipped
+
+| Release | Highlights |
+| :--- | :--- |
+| Next release | Documented v1.0 interfaces, release checks on built packages, Python SDK guide, new website |
+| 0.5.0 | Provider plugins, keyless web search for Pexels, Pixabay, and Unsplash, license fields, per-provider search outcomes, safer downloads, MCP v2 |
+| 0.4.0 | Wikimedia Commons and Openverse, cursor pagination, automatic retries |
+| 0.3.0 | Async search and response caching |
+
+## Help out
+
+Pick an open item above and read the [contribution guide](CONTRIBUTING.md). To add an image source without changing this repository, [write a provider plugin](docs/provider_plugins.md). Report security problems through the [security policy](SECURITY.md).
