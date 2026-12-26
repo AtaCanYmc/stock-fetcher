@@ -1,6 +1,6 @@
 {
   "name": "stock-fetcher",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Search stock and openly licensed images across Pexels, Pixabay, Unsplash, Flickr, Wikimedia Commons, and Openverse via SDK, CLI, and MCP.",
   "author": {
     "name": "AtaCanYmc",
