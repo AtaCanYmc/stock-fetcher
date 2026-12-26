@@ -41,7 +41,7 @@ for image in ClientFactory.get("openverse").search("mountain", limit=3):
 | CLI and MCP server | `python -m pip install "stock-fetcher[all]"` |
 | CLI through Homebrew | `brew install AtaCanYmc/tap/stock-fetcher` |
 
-The Python package requires Python 3.10 or later. CI tests 3.10, 3.11, and 3.12.
+The Python package requires Python 3.10 or later. CI tests 3.10 through 3.14.
 
 ## Providers
 

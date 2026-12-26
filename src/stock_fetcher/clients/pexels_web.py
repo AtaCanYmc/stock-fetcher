@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass, replace
-from typing import Iterator, List, Optional, Tuple
+from typing import Dict, Iterator, List, Optional, Tuple
 from urllib.parse import quote, urljoin, urlsplit
 
 import httpx
@@ -11,7 +11,7 @@ from ..exceptions import APIConnectionError, WebSearchBlockedError
 from ..models import StockImage
 from ..pagination import _clamp_limit
 from ..provider import ProviderClient, SearchPage, SearchRequest
-from ._web import check_html_response
+from ._web import check_html_response, tag_str
 
 _ORIGIN = "https://www.pexels.com"
 _USER_AGENT = "StockFetcher"
@@ -49,7 +49,7 @@ def _https_url(value: Optional[str], *hosts: str) -> Optional[str]:
 
 def _cards(soup: BeautifulSoup, kind: str) -> Iterator[Tuple[str, str, Tag]]:
     for anchor in (soup.find("main") or soup).find_all("a", href=True):
-        href = _https_url(anchor.get("href"), "www.pexels.com", "pexels.com")
+        href = _https_url(tag_str(anchor, "href"), "www.pexels.com", "pexels.com")
         if href is None:
             continue
         path = urlsplit(href).path
@@ -59,10 +59,10 @@ def _cards(soup: BeautifulSoup, kind: str) -> Iterator[Tuple[str, str, Tag]]:
 
 
 def _image_url(card: Tag, photo_id: Optional[str] = None) -> Optional[str]:
-    candidates = []
+    candidates: List[Tuple[int, Optional[str]]] = []
     for tag in card.find_all(["img", "source"]):
         for name in ("srcset", "data-srcset"):
-            for entry in tag.get(name, "").split(","):
+            for entry in (tag_str(tag, name) or "").split(","):
                 parts = entry.split()
                 if parts:
                     descriptor = parts[-1] if len(parts) == 2 else ""
@@ -73,11 +73,11 @@ def _image_url(card: Tag, photo_id: Optional[str] = None) -> Optional[str]:
                     )
                     candidates.append((rank, parts[0]))
         candidates.extend(
-            (0, tag.get(name)) for name in ("data-src", "data-lazy-src", "src")
+            (0, tag_str(tag, name)) for name in ("data-src", "data-lazy-src", "src")
         )
     video = card.find("video")
     if video:
-        candidates.append((0, video.get("poster")))
+        candidates.append((0, tag_str(video, "poster")))
 
     for _, value in sorted(
         candidates, key=lambda candidate: candidate[0], reverse=True
@@ -92,7 +92,7 @@ def _image_url(card: Tag, photo_id: Optional[str] = None) -> Optional[str]:
 
 def _title(card: Tag) -> Optional[str]:
     image = card.find("img")
-    return card.get("aria-label") or (image.get("alt") if image else None)
+    return tag_str(card, "aria-label") or (tag_str(image, "alt") if image else None)
 
 
 def _verify_results(soup: BeautifulSoup, count: int, kind: str) -> None:
@@ -122,7 +122,7 @@ class PexelsWebClient(ProviderClient):
         """Read photo links and available image renditions from search HTML."""
         limit = _clamp_limit(limit, cls._pagination_max_limit)
         soup = BeautifulSoup(html, "html.parser")
-        results = {}
+        results: Dict[str, StockImage] = {}
         for media_id, page, card in _cards(soup, "photo"):
             if media_id in results:
                 continue
@@ -148,13 +148,15 @@ class PexelsWebClient(ProviderClient):
         """Read video links, optional clips, and optional posters from search HTML."""
         limit = _clamp_limit(limit, cls._pagination_max_limit)
         soup = BeautifulSoup(html, "html.parser")
-        results = {}
+        results: Dict[str, PexelsVideo] = {}
         for media_id, page, card in _cards(soup, "video"):
             existing = results.get(media_id)
             if existing is None and len(results) >= limit:
                 continue
             urls = (
-                _https_url(tag.get("src") or tag.get("data-src"), "videos.pexels.com")
+                _https_url(
+                    tag_str(tag, "src") or tag_str(tag, "data-src"), "videos.pexels.com"
+                )
                 for tag in card.select("video, video source")
             )
             clip = next((url for url in urls if url), None)

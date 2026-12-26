@@ -4,11 +4,11 @@
 
 - `stock-fetcher` (v0.4.0): Python library + Typer CLI (`stock-fetcher`) + FastMCP stdio server for stock and openly licensed image search across six providers (Pexels, Pixabay, Unsplash, Flickr, Wikimedia Commons, Openverse).
 - Source in `src/stock_fetcher/` (src layout, package `stock_fetcher`): `base.py`, `factory.py`, `clients/`, `cli/main.py`, `mcp/server.py`, `cache.py`, `pagination.py`, `rate_limit.py`, `models.py`, `exceptions.py`. Entry points: `stock_fetcher` -> `stock_fetcher.cli.main:app`, `python -m stock_fetcher.mcp.server`.
-- `CONTRIBUTING.md` has commit/branch/PR rules; `README.md` + `docs/*.md` are user docs; `site/` is a checked-in static GitHub Pages site (copies of docs as HTML); `Formula/` is an in-repo Homebrew stub pinned to v0.2.0 (real tap is external).
+- `CONTRIBUTING.md` has commit/branch/PR rules; `README.md` + `docs/*.md` are user docs; `site/` is a checked-in static GitHub Pages site (copies of docs as HTML).
 
 ## Setup
 
-- Python 3.10+ is required by package metadata. CI tests 3.10–3.12, including clean sdist and wheel installs, installed SDK/CLI/MCP checks, and offline provider regressions. Ruff uses `target-version = "py310"`. Strict mypy coverage is listed in `pyproject.toml`.
+- Python 3.10+ is required by package metadata. CI tests 3.10–3.14, including clean sdist and wheel installs, installed SDK/CLI/MCP checks, and offline provider regressions. Ruff uses `target-version = "py310"`. Strict mypy coverage is listed in `pyproject.toml`.
 - `python3 -m venv .venv`, `pip install -e ".[dev,all]"`, `pre-commit install`. Base package needs `requests`, `httpx`, `pydantic>=2`, `beautifulsoup4`, and `protego` for Pexels crawler rules. Extras: `[cli]` typer+rich, `[mcp]` mcp, `[all]`, `[dev]` mypy+pre-commit+ruff+twine+vcrpy. CLI `stock-fetcher` needs `[cli]`; MCP server needs `[mcp]`.
 - `make install-dev` installs `.[dev,all]` and the pre-commit hook in the active virtual environment or the checkout's `.venv`. Make uses the same environment for development tools without shell activation.
 
