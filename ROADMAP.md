@@ -8,11 +8,11 @@ This page lists what is planned for `stock-fetcher`, in priority order. It has n
 
 These are known problems in the current code. Fix them before v1.0.
 
-- [ ] **Retry Wikimedia when search is busy.** Wikimedia reports `cirrussearch-too-busy-error` with HTTP 200, so the retry logic, which looks for 429 and 503, never runs and the search fails at once. *Done when* the client retries this error with the existing backoff, in sync and async searches, with offline tests. [Client](src/stock_fetcher/clients/wikimedia.py), [rate limiter](src/stock_fetcher/rate_limit.py)
-- [ ] **Return Wikimedia results in relevance order.** Each result carries a search rank in `index`, which the client ignores. *Done when* results are sorted by that rank.
-- [ ] **Fill in the Wikimedia file type.** `extra["mime"]` is always `None` because the request does not ask for it. *Done when* the field holds the file type.
-- [ ] **Report what is known about Flickr licenses.** Searches are filtered to selected Creative Commons licenses, but results leave `license`, `license_url`, and `author` empty. *Done when* results include these details where the search page exposes them, or the docs state plainly that they cannot be read from it. [Client](src/stock_fetcher/clients/flickr.py)
-- [ ] **Send the real version in the user agent.** The Wikimedia, Openverse, and Flickr clients still identify themselves as version 0.3.0. *Done when* they use the package version.
+- [x] **Retry Wikimedia when search is busy.** Wikimedia reports `cirrussearch-too-busy-error` with HTTP 200, so the retry logic, which looks for 429 and 503, never runs and the search fails at once. *Done when* the client retries this error with the existing backoff, in sync and async searches, with offline tests. [Client](src/stock_fetcher/clients/wikimedia.py), [rate limiter](src/stock_fetcher/rate_limit.py)
+- [x] **Return Wikimedia results in relevance order.** Each result carries a search rank in `index`, which the client ignores. *Done when* results are sorted by that rank.
+- [x] **Fill in the Wikimedia file type.** `extra["mime"]` is always `None` because the request does not ask for it. *Done when* the field holds the file type.
+- [x] **Report what is known about Flickr licenses.** Searches are filtered to selected Creative Commons licenses, but results leave `license`, `license_url`, and `author` empty. *Done when* results include these details where the search page exposes them, or the docs state plainly that they cannot be read from it. [Client](src/stock_fetcher/clients/flickr.py)
+- [x] **Send the real version in the user agent.** The Wikimedia, Openverse, and Flickr clients still identify themselves as version 0.3.0. *Done when* they use the package version.
 
 ## Then: v1.0
 

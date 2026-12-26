@@ -23,8 +23,10 @@ class OpenverseClient(HTTPProviderClient):
         self.base_url = "https://api.openverse.org/v1/images/"
 
     def _get_headers(self, api_key: Optional[str] = None) -> Dict[str, str]:
+        from .. import __version__
+
         headers = {
-            "User-Agent": "stock-fetcher/0.3.0 (https://github.com/AtaCanYmc/stock-fetcher)"
+            "User-Agent": f"stock-fetcher/{__version__} (https://github.com/AtaCanYmc/stock-fetcher)"
         }
         credential = self.api_key if api_key is None else api_key
         if credential:

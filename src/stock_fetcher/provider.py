@@ -145,6 +145,10 @@ class HTTPProviderClient(ProviderClient):
         """Return default HTTP client headers for this request, if needed."""
         return None
 
+    def should_retry_response(self, response: httpx.Response) -> bool:
+        """Return True when an HTTP response should be retried by the rate limiter."""
+        return False
+
     def _response_page(
         self, response: httpx.Response, query: SearchRequest
     ) -> SearchPage:
@@ -164,7 +168,12 @@ class HTTPProviderClient(ProviderClient):
                 timeout=30.0, headers=self.client_headers(query)
             ) as client:
                 response = self._request_with_retry(
-                    client, "GET", url, api_key=query.api_key, **kwargs
+                    client,
+                    "GET",
+                    url,
+                    api_key=query.api_key,
+                    should_retry=self.should_retry_response,
+                    **kwargs,
                 )
                 return self._response_page(response, query)
         except httpx.HTTPError as exc:
@@ -181,7 +190,12 @@ class HTTPProviderClient(ProviderClient):
                 timeout=30.0, headers=self.client_headers(query)
             ) as client:
                 response = await self._arequest_with_retry(
-                    client, "GET", url, api_key=query.api_key, **kwargs
+                    client,
+                    "GET",
+                    url,
+                    api_key=query.api_key,
+                    should_retry=self.should_retry_response,
+                    **kwargs,
                 )
                 return self._response_page(response, query)
         except httpx.HTTPError as exc:

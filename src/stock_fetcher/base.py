@@ -2,7 +2,7 @@ import hashlib
 import json
 import re
 from abc import ABC, abstractmethod
-from typing import Any, List, Optional, Tuple
+from typing import Any, Callable, List, Optional, Tuple
 from urllib.parse import quote, quote_plus
 
 import httpx
@@ -215,6 +215,7 @@ class BaseFetcher(ABC):
         url: str,
         *,
         api_key: Optional[str] = None,
+        should_retry: Optional[Callable[[httpx.Response], bool]] = None,
         **kwargs: Any,
     ) -> httpx.Response:
         """Execute a synchronous HTTP request with adaptive pacing and exponential backoff on 429."""
@@ -229,6 +230,7 @@ class BaseFetcher(ABC):
             provider=self.name,
             credential=credential,
             mask_error_func=lambda exc: self._mask_error(exc, api_key=credential),
+            should_retry=should_retry,
         )
 
     async def _arequest_with_retry(
@@ -238,6 +240,7 @@ class BaseFetcher(ABC):
         url: str,
         *,
         api_key: Optional[str] = None,
+        should_retry: Optional[Callable[[httpx.Response], bool]] = None,
         **kwargs: Any,
     ) -> httpx.Response:
         """Execute an asynchronous HTTP request with adaptive pacing and exponential backoff on 429."""
@@ -252,6 +255,7 @@ class BaseFetcher(ABC):
             provider=self.name,
             credential=credential,
             mask_error_func=lambda exc: self._mask_error(exc, api_key=credential),
+            should_retry=should_retry,
         )
 
     @abstractmethod
